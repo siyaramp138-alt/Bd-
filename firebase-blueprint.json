@@ -22,6 +22,50 @@
           "type": "boolean",
           "description": "Whether this account is currently enabled."
         },
+        "canCreateOrder": {
+          "type": "boolean",
+          "description": "Whether employee can create confirmed Sale Orders."
+        },
+        "canCreateEstimate": {
+          "type": "boolean",
+          "description": "Whether employee can create Sale Estimates."
+        },
+        "canCreatePurchaseOrder": {
+          "type": "boolean",
+          "description": "Whether employee can create Purchase Orders."
+        },
+        "canDeliverOrder": {
+          "type": "boolean",
+          "description": "Whether staff member can dispatch or deliver orders and order items."
+        },
+        "canCreateItem": {
+          "type": "boolean",
+          "description": "Whether staff member can create new inventory or price list items."
+        },
+        "canViewPriceList": {
+          "type": "boolean",
+          "description": "Whether staff member can view the Price List catalog."
+        },
+        "canDelete": {
+          "type": "boolean",
+          "description": "Whether staff member is allowed to delete records (own orders/parties/payments and catalog items for employees; all records for admins)."
+        },
+        "canAccessLocalIndore": {
+          "type": "boolean",
+          "description": "Whether employee can access/create orders in Warehouse Local Order (legacy Local Indore) group."
+        },
+        "canAccessOutOfIndore": {
+          "type": "boolean",
+          "description": "Whether employee can access/create orders in Warehouse Outstation Order (legacy Out of Indore) group."
+        },
+        "canAccessShopOrder": {
+          "type": "boolean",
+          "description": "Whether employee can access/create orders in Counter Local Order (legacy Shop Order) group."
+        },
+        "canAccessCounterOutside": {
+          "type": "boolean",
+          "description": "Whether employee can access/create orders in Counter Outside Order group."
+        },
         "addedByEmail": {
           "type": "string",
           "description": "Admin email who registered this staff member."
@@ -83,8 +127,10 @@
         "name": { "type": "string" },
         "sku": { "type": "string" },
         "unit": { "type": "string" },
-        "category": { "type": "string", "description": "Optional inventory category (0-60 chars)." },
+        "category": { "type": "string", "description": "Optional item group / category (0-60 chars)." },
+        "subGroup": { "type": "string", "description": "Optional item sub group under the item group (0-60 chars)." },
         "location": { "type": "string", "description": "Optional warehouse rack/bin location (0-80 chars)." },
+        "description": { "type": "string", "description": "Optional item-wise description / specification notes (0-500 chars)." },
         "purchaseRate": { "type": "number" },
         "sellingRate": { "type": "number" },
         "stockQty": { "type": "number" },
@@ -147,25 +193,45 @@
         "orderNumber": { "type": "string" },
         "documentType": {
           "type": "string",
-          "enum": ["ORDER", "ESTIMATE"],
-          "description": "Optional record type (ORDER for confirmed sale order, ESTIMATE for sale estimate/quotation)."
+          "enum": ["ORDER", "ESTIMATE", "PURCHASE_ORDER"],
+          "description": "Optional record type (ORDER, ESTIMATE, or PURCHASE_ORDER)."
         },
         "partyId": { "type": "string" },
         "partyName": { "type": "string" },
         "partyMobile": { "type": "string" },
         "partyGstOrAddress": { "type": "string" },
         "orderLocation": { "type": "string", "description": "Optional delivery/route area or GPS-detected location (0-160 chars)." },
+        "transportName": { "type": "string", "description": "Optional transport or carrier name (0-120 chars)." },
         "orderDateMillis": { "type": "integer" },
         "status": { "type": "string", "enum": ["PENDING", "DISPATCHED", "DELIVERED"] },
-        "items": { "type": "array" },
+        "items": {
+          "type": "array",
+          "description": "Order line items including productId, productName, unit, quantity, unitPrice, discountPercent, discountAmount, gstPercent, gstAmount, lineTotal, and delivered."
+        },
         "subtotal": { "type": "number" },
         "taxPercent": { "type": "number" },
         "taxAmount": { "type": "number" },
+        "gstInclusive": { "type": "boolean", "description": "Whether item rates already include GST (Including GST mode)." },
         "discountAmount": { "type": "number" },
         "grandTotal": { "type": "number" },
         "advancePaid": { "type": "number" },
         "notes": { "type": "string" },
-        "photoBase64": { "type": "string", "description": "Optional compressed JPEG camera attachment encoded in Base64 (<= 400,000 chars)." },
+        "photoBase64": { "type": "string", "description": "Optional primary compressed JPEG camera attachment encoded in Base64 (<= 400,000 chars)." },
+        "photoBase64List": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional list of up to 5 compressed JPEG order photo attachments encoded in Base64."
+        },
+        "deliveryBoyId": { "type": "string", "description": "Optional assigned Delivery Boy document ID (0-128 chars)." },
+        "deliveryBoyName": { "type": "string", "description": "Optional assigned Delivery Boy display name (0-120 chars)." },
+        "deliveryBoyPhone": { "type": "string", "description": "Optional assigned Delivery Boy mobile number (0-20 chars)." },
+        "deliveryAssignmentStatus": {
+          "type": "string",
+          "enum": ["", "UNASSIGNED", "ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED"],
+          "description": "Optional Delivery App sync status for this order."
+        },
+        "deliveryAssignedAtMillis": { "type": "integer", "description": "Optional timestamp in milliseconds when assigned to Delivery Boy." },
+        "deliveryNotes": { "type": "string", "description": "Optional delivery instructions sent to the Delivery Boy / Delivery App (0-300 chars)." },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -223,6 +289,191 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A real-time team chat room message shared among authorized BD Enterprises staff members.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderEmail": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["ADMIN", "EMPLOYEE"] },
+        "text": { "type": "string", "description": "Message text (0-1000 chars; required if no photoBase64 or audioBase64)." },
+        "photoBase64": { "type": "string", "description": "Optional compressed JPEG image attachment in Base64 (<= 400,000 chars)." },
+        "audioBase64": { "type": "string", "description": "Optional compressed AAC/M4A voice message in Base64 (<= 450,000 chars)." },
+        "audioDurationSec": { "type": "integer", "description": "Optional voice message duration in seconds (0-120)." },
+        "replyToId": { "type": "string", "description": "Optional ID of message being replied to." },
+        "replyToSenderName": { "type": "string", "description": "Optional sender name of replied message." },
+        "replyToText": { "type": "string", "description": "Optional snippet of replied message." },
+        "orderId": { "type": "string", "description": "Optional Order document ID when chatting specifically on an order (0-128 chars)." },
+        "orderNumber": { "type": "string", "description": "Optional Order number label for order-linked chat (0-40 chars)." },
+        "orderPartyName": { "type": "string", "description": "Optional Party name label for order-linked chat (0-120 chars)." },
+        "seenByUids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional list of staff UIDs who have marked this message as seen (max 50)."
+        },
+        "seenByNames": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Optional list of staff display names corresponding to seenByUids (max 50)."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "senderUid",
+        "senderEmail",
+        "senderName",
+        "senderRole",
+        "text",
+        "createdAt"
+      ]
+    },
+    "DeliveryBoy": {
+      "title": "DeliveryBoy",
+      "description": "Delivery Boy directory profile shared among authorized BD Enterprises staff for assigning orders to the companion Delivery App.",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "description": "Optional lowercase Google Sign-In email used by the Delivery Boy in the companion Delivery App (1:968981325927:android:a2c2df022f5adfcc474cc2)." },
+        "vehicleOrRoute": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "createdByUid",
+        "name",
+        "phone",
+        "vehicleOrRoute",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryAssignment": {
+      "title": "DeliveryAssignment",
+      "description": "Real-time cloud bridge record synced 1:1 with an order so the companion Delivery App receives assigned delivery orders instantly.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "orderNumber": { "type": "string" },
+        "partyName": { "type": "string" },
+        "partyMobile": { "type": "string" },
+        "partyAddress": { "type": "string" },
+        "orderLocation": { "type": "string" },
+        "transportName": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "grandTotal": { "type": "number" },
+        "balanceDue": { "type": "number" },
+        "deliveryBoyId": { "type": "string" },
+        "deliveryBoyName": { "type": "string" },
+        "deliveryBoyPhone": { "type": "string" },
+        "deliveryBoyEmail": { "type": "string", "description": "Optional lowercase Google Sign-In email so the assigned Delivery Boy can view and update status live from the companion Delivery App." },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["UNASSIGNED", "ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED"]
+        },
+        "deliveryNotes": { "type": "string" },
+        "assignedByUid": { "type": "string" },
+        "assignedByName": { "type": "string" },
+        "assignedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "partyName",
+        "partyMobile",
+        "partyAddress",
+        "orderLocation",
+        "transportName",
+        "itemsSummary",
+        "itemCount",
+        "grandTotal",
+        "balanceDue",
+        "deliveryBoyId",
+        "deliveryBoyName",
+        "deliveryBoyPhone",
+        "deliveryStatus",
+        "deliveryNotes",
+        "assignedByUid",
+        "assignedByName",
+        "assignedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PriceListItem": {
+      "title": "PriceListItem",
+      "description": "A group-wise Price List catalog entry for BD Enterprises Indore.",
+      "type": "object",
+      "properties": {
+        "createdByUid": { "type": "string" },
+        "name": { "type": "string" },
+        "nameKey": { "type": "string" },
+        "category": { "type": "string", "description": "Item Group folder name (0-60 chars)." },
+        "subGroup": { "type": "string", "description": "Optional Item Sub Group name (0-60 chars)." },
+        "unit": { "type": "string" },
+        "rate": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "mrp": { "type": "number" },
+        "minOrderQty": { "type": "string" },
+        "description": { "type": "string" },
+        "photoBase64": { "type": "string", "description": "Optional compressed JPEG photo in Base64 (<= 400,000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "createdByUid",
+        "name",
+        "nameKey",
+        "unit",
+        "rate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItemGroupPhoto": {
+      "title": "ItemGroupPhoto",
+      "description": "Custom cover photo attached to an Item Group folder, shared across Items Catalog and Price List.",
+      "type": "object",
+      "properties": {
+        "groupName": { "type": "string", "description": "Display name of the Item Group folder (1-60 chars)." },
+        "photoBase64": { "type": "string", "description": "Compressed JPEG cover photo encoded in Base64 (1-400,000 chars)." },
+        "updatedByUid": { "type": "string", "description": "UID of the staff member who uploaded or updated this group photo." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "groupName",
+        "photoBase64",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogFolder": {
+      "title": "CatalogFolder",
+      "description": "Manually created nested folder path inside Items Catalog supporting unlimited folder-inside-folder hierarchy.",
+      "type": "object",
+      "properties": {
+        "path": { "type": "string", "description": "Canonical nested folder path separated by ' / ' (1-240 chars)." },
+        "createdByUid": { "type": "string", "description": "UID of the admin or authorized staff member who created this folder." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "path",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -249,6 +500,30 @@
     "/payments/{paymentId}": {
       "schema": { "$ref": "#/entities/Payment" },
       "description": "Company-wide party payment receipts."
+    },
+    "/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time company-wide team chat room accessible to all authorized Admins and active Employees."
+    },
+    "/price_list_items/{itemId}": {
+      "schema": { "$ref": "#/entities/PriceListItem" },
+      "description": "Dedicated group-wise Price List catalog entries."
+    },
+    "/item_group_photos/{groupKey}": {
+      "schema": { "$ref": "#/entities/ItemGroupPhoto" },
+      "description": "Cover photos for Item Group folders synced across Items Catalog and Price List."
+    },
+    "/delivery_boys/{deliveryBoyId}": {
+      "schema": { "$ref": "#/entities/DeliveryBoy" },
+      "description": "Shared directory of Delivery Boys for assigning orders directly to the companion Delivery App."
+    },
+    "/delivery_assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/DeliveryAssignment" },
+      "description": "Real-time 1:1 delivery assignment feed (keyed by orderId) bridging BD Enterprises with the companion Delivery App."
+    },
+    "/catalog_folders/{folderId}": {
+      "schema": { "$ref": "#/entities/CatalogFolder" },
+      "description": "Manually created nested folder hierarchy for Items Catalog."
     }
   }
 }

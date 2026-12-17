@@ -1,0 +1,5583 @@
+1 | 24 hours bakery
+2 | 3F Fuji Foods P Ltc
+3 | A1 Foods Ujjain
+4 | A1Siddhi Vinayak Foods Private Limited
+5 | A2 Water Suppliers
+6 | Aadishiv Enterprises
+7 | AADITYA ELECTRICALS
+8 | Aaditya Food Products
+9 | Aaditya Sing Marswell
+10 | Aaftab Khan
+11 | Aahar Namkin & Pakers
+12 | Aakash Global Foods Pvt Ltd
+13 | Aamhi Shetkari Agritech Private Limited
+14 | Aamir Pepsi , Jawra
+15 | Aao Mitro Bakery - Bhawarkuwa
+16 | Aao mitro cake shop
+17 | Aarav bakery- Dwarikapuri
+18 | Aaravi Pharmancy
+19 | Aar Herbals Private Limited
+20 | Aarti Agencies
+21 | Aarti Bakery Kalani Nagar
+22 | Aarti Food Products
+23 | Aarti Ice Candy, Bilaspur ( Close )
+24 | Aarti Ice Factory
+25 | Aarti Jayaswal -Sudama Nagar
+26 | Aarti Sales Corporation
+27 | Aarti Traders  , Damoh
+28 | Aaru Vial Company
+29 | Aarv Traders
+30 | Aasha Grah Udhyog
+31 | Aashay Changan (Salary)
+32 | Aashi Prime Infotech
+33 | Aashirwad Agnecy Coa
+34 | Aashirwad Impex
+35 | Aasma Auto Parts, Satwas
+36 | AASTHA FRAGRANCES
+37 | Abbas Bhai, Khargoan
+38 | Abc
+39 | ABC Bakery Khazrana
+40 | Abdul Karim, Mandleshwar
+41 | Abdul Karim Mulla Mohammad
+42 | Abhay Bhardwaj, Delhi
+43 | Abhay Thakur Ji
+44 | Abhiarnav Food Product LLP
+45 | Abhishek Bansal, Morena
+46 | Abhishekh Malviya, Itarsi
+47 | Abhishek Jain Boliya
+48 | Abhishek Ji, Agra
+49 | Abhishek Malviya -Sailana
+50 | Abhishek Masale Wala , Indore
+51 | Abhishek Mineral Water - Dewas
+52 | Abhishek Mineral Water Plant
+53 | Abhishek Soni Betul
+54 | Abhishek Soni (Salary)
+55 | Abhishek Yadav
+56 | Abhyuday International
+57 | Abid Ali, Khandwa
+58 | Abid Kirana -Ashta
+59 | Abid Traders, Malegoan
+60 | A C
+61 | Accurate Confectionary
+62 | Achalnath Food Products
+63 | A Class Bakery - Anjad
+64 | ACME SUPPLY SOLUTIONS
+65 | Adarsh Enterprises
+66 | Adarsh Minerals and Chemicals
+67 | Add Cess
+68 | Adhisha Varshney (BLJPV5332H)
+69 | ADINATH CHUNA BHANDAR
+70 | Adinath Residency Ralasmand (RJ)
+71 | Adinath Store
+72 | Adinath Stores Ashta
+73 | ADI Nutricons
+74 | Aditi Foods and Confectionary
+75 | Aditya Graphics
+76 | Aditya Ji, Katni
+77 | Aditya Ji Tanodiya
+78 | Aditya Raj Bakery , Chota Bangadda
+79 | Adman Formulation Pvt Ltd
+80 | Advance Info Distributors Pvt Ltd
+81 | Advance Tax
+82 | Adventure Plus
+83 | ADV Marketing Company
+84 | ADV Remedies
+85 | Aeran Traders
+86 | Aerawat Agro Industries
+87 | Aeromark Cars Pvt Ltd
+88 | Afex Pharmaceuticals
+89 | Afjal Bhai Narsingh Garh
+90 | Afjal Khan (Salary)
+91 | Afsar Bhai Alladin Masala
+92 | Afsar Bhai, Bhopal
+93 | Afzal Khan, Narsingarh
+94 | Agarwal Everfresh -Dewas
+95 | AGARWAL JI INDORE
+96 | Agra Bombey Freight Carrier
+97 | Agrasen Production
+98 | Agrasen Traders, Biora
+99 | Agrasen Trading Co. Biora
+100 | AGRAWAL AQUA PRODUCTS
+101 | Agrawal Bakers
+102 | Agrawal bakery-Dewas
+103 | Agrawal Bakery Harda
+104 | Agrawal Bakery Manawar
+105 | Agrawal Disposal , Dhar
+106 | AGRAWAL ENTERPRISES
+107 | Agrawal Family Food India Llp
+108 | Agrawal Gajak
+109 | AGRAWAL GRAH UDHOG
+110 | Agrawal Hotel, Khargoan
+111 | Agrawal Icecream Sarafa
+112 | Agrawal Ji -Indore
+113 | Agrawal Ji, Rajendra Nagar
+114 | Agrawal Masale Llp
+115 | Agrawal Mithas
+116 | Agrawal Namkeen and Sweets Indore
+117 | Agrawal Namkin Sendhwa
+118 | Agrawal Snacks Foods India LLP
+119 | Agrawal Supari, Ujjain
+120 | Agrawal Sweets
+121 | Agrawal Traders, Narsinghpur
+122 | Agrwal namkeen and bakery-Sendhwa
+123 | Ahinsa Grah Udhyog
+124 | Ahishek Mineral Dewas
+125 | AHM Food & Bevereages
+126 | Ahsan Bhai, Hatpiplya
+127 | Ahuja Enterprises
+128 | Ahuja Ice Cream, Depalpur
+129 | Ahuja Traders, Ujjain
+130 | Aidasani Trading Co
+131 | AIM ENTERPRISES
+132 | Aira Burger -Chandan Nagar
+133 | Air Shoppe
+134 | Airtec Markting
+135 | Air Transport Co
+136 | A I Tea Company
+137 | Ajab Gajab Food Products
+138 | Ajanta Bakery, Jhunardev
+139 | Ajanta Bakery Pandrinath
+140 | Ajanta Bakery Ujjain
+141 | Ajanta Essence Stores
+142 | Ajanta Kulfi, Nogav (Dhar)
+143 | Ajanta Stationery Mart
+144 | Ajay Aatle
+145 | Ajay Food, Dewas
+146 | Ajay Gola Center -Kasrawad
+147 | Ajay Goyal , Sheopur
+148 | Ajay Ice Cream, Depalpur
+149 | Ajay Jaiswal
+150 | Ajay Kirana , Sarangpur
+151 | Ajay Thandani Chomela
+152 | Ajay Trading Co.
+153 | Aj Bakery Tejaji Nagar
+154 | Ajitkumar Ji, Patna
+155 | Ajju Bhai, Khargoan
+156 | Ajju Vijju Bakery Ujjain
+157 | Ajmera Pharmaceauticals Pvt Ltd
+158 | Ajmer Food Industries
+159 | Ajmer Food Industries Pvt. Ltd.
+160 | Ajmeri Marketing, Shahda (Closed)
+161 | Ajva Bakery
+162 | Ajva Bakery, Khargoan
+163 | Akaay Confectionery
+164 | Akash Agrawal, Khategaon
+165 | Akash Chelani
+166 | Akash Chourasiya Bina
+167 | Akash Enterprises , Indore
+168 | Akash Grah Udhyog , Rau
+169 | Akash Ji, Katni
+170 | Akash Ji Sirpur
+171 | Akash Sundrani -Jabalpur
+172 | Akash Traders, Unhel
+173 | Akbar Bhai Navlakha
+174 | Akbari Traders
+175 | Akbari Traders, Malegoan
+176 | A.K. Bhavnagarwala and Co.
+177 | AKB Ventures
+178 | Akeel Ji Khazrana
+179 | Akhil Bakery Shivpuri
+180 | Akhil Enterprises
+181 | Akhilesh Dhiman
+182 | Akhilesh Goswami, Badwani
+183 | Akhilesh Goswami, Barwani
+184 | Akhilesh Maheshwari, Jaora
+185 | Akhilesh Namdev, Badnawar
+186 | Akhtar Hussain Akbar Hussain - Mhow
+187 | Akram Bhai, Burhanpur
+188 | Akram Kha Ladduwale, Kesur
+189 | Akras Flavours India Pvt Ltd
+190 | Akras Flavours India Pvt Ltd (Closed)
+191 | Akshay Darji, Bkg Sarkhej (Ahmedabaad)
+192 | Akshita Enterprises , Indore
+193 | A.K. Traders, Unhel
+194 | Aladin Grah Udhyog
+195 | Alankar Ice Candy, Chomela
+196 | Alfa Proteins Private Ltd
+197 | Alia Home Bakery -Bediya
+198 | Ali (Salary)
+199 | Alisha Food
+200 | Ali Traders, Badwah
+201 | Alka Jain
+202 | Allied Pharma , Dewas
+203 | Altis Industries Pvt Ltd
+204 | Amandepp Singh Chanana
+205 | Aman Food Products
+206 | Aman Ji Dilkush, Sheopur
+207 | Aman Ji Gwalior
+208 | Aman Kumar Nandlal (Salary)
+209 | AMAN TRADERS
+210 | Aman Yadav
+211 | Amar Adwani , Indore
+212 | Amar Confectione Indore
+213 | Amardeep Plastic, Ujjain
+214 | Amar Hussaini  Traders, Kukshi
+215 | Amar Industries
+216 | Amar Prajapat -Palhar Nagar
+217 | Amar Soda, Amrawati
+218 | Amar Splints (P) Ltd
+219 | AMAR TRADERS
+220 | Amar Tranding Co.
+221 | Ambaji Enterprises
+222 | Am Bakers
+223 | Am Bakery Rambali Nagar
+224 | Ambaram Ji Singar, Badnawar
+225 | Amber Confectionery Pvt. Ltd. CLOSE
+226 | Amber Confectionery Pvt Ltd Unit 2
+227 | Amber Food
+228 | Amber Icecream Jhalrapatan
+229 | Amber Nutritions Pvt Ltd
+230 | Ambey Agency
+231 | Ambey Food Products
+232 | Ambika Bakery
+233 | Ambika Food Products
+234 | Ambika Food Products (Closed)
+235 | Ambika Patasa Bhandar
+236 | Ambika Trading Co.
+237 | Ambriona Cocao Blends Pvt Ltd
+238 | Ambulal Ji, Khandwa
+239 | Amco Herbels Pvt Ltd
+240 | Amin ali chandan nagar
+241 | A M Industries
+242 | Amingad Agencies
+243 | Amit Agency
+244 | Amit Agency Bhopal
+245 | Amit Agency (Closed)
+246 | AMIT AGENCY KHANDWA
+247 | Amit Chandani
+248 | Amit Chourasia, Sagar
+249 | AMIT EVERFRESS REWA
+250 | Amit Grah Udhyog
+251 | Amit Guru Soda, Mandsaur
+252 | Amit Jain Ashok Nagar
+253 | Amit Jain Guna
+254 | Amit Ji, Bhopal
+255 | Amit Ji Indore
+256 | Amit Ji -Jabalpur
+257 | Amit Ji, Khandwa
+258 | Amit Ji, Mandsaur
+259 | Amit Kirana Rewa
+260 | Amit Kumar Pandit-Indore
+261 | Amit Lalwani
+262 | Amit Mishra Brokrage
+263 | Amit Mishra (Salary)
+264 | Amit Packing Enterprises C/0, Saccharine Center
+265 | Amit Rai, Math (Jhansi)
+266 | Amit Udyog Sadan
+267 | Amjad Bhai, Khargoan
+268 | Amja Kirana Sanawad
+269 | Amrat Pepsi, Manawar
+270 | Amrat Pepsi, Toki
+271 | Amrita Sweet Home
+272 | Amritdeep Food Product
+273 | Amrit Food Bhopal
+274 | Amrit Sagar Foods
+275 | Amruta Traders
+276 | Amruttulya Chai Karobar
+277 | Amsar Goa Private Limited
+278 | Amul Essence Mart
+279 | Amul Ji, Satna
+280 | AMUL  KIRANA
+281 | Amul Mart Satna
+282 | Amul Shoppee, Chhatarpur
+283 | Anachem Labs
+284 | Anand Agency
+285 | Anand Agency, Sagar
+286 | Anand Chemiceutics
+287 | Anand Enterprises
+288 | Anand Foods
+289 | Anand Jain, Lalitpur
+290 | Anand Manchhandwala
+291 | Anand Products
+292 | Anand Traders
+293 | Anand Traders- Ambikapur
+294 | Anant Pharmacs and Packaging Systems
+295 | Anant Shridhar
+296 | ANANT UNNATI MARKETING_x000D_
+_x000D_
+297 | Anchal Road Carrier
+298 | Ani Chemical
+299 | Anil Bhai, Betma
+300 | Anil Cattle Feed
+301 | Anil Chemaux Industries
+302 | Anil Ice Candy Mahidpur Road
+303 | Anil Jain, Lalitpur
+304 | Anil Ji
+305 | Anil Kirana, Biora
+306 | Anil Narvaya
+307 | Anil Patel
+308 | Anil Patil, Bhopal
+309 | Anil Pepsi  -Banganga
+310 | Anil Ramchandra Ji, Mahidpur Road
+311 | Anil Rathore, Pratapgarh
+312 | Anil Refrigeration Ratlam
+313 | Anil Sahu, Khurai
+314 | Anil Transport
+315 | Anita Confectionry
+316 | Anita Kumari
+317 | Anjali Bakery-Pithampur
+318 | Anjaney Industrial Products
+319 | Anjesh Yadav, Sanawad
+320 | Anju Kirana, Biora
+321 | Ankesh Ji , Sanwer Road
+322 | Ankit Bakery Tejaji Nagar
+323 | Ankit Bhai
+324 | Ankit Disposal Hatpipliya
+325 | Ankit Enterprises
+326 | Ankit Food, Hatpiplya
+327 | Ankit Jain
+328 | Ankit Jain, Hatpiplya
+329 | Ankit Kushwah -Kushwah Nagar
+330 | Ankit Parihar Barwah
+331 | Ankit Yadav Ji - Manik Bagh
+332 | Anku Bakery -Sujalpur
+333 | Ankur Traders
+334 | Ankush Enteprise
+335 | Ankush Enterprise
+336 | Anmol Dairy Products
+337 | Anmol Kulfi, Dhamnod
+338 | Annapurna Food Juni Indore
+339 | Annapurna Gajak, Ratlam
+340 | Annapurna Home Industries
+341 | Annapurna Home Industries   Close
+342 | Anni Industries Pvt Ltd
+343 | Annu Store Khandwa
+344 | Anoop Kumar Ji, Jabalpur
+345 | Ansar Ahemad Bombay Bazar
+346 | Ansar Hussain Sheopur
+347 | Ansari Pepsi , Chhindwada
+348 | Ansh Bakery
+349 | Anshu Bakery , Dewas
+350 | Anshul Patidar Nimrani
+351 | Ansul Rawal (Brokerage)
+352 | Antar Singh Choudhary
+353 | Anuj Shri Bakery
+354 | Anupam Emporium, Karhi
+355 | Anup Bakery Rau
+356 | Anupriya logistics
+357 | Anup Traders, Mewadi
+358 | Anurag Namdev
+359 | Anurag Packaging
+360 | Anushka Automotive Pvt Ltd
+361 | Anushka Enterprises, Tikamgarh
+362 | Anvi Foods
+363 | Anwar Hussain, Ujjain
+364 | Anwar Ji
+365 | Anwar mansuri -Ujjain
+366 | Any Narayandas Kuldeep
+367 | Anytime Fast Food & Bakery
+368 | A One Bakery -Near Sirpur Talab
+369 | A One Ice Candy, Joker Maksi
+370 | A One Ice Candy, Panwadi
+371 | A One Ice Candy, Sarangpur
+372 | Aone Industires
+373 | A One Papad - Gumasta Nagar
+374 | Ap Bakers
+375 | A.P. Dry Fruit, Khandwa
+376 | A. P Enterprises
+377 | Apex Chemical
+378 | A P Multiproducts Pvt Ltd
+379 | Apna Chat -Sanwer Road
+380 | Apna Kirana , Indorama
+381 | APN Product, Pipliarao
+382 | Apn Products
+383 | APN PRODUCTS  (Closed)
+384 | APPLE BAKERY
+385 | Apsara Icecream, Manawar
+386 | Aqc Labs Private Limited
+387 | Aquipro Corp
+388 | Aradhana Ice Cream, Ratlam
+389 | Aradhya Bakery
+390 | Aradhya Coldrinks, Shajapur
+391 | ARC Pharmaceuticals
+392 | A R Enterprise
+393 | A R Enterprises - Ghaziabad
+394 | AR ENTERPRISES- UJJAIN
+395 | Arham Agency
+396 | Arham Alum and Chemicals
+397 | Ariba Foods Private Limited Unit Ii
+398 | Arif
+399 | Arif Bakery
+400 | Arif Bakery Bombay Bazaar
+401 | Arif Bhai, Bhopal
+402 | Arif Bhai Bolia
+403 | Arif Industrial Products Private Limited
+404 | Arif Khan- Gwalior
+405 | Arihant Care Products
+406 | Arihant Computers
+407 | ARIHANT ENTERPRISES
+408 | Arihant Enterprises - Agra
+409 | Arihant Food Products
+410 | Arihant Ice Candy, Chomela
+411 | Arihant Masala, Ratlam
+412 | Arihant Milk Products Unit - 2
+413 | Arihant Plastic Raheli
+414 | Arihant Sales Agency
+415 | Arihant Shree
+416 | Arihant supermarket 1 Anjani Nagar
+417 | Arihant Traders
+418 | Arize Industries
+419 | Arjundas and Sons
+420 | Arjun Kirana Center Kukshi
+421 | Arjun Kirana Musakhedi
+422 | Arjun Singh Bhadoriya, Mandsaur
+423 | Arjun Singh , Ujjain
+424 | Arjun Traders Katni
+425 | Armaan Pepsi, Sihore
+426 | Arman Chammach Udhyog
+427 | Arman Kirana Narbada Nagar Punasa
+428 | Arman Pepsi Punasa Dam
+429 | ARNAV FROZEN FOODS
+430 | ARNL Enterprises
+431 | Arora food industries
+432 | Arora Products - Ahmedabad
+433 | Arora Products Co.
+434 | Arora Traders
+435 | Arpit Food , Jabalpur
+436 | Arpit Jain Sailana
+437 | Arpit Kirana, Petlawad
+438 | A.R. Quereshi, Ratlam
+439 | Arrohi Nutrition
+440 | Arshad Ahmed Sheikh, Khargoan
+441 | Arun Bairagi Shivpuri
+442 | Arun Bakery Cat Road
+443 | Arun Bakery Chandan Nagar
+444 | Arun Ji Mohan Ice Cream Alote
+445 | Arun Namdev, Badnawar
+446 | Arun Tyres Pvt.Ltd
+447 | ARV Foods
+448 | Arvind Bakery-Near Prafull Takiz
+449 | Arvind Ji - Rajnagar
+450 | Candora Foods Namkeen Cluster Gst (Arvind Patel)
+451 | Aryan Baker
+452 | Aryan International Specialities
+453 | Aryan International Specialities Llp
+454 | Aryan Trading Company
+455 | Arya Techno and Machineries
+456 | Asandas  and Sons Pvt Ltd
+457 | A.S. Chemopharma Pvt. Ltd.
+458 | Ascrohn Health Care
+459 | A S FOODS
+460 | Asgar Ali, Khategoan
+461 | Asha Bhargava
+462 | Asha Confectionary
+463 | Asha Dairy , Indore
+464 | Asha Ram & Sons Pvt Ltd
+465 | Ashfaq Khan, Suthaliya
+466 | Ashirwad Dona, Khargoan
+467 | ASHIRWAD SALES
+468 | Ashirwad Shopping Center -Banswada
+469 | Ashirwad Traders
+470 | Ashish Agrawal, Indore
+471 | Ashish Agro Industries
+472 | Ashi Sharaf (Yogesh Ji )
+473 | Ashish Bhai
+474 | Ashish Industries , Mahidpur
+475 | Ashishji Tomato Sauce
+476 | Ashish Kaneria Ji
+477 | Ashish Logistics
+478 | Ashish Panday Tomato Sauce
+479 | Ashish Tomato Sauce
+480 | ASHISH TRADERS
+481 | Asho Ji Ujjain
+482 | Ashoka Corporation
+483 | Ashok Bafna, Rajgarh (Dhar)
+484 | Ashok Barathe
+485 | Ashok Bhai, Kumbhraj
+486 | Ashok Bhai, Neemuch
+487 | Ashok Bhai Ratlam
+488 | Ashok Bhai, Ujjain
+489 | Ashok & Company Tikamgarh
+490 | Ashok Gurjar
+491 | Ashok Ice Canday Dewas
+492 | Ashok Ice Candy, Depalpur
+493 | Ashok Ji, Mandsaur
+494 | Ashok Ji, Nasrullaganj
+495 | Ashok Ji Nityanand, Ratlam
+496 | Ashok Ji Ujjain
+497 | Ashok Nigam
+498 | Ashok Rajput Narshalaganj
+499 | Ashok Rathore, Shivpuri
+500 | Ashok Sahu Kumbhraj
+501 | Ashok Sales- Dewas
+502 | Ashok Traders Indore
+503 | Ashoo Peda
+504 | Ashoo Roadline
+505 | Ashta Bakery
+506 | Ashta Bakery, Ashta
+507 | Ashta Collection, Agar
+508 | Ashta Patasha, Ashta
+509 | Ashvini Enterprises
+510 | Ashwani , Indore (N)
+511 | Ashwin Chopra Ji Ujjain
+512 | Ashwin Coffee House , Nasrullaganj
+513 | Ashwin Laad Burhanpur
+514 | Ashwin Lad (Salary)
+515 | Ashwin Product , Indore
+516 | Ashwin Traders, Khandwa
+517 | Ashwin Vanaspati Industries Pvt Ltd
+518 | Asian Enterprises Indore
+519 | Asian Foods & Flavours
+520 | A.S. Icecream, Khandwa
+521 | Asif Bhai Burhanpur
+522 | Asif Bhai, Khandwa
+523 | Asif Bhai, Khargoan
+524 | Asif hussain , ujjain
+525 | Aslam Bhai, Bhopal
+526 | ASPI & Co.
+527 | Asraf Bhai Teen Imli
+528 | ATC Agrotech Private Limited
+529 | ATC Food Products
+530 | Atharv Enterprises
+531 | Atish Ahmed  , Lakhnow
+532 | Atmaram Dubey, Ghatabillod
+533 | Atm Cargo Movers
+534 | A To Z Industial Services
+535 | Atul Cold Pepsi, Gol Sailana (Punasa)
+536 | Atul Foods
+537 | Atul Impex
+538 | Audit Fees Payable
+539 | Audit Fess
+540 | Aum Shree Enterprise
+541 | Auto Vehicle
+542 | Avadh Enterprises
+543 | AVANI AGENCIES
+544 | Avani Medilink
+545 | Avantika Bakery Idris Khan Ujjain
+546 | Avantika Bakery , Ujjain
+547 | Avantika Doodh Dairy
+548 | Avdesh Sahu, Mhow
+549 | Avdhoot Industries
+550 | A Venus Bakery Robot Square
+551 | Av Food and Beverages
+552 | Avijit Welfare Society
+553 | Avin Agencies
+554 | Avinash Khare Chattarpur
+555 | Aviral Sales Pvt Ltd
+556 | Avitech2tech
+557 | Avi Traders
+558 | Avm Foods and Agro
+559 | Avni Chemical
+560 | Avon Bakery
+561 | Avsad Ahemad Saikh
+562 | Avsad Ahmed, Khargoan
+563 | A W Handicrafts
+564 | Axar Technical Services
+565 | Axis Bank Ltd (Car Laon)
+566 | Axix Electric Nirmata
+567 | Axo Research Laboratories
+568 | Ayaan Foods
+569 | Ayodhya Prashad Agrawal
+570 | Ayub Ali Abbas Ali, Dewas
+571 | Ayub Mansoori, Jaipur
+572 | Ayu Parth Remedies
+573 | Ayush Bakery Chota Bangarda
+574 | AYUSH CHOCO CO
+575 | AYUSHI FOOD PRODUCTION
+576 | Ayush Jain Jhabua
+577 | Ayush Khujner
+578 | Ayush Pawar, Manawar
+579 | Ayush Pichholiya
+580 | Azad Kumar , Pandit  DDU
+581 | Azad Kumar S/o Guptnath Mourya
+582 | Azam bhai Bombay bazar
+583 | Azam Laminators Pvt Ltd
+584 | Azeem Habeeb
+585 | Aziz Bhai - Nayapura
+586 | Baba Desposal, Pardeshi Pura
+587 | Baba Packeging
+588 | Baba Pepsi, Jhirniya
+589 | Babby Doll Icecream  - Chandan Nagar
+590 | Babji Spices
+591 | Bablu Mujalde, Dawana (Badwani)
+592 | Babu Bakery Rau
+593 | Babu Bhai Dangi, Biora
+594 | Babu Bhai, Sanawad
+595 | Babu Bhai, Udaipur
+596 | Babulal Dave
+597 | Babulal Dhuljee
+598 | Babu Lal Ji Kirana Nagda Junction
+599 | Babulal Ji Kirana Store Nagda
+600 | Babulal Manoharlal Agarawal
+601 | Babulal Patidar
+602 | Babu Vaishnav Ji
+603 | Back Away Bakery
+604 | Bad Depts
+605 | Badjatya Traders, Kukshi
+606 | Badkul Foods & Beverages
+607 | Badri Kedar , Rajgarh
+608 | aliasgarali273 (Badshah Beg, Sanawad)
+609 | Badshah Hardware, Sanawad
+610 | Badshah Store, Alirajpur
+611 | Badshah Tradelink
+612 | BADSHAH TRADERS_x000D_
+_x000D_
+613 | Bafna Medam
+614 | Bagga Logistics
+615 | Bagwan Restaurant -Kushmania (Dewas)
+616 | BAHAAR BAKERY
+617 | Bahubali Kirana, Dhar
+618 | Bairagi Restaurant , Badwada
+619 | Bairagi Tent House -Thandla
+620 | Baitul Pepsi Baitul
+621 | Bajaj Health Insurance
+622 | Bajrang Agro Industries Pvt Ltd
+623 | Bajrang Food Product
+624 | Bajrang Kirana Nanpur (Bajrang Ice Candy Nanpur)
+625 | Bajrang Kirana and General Store
+626 | Bajrang Kirana, Reewa
+627 | Bajrang Traders, Bhopal
+628 | Bake Basket India Pvt Ltd
+629 | Bake Max Food Additives
+630 | Bake More -Khatiwala Tank
+631 | Bake N Shake
+632 | BAKER'S GALAXY
+633 | Bakers Choice
+634 | Bakers Hurt, Palsikar Colony
+635 | Goyal@oka (Bakers Kart -New Palasiya)
+636 | Bakers King
+637 | bakers table
+638 | Bakersville Specialities Private Limited
+639 | Bakery point
+640 | Bakshi Brothers, Nagda
+641 | Bakshomal Ghanshomal
+642 | Balaji Bakery and  Cake Shop
+643 | Balaji Bakery Dewas
+644 | Balaji Bakery Nandbagh
+645 | Balaji Cafe, Ratlam
+646 | Balaji Departmental Store
+647 | Balaji Doodh Dairy -Banganga
+648 | Balaji Enterprises
+649 | Balaji Essence, Amrawati
+650 | Balaji Exchem Pvt Ltd
+651 | Balaji Exim
+652 | Balaji Food Products
+653 | Balaji Foods
+654 | Balaji Ice Cream
+655 | Balaji Icecream, Lahori
+656 | Balaji Ice Cream Parlour and Everfresh
+657 | Balaji Ice Cream, Rehti (Hoshangabad)
+658 | Balaji Ice Crem Alot
+659 | Balaji Kirana Dhar
+660 | Balaji Kirana, Multai
+661 | Balaji Soda Vikram Tower
+662 | Balaji Starch and Chem
+663 | Balaji Sweets & Bakery Dewas
+664 | Balaji Trader
+665 | Pappu Bhai Rau (Balaji Traders)
+666 | Balaji Traders, Gwalior
+667 | Balaji Traders Indore
+668 | Bali Mohammad, Indra Nagar Orai
+669 | Balmukund Ji Joshi, Sanawad
+670 | Balmukund Kannod
+671 | Balmukund Maharaj Sanawad
+672 | Balram Bakery -Dewas
+673 | Balwan Rohtash
+674 | Banesingh Ji, Khujner
+675 | Bank Charges
+676 | Bank of Baroda Sb Ac 0989
+677 | Bansal Food Industries
+678 | Bansal Food Traders
+679 | Bansal Kirana, Kannod
+680 | Banshi Brothers
+681 | Banshi Brothers Nagda Junction
+682 | Banshiwalas
+683 | Bansiwala Industries
+684 | Bansiwala Sweet and Namkeen
+685 | Bapu Icecandy Rajgarh (Dhar)
+686 | Bareth N Jakhotia
+687 | Barry Chocolate
+688 | Barwai Client
+689 | Batra Food Products
+690 | Bavani  Distilleries and chemicals
+691 | B.D. Enterprises ( Devgurariya )
+692 | B.D. Enterprises ( Nayapura -HO)
+693 | Bee Sting Security Services Pvt Ltd
+694 | Bell Flavors & Fragrances (India) Chennai
+695 | BELL FLAVORS & FRAGRANCES INDIA PVT LTD (CHITTOOR)
+696 | Bemisal Bakery 4no
+697 | Bemisal Bakery No1
+698 | Best Bakery
+699 | Best Bakery, Khargoan
+700 | Best India Bakery
+701 | Betul Pepsi Betul
+702 | Bexter Pvt Ltd
+703 | Bhagat Ji Mavees
+704 | Bhagat Traders, Kannod
+705 | Bhagwan Bhai, Satna
+706 | Bhagwandas Agrawal - Satna
+707 | Bhagwandas and Co Indore
+708 | Bhagwandas and Company
+709 | Bhagwandas & Co -Gwalior
+710 | Bhagwandas & Sons, Gwalior
+711 | Bhagwan Kareli, Khujner
+712 | BHAGWATI GRAH UDHYOG
+713 | BHAGWAT KULMI PATEL -GANJBASODA
+714 | Bhaijan Bakery Wale, Mahidpur
+715 | Bhajan Kumar Tikamdas (Salary)
+716 | Bhambooram Badrilal & Sons
+717 | Bhandari Fabricators
+718 | Bhandari Products
+719 | Bhansali Enterprises
+720 | Bhanwarilal Sweets
+721 | Bhanwar Lal Vyas
+722 | Bharat Bakery Chanda Nagar
+723 | Bharat Bakery , Sarangpur
+724 | Bharat Bhai, Mhow
+725 | Bharat Confectionery
+726 | Bharat Enterprises
+727 | Bharat Feeds And Extraction Limited
+728 | BHARAT FOOD PRODUCTS
+729 | Bharat General Stores - Harnawada
+730 | Bharath Industries
+731 | Bharat Ice Candy, Jeerapur
+732 | Bharat Ice Candy, Shajapur
+733 | Bharat Industries - Jagdalpur
+734 | Bharat Jatwa Bhawani Mandi
+735 | BHARAT KIRANA STORES
+736 | Bharat Kumar Mordani Bhopal
+737 | Bharat Mevada Ice Cream , Chhindwada
+738 | Bharat Prajapati Sagar
+739 | Bharat Roadways
+740 | Bharat Sales -Near Saifi Hotel
+741 | Bharat Store, Bina
+742 | Bharkadevi Icecream, Dhar
+743 | Bharkadevi Icecream -Jeevan Jyoti
+744 | Bharkadevi Icecream, Kumbhraj
+745 | Bharkhadavi 
+Rau
+746 | Bharti Jaiswal
+747 | Bharti Packaging
+748 | Bharti Traders
+749 | Bharti Traders, Damoh
+750 | Bhartiya Traders -Padliya Malaji (Dis Sarangpur)
+751 | BHASKAR VENKATESH PRODUCTS PVT LTD
+752 | Bhatia Broters
+753 | Bhatia Food Products
+754 | Bhavesh Chawla-Khandwa
+755 | Bhavesh Ji, Gandhi Sagar
+756 | Bhavna Madam, Indore
+757 | Bhavna Spieceofcake Indore
+758 | Bhawesh Chawal Ji, Khandwa
+759 | Bhawsar Ice Candy, Jeerapur
+760 | Bheem Singh Bediya
+761 | Bhel Bhandari-Malharganj
+762 | Bherunath Icecream
+763 | Bherunath Icecream Faluda - Mr 10
+764 | Bherunath Icecream Musakhedi (Kailash Gujjar)
+765 | Bherunath Icecream Musakhedi (Suresh Bhai)
+766 | Bhgawan Restaurent , Kusmaniya
+767 | Bhola Bakery Mosakhedi
+768 | Bhola Enterprises
+769 | Bhola Enterprises Close
+770 | Bhola Traders, Shivpuri
+771 | Bhole Bakery Dewas
+772 | Bholenath Icecream Chomela
+773 | Bholenath Trading Co
+774 | Bholenath Tranding , Indore
+775 | Bhomiya Roadlines
+776 | Bhopal Chemical Bhopal
+777 | Bhupendra Rathore Mandsaur
+778 | Bhupendra Yadav, Sanawad
+779 | Bhupinder Singh
+780 | Bhuru Bhaiya
+781 | Bhuru Jamra
+782 | Bhuru Jhamra
+783 | Bike
+784 | Bimbo Bakeries India Private Limited
+785 | Bio Genesis
+786 | Biolaxi Enzymes Private Limited
+787 | Birju Bhai, Gwalior
+788 | Bismil Bakery
+789 | Bittu Organic , Sanwer
+790 | Biyani & Sons
+791 | B.K. Food Products
+792 | Black Rocks Hotel and Resorts
+793 | B L Construction
+794 | B.L.F. Industries
+795 | Bliss Lifesciences LLP
+796 | Blue Coldrink , Sanwer Road
+797 | BLUEFIRE INTERNATIONAL PVT LTD
+798 | Blue Ingredients Pvt Ltd
+799 | Blue Jet Foods
+800 | Blue Jet Healthcare Limited
+801 | Bluespace
+802 | Blue Star Deepfrezzer
+803 | Blue Star Pepsi, Bhopal
+804 | B.N. Sons Product
+805 | Bobby Pal
+806 | Bombay Bhel Jeetmal Ji- Sendhwa
+807 | Bombay Drugs
+808 | Bombay Machinary, Chachariya
+809 | Bombay Pepsi Ujjain
+810 | Bonus
+811 | Borse & Company
+812 | Boston Foods
+813 | Boston Foods - Dakachya
+814 | Botanical Bond Natural
+815 | B R Bang
+816 | B R G Amar Cold Cahin
+817 | Brijmohan Gupta, Indore
+818 | Brijmohan Ji, Biora
+819 | Brijmohan Ji, Narsinggarh
+820 | Brij Shanti Enterprises
+821 | British Remedies
+822 | Brokerage
+823 | Bulani Products
+824 | Bulani Trading, Khandwa
+825 | Bulbul Ice Candy - Dhar
+826 | Buliding
+827 | Buliding  M P Govt Tax
+828 | Bunty Sahu Udaipur
+829 | Bunty Sejwani Khandwa
+830 | Bunty Tea Center , Amrawati
+831 | BUREAU OF INDIAN STANDARDS
+832 | Burhani Essence and Colours, Burhanpur
+833 | Burhani Furniture , Badwani
+834 | Burhani Plastic, Shajapur
+835 | Burhani Sales Corporation
+836 | Bush Chemcial
+837 | Business Promation
+838 | BVC FOOD
+839 | Cafe Coffee Blends
+840 | Cake 365
+841 | Cake  Bites Bakery Cat Road
+842 | Cake Celebration -Khade Ganpati Ji
+843 | Cake Junction
+844 | Cake New Shop -Gori Nagar
+845 | Cakes & Snacks - Chota Bangarda
+846 | Cake World Nehru Nagar
+847 | Cakexy Bakery Rau
+848 | Cake Zilla
+849 | Campus Polyplast Pvt Ltd
+850 | Candylake Nutritions Private Limited
+851 | Candytoy Corporate Private Limited
+852 | Capital South Transport
+853 | Car
+854 | Carlton Home Products
+855 | 1 (Cash)
+856 | Castle Chew Food Links
+857 | CC TV Camara
+858 | CEC Flavours and Fragrances Pvt. Ltd.
+859 | tarungehlot177 (Celebration Bakery, Rajpur)
+860 | Celebration Hotel & Restaurant Jaora
+861 | Cendora Foods Namkeen Cluster
+862 | Century Agencies
+863 | Century Agencies Indore
+864 | Cess
+865 | Ceza Formulations Pvt Ltd
+866 | C (C GST)
+867 | C GST (Input)
+868 | Chacha Food Products Indore
+869 | Chaganlal Parihar
+870 | Chai House
+871 | Chai House Patnipura
+872 | Chai Kaapi -56 Dukan
+873 | Chakan Pepsi, Pune
+874 | Chaman Soda Factory and Essence Mart
+875 | Chaman Soda Factory & Essance Mart Old
+876 | Chambal Casein
+877 | Chamunda Food Products
+878 | Chanda Ayurvedic
+879 | Chanda Ayush
+880 | Chandan Kirana, Khandwa
+881 | Chandan Trade Links
+882 | Chandni Paste and Dehydration Pvt Ltd
+883 | Chandra Ganga Milk Production
+884 | Chandra Grah Udhyog
+885 | Chandra Karan
+886 | Chandraprakash Sales
+887 | Chandrika Soya Products
+888 | Chandulal Agrawal, Ujjain
+889 | Charan Das & Sons
+890 | Charbhuja Dairy
+891 | Charbhuja Dairy -Malwa Mill
+892 | Charbhuja Ice Candy, Kukdeshwar
+893 | Charbhuja Sweets, Khetia
+894 | Charotar Casein Company
+895 | Chawla Bakery, Sihore
+896 | Chawla Essance, Jabalpur
+897 | Chawla Pickles Industry
+898 | chawla proteins
+899 | Cheers Cakes Ujjain
+900 | Chemage Industrial Enterprises
+901 | Chemistar Ingredients
+902 | Cheque Cancel
+903 | Chetak Food Product
+904 | Chhagan Sharma (Auto)
+905 | Chhatisgarh Poultry Farm
+906 | Chhavi Microfine Products
+907 | Chhogalal Ji,
+908 | Chintman Choudhary
+909 | Chintu Bakery -Anjad
+910 | Chintu Bhalse Khargone
+911 | Chintu Malhase Khargone
+912 | Chirag Enterprise
+913 | Chirag Lakhra Jhabua
+914 | Chirag Purohit
+915 | Chocofly Foods Pvt Ltd
+916 | Chocolate butique
+917 | Chocolate Island Confectionery LLP
+918 | Chocolate Planet
+919 | Choco Loco Food, Dewas Naka
+920 | Choco Loco Foods
+921 | Chocoloco Sweets
+922 | Chocover Food Bhopal
+923 | Chocovery Nutritions Products
+924 | Chogalal
+925 | Chogalal Baa- Sonkach
+926 | Choice Ujjain Bakery  (Closed)
+927 | Choice Ujjain Bakery - Naita Mundla
+928 | CHOKSI  LABORATORIES LIMITED_x000D_
+929 | Chotu Kumar
+930 | Chotu Yadav -Bangali Square
+931 | Choudhary Bakery Dewas
+932 | Chouhan Ji -Lohamandi
+933 | CHOUHAN KIRANA DHAR
+934 | Chouhan Spoon Udhyog
+935 | Chourasiya Food Products
+936 | Chq Return Suspenses
+937 | Cipco Pharmaceuticals
+938 | City Manufacturing
+939 | City Pride Khurana's
+940 | C.L. Agencies
+941 | Classic Bakers
+942 | Classic Bakers -Scheme No. 71
+943 | Classic Ujjain Bakery Dewas
+944 | CM 9 Bakary
+945 | CNC Hospitality Pvt. Ltd.
+946 | Cocktail supari rau
+947 | Cola Cola, Bhopal
+948 | Colorchem Industries Ltd
+949 | Colourchem Industries Ltd
+950 | Commercial Paints & Chemical Works
+951 | Compensation Cess
+952 | Computer & Laptop
+953 | Conebell Bros Company (I) Pvt Ltd
+954 | Conecompany
+955 | Confluence Valley Pvt Ltd
+956 | Connedit Business Solutions Private Limited
+957 | Consaltancy Fees
+958 | Conveyance Exp
+959 | Cool Magic Icecream -Biyabani
+960 | CS (Counter Bank Receipt A/c)
+961 | Cc (Counter Cash A/c.)
+962 | C.P. Agency
+963 | C P Agency, Gwalior
+964 | CPR Ddistributors Pvt Ltd
+965 | C P Sales
+966 | C.P. Stores, Panchkula
+967 | Cream & co bakery -Dewas
+968 | Cream Garden Foods Private Limited
+969 | Crecent Spa & Resorts Pvt Ltd
+970 | Credflow Tecnosoft Private Limited
+971 | Credit
+972 | Credit Note
+973 | Credit Note  18%
+974 | Creditors (Old)
+975 | Crest Trasnport Company
+976 | Crown Hotel Pvt Ltd
+977 | Crown Traders
+978 | Crystal Paints
+979 | Crystal Steels
+980 | CUBIX INTERNATIONAL
+981 | Culcutta Spoons & Chemicals
+982 | Currency Counting Machine EC442
+983 | Daddu Bakery -Gawli Palasiya Mhow
+984 | Daddy's Kitchen
+985 | Daffodil Pharmachem Pvt Ltd
+986 | Daily dose bakery-Jhabua
+987 | Daimond Flavours
+988 | Daimond Soda, Kukshi
+989 | Dairy Farmers Nanda Nagar
+990 | Dairy Rich, Bhopal
+991 | Dairy Rich Frozen Foods
+992 | Dakshita Sales, Jhansi
+993 | Damal Industries Private Limited
+994 | Damodar Paneri
+995 | Daniya Enterprises
+996 | Dashrath Tale (Narendra)
+997 | Daulatram Deewanchand, Raipur
+998 | Davinder Kumar
+999 | Daya Industries
+1000 | Dayalal Velji  and Sons
+1001 | Dayal Chemical Works
+1002 | Dayal Food Product
+1003 | Dayal Ji, Beena
+1004 | Dayal Provision, Saindhwa
+1005 | Dayal Store Bina
+1006 | Dayaurveda
+1007 | DB Venture
+1008 | DCM Agrotech Private Limited
+1009 | DDS TPM Flavours Pvt Ltd
+1010 | Debasis Arnab ( Doehler India)
+1011 | Debtors
+1012 | Debtors  (Old)
+1013 | Decent Bakery
+1014 | Decent Bakery- Musakhedi
+1015 | Deco-Lite Industries
+1016 | Dee India Herbals
+1017 | Deemand Bakery - Dewas
+1018 | Deendayal Foods Pvt Ltd
+1019 | Deepak Bhai, Burhanpur
+1020 | Deepak Bhai Pithampur
+1021 | Deepak Broker
+1022 | Deepak Chemicals
+1023 | Deepak Desposal House
+1024 | Deepak Gupta
+1025 | Deepak Kirana, Gotegaw
+1026 | Deepak Kumar Laddaram Sagar
+1027 | Deepak Namkeen, Damoh
+1028 | Deepak Namkeen Industries
+1029 | Deepak Namkeen Industries CLOSE
+1030 | Deepak Papad Udyog
+1031 | Deepak Pareta (Salary)
+1032 | Deepak Seat Cover - Shujalpur
+1033 | Deepak Sharma Alot
+1034 | Deepak Shrivastav, Bareli
+1035 | Deepak Trading Co.
+1036 | Deepak Trading Company
+1037 | Deepak Trading Company (Indore)
+1038 | Deepansh Solanki
+1039 | Deepanshu Bakery
+1040 | Deependra Jain Malharganj
+1041 | Deepika Icecream, Akola
+1042 | Deepnisha Gruhudhyog
+1043 | Deep Roots Infra Solutions
+1044 | Deep Sales
+1045 | Degree Day Engineers
+1046 | Degree Day Pvt Ltd
+1047 | Dela Grain Foods Pvt Ltd
+1048 | Delhi Essence Chem Pvt Ltd
+1049 | Delhi  Indore Transport
+1050 | Delicious Bakery Sindhi Colony
+1051 | Delicraft Bakers
+1052 | Delight Food Industries
+1053 | Delight Icecream, Jhabua
+1054 | Delight Marketing
+1055 | Delisha Food
+1056 | Delisha Food  -Khandwa
+1057 | Delite Food Products - Gwaliour
+1058 | Delite Food Products - Indore
+1059 | Delite Global Foods
+1060 | Deluxe Icecream Sindhi Colony
+1061 | Dena Bank-2
+1062 | Depak Patidar Anjad
+1063 | Depcrecation
+1064 | Desire Confectionery Private Limited
+1065 | Desi Sweets Llp
+1066 | Dev's Bakery & Cafe
+1067 | deva kelwani
+1068 | Deva Khilwani
+1069 | Devansh Bakery Khategaon
+1070 | Devanshi Food Industries
+1071 | Devansh Sales
+1072 | Devendra Bhai, Ashta
+1073 | Devendra Devra- Kachrod
+1074 | Devendra Kumar Yadav
+1075 | Devendra Mishra Tejaji Nagar
+1076 | Devendra Purohit
+1077 | DEVKARAN RATHORE TARANA
+1078 | Devkirti Kirana -Kushwah Nagar
+1079 | Devnarayan Bakery
+1080 | Devnarayan Dairy
+1081 | Devnarayan Ice Cream Jaora
+1082 | Devnarayan icecream Musakhedi
+1083 | Devraj Bhai, Ashta
+1084 | Dev Thakur
+1085 | DGSM Food Private Limited
+1086 | Dhananjay Confectionaries Pvt Ltd
+1087 | Dhanlaxmi Strach Products
+1088 | Dhanpal Yadav
+1089 | Dhanraj and Company
+1090 | Dhanshree  Enterprises
+1091 | Dhanshri Products
+1092 | Dhara Enterprises CLOSE
+1093 | Dharamchand Balchand Jain, Balsamund
+1094 | Dharamdas Asandas
+1095 | Dharamdas Asandas, Mandsaur
+1096 | Dharamraj Gochar
+1097 | Dharam Singh (Salary)
+1098 | Dhariwal Ice Cream Rajgarh Dhar
+1099 | Dharmendra Bhai, Rajgarh
+1100 | Dharmendra Kumar, Hajipur (Patna)
+1101 | Dharmendra Pandit, Patna
+1102 | Dharmendra Prajapat
+1103 | Dharmendra Sharma
+1104 | Dharmendra Solanki Icecream, Ambedkar Marg Kelaras
+1105 | Dharmendra Wadia -Ujjain
+1106 | Dharmesh Bhai, Banswada
+1107 | Dheeraj Bakery - Harsola
+1108 | Dheeraj Bhai, Udaipur
+1109 | Dheeraj Raheja
+1110 | Dhenuka Ice Cream
+1111 | Dhiraj Enterprises
+1112 | Dhiraj, Jabalpur
+1113 | Dhruvika Chemicals Trading Pvt Ltd
+1114 | Diamand Bakery Dewas
+1115 | Diamond  Agencies, Shivpuri
+1116 | Diamond Distributors
+1117 | Diamond Pepsi, Khandwa
+1118 | Diamond Traders
+1119 | Diesel Expense
+1120 | Diet Soda Machine and Flavours
+1121 | Digambar Jain Mandir, Unn (Khargoan)
+1122 | Digeno Health Care
+1123 | Dikshans Industries Llp
+1124 | Dilbahar Pepsi, Dewas
+1125 | Dil Bhahar Ice Cream Badnawar
+1126 | Dilip Bhai, Ganjbasoda
+1127 | Dilip Ji, Mandsaur
+1128 | Dilip Kuldeep (Capital)
+1129 | Dilip Kuldeep/ Dinsha Kuldeep
+1130 | Dilipkumar Laxminarayan, Bus Stand Dhar
+1131 | Dilip Kumar , Makdon
+1132 | Dilip Kumawat
+1133 | Dilip Motwani, Rewa
+1134 | Dilip Pepsi, Dewas
+1135 | Dilip Singh Chouhan Badnagar
+1136 | Dilip Sondhiya
+1137 | Dilip  Vaswani Mandsaur
+1138 | Dilkhush Bakery Barwah
+1139 | Dilshad Husain
+1140 | Dinesh Essence Store
+1141 | Dinesh & Gajendra Waghe Badwani
+1142 | Dinesh Jat
+1143 | Dinesh Ji
+1144 | Dinesh Ji, Bhilwara
+1145 | Dinesh Kirana Khujner
+1146 | DINESH KOTWANI
+1147 | Dinesh Kushwah, Vidisha
+1148 | Dinesh Milk Center , Dhar
+1149 | Dinesh Parihar, Depalpur
+1150 | Dinesh Porwal, Nagda
+1151 | Dinesh Prajapat
+1152 | Dinesh Rajput Shajapur
+1153 | Dinesh Rathoer, Amjhera
+1154 | Dinesh Rathore Chomela
+1155 | Dinkar Yadav, Raipur
+1156 | Dinsha Kuldeep
+1157 | Dinsha Kuldeep (Loan)
+1158 | Discount
+1159 | Distinct Polymers
+1160 | Divine Global
+1161 | Divya Enterprises
+1162 | Divya Icecream, Dewas
+1163 | Divya Madam Pithampur
+1164 | Divyansh Food
+1165 | Divyansh Foods
+1166 | Divya Traders
+1167 | Divya Trading
+1168 | Divya Trading Sudama Nagar
+1169 | Diya Food Badnawar
+1170 | Diyashri Pani Patashe, Badwah
+1171 | D K Enterprises
+1172 | D.K.Enterprises (MP)
+1173 | D.K. Foods
+1174 | D.K., Khandwa
+1175 | D K & SONS (JAIPUR)
+1176 | D.K. Traders
+1177 | D M Food Industries
+1178 | D N Enterprises
+1179 | Dns Foods
+1180 | DNSSS Food Products
+1181 | Doehler India Pvt Ltd
+1182 | Dolatram, Burhanpur
+1183 | Dpr Confectionery and Bakery
+1184 | Dream Foods
+1185 | Dream Ice Cream, Ratlam
+1186 | Dreamleap Ventures Private Limited
+1187 | Dreams Well Icecream, Shahpur
+1188 | DripCo hospitalities pvt ltd
+1189 | Dr. Sandeep, Jabalpur
+1190 | DRS Associates
+1191 | Dr. Upadhyay, Dewas (Siya)
+1192 | Dr. Upadhyay Homoeo Research Lab Pvt Ltd
+1193 | Dsand Animal Nutrition Pvt. Ltd.
+1194 | DSAND NUTRILABS PRIVATE LIMITED
+1195 | D S Elevator
+1196 | D.S. Traders, Dhulia
+1197 | DSW AND CO.
+1198 | Dtdc Logistics
+1199 | Dua Food and Confectionary
+1200 | Dugar Distributors Pvt Ltd
+1201 | Dula Bhai, Pachor
+1202 | Dupack Polyfilms Unit 2
+1203 | Durgadas Nimchand
+1204 | Durga Namkeen - Kalani Nagar
+1205 | Durgaprasad, Alot
+1206 | Durga Trading Co
+1207 | Durgesh Mali, Ratlam
+1208 | Durrant Packagers India Private Limited
+1209 | Dwarikadish Dairy
+1210 | Dwarikadish Dairy -Bangai Square
+1211 | Dwarkadas Ahuja, Khandwa
+1212 | Dwarka icecream -Suthaliya
+1213 | Dynamic Industries
+1214 | Eagle Marketing - Mumbai
+1215 | Eagle Peak
+1216 | Eagle Sales Agency
+1217 | Eagle Soda, Bhusawal
+1218 | Eagle Studio Colour
+1219 | Earth Natural (Shakun Shree Farms)
+1220 | Eastern Chemicals (Mumbai) Pvt Ltd
+1221 | East India Chemical
+1222 | Eid Barik
+1223 | Ekbal Shekh Chachariya (Closed)
+1224 | Electic Vehicle
+1225 | Electricity Expenses
+1226 | Electricity Exp Payable
+1227 | Elite & Drugs , Amrawati
+1228 | Elite Nutritions
+1229 | Elite Sweet Home
+1230 | Elite Sweet Home (Closed)
+1231 | Emanation Energy Private Limited
+1232 | Emerald Marketing
+1233 | ENACT FORMULATION
+1234 | Enhance Brandmark Pvt. Ltd.
+1235 | Entrepreneurs Consulting Pvt Ltd
+1236 | Enzyme India Pvt Ltd
+1237 | Era Mechatronic Pvt Ltd
+1238 | ESW ESSAE DS-515 N 7,5/15/30 1/2/5G360 X280MM
+1239 | Eureka Forbes Ltd
+1240 | Eurocao Foods India Pvt Ltd
+1241 | Even Ice Cream, Ujjain Road Agar
+1242 | Everfresh Frozen Food
+1243 | Everfresh frozen foods
+1244 | EVPL Foods Pvt Ltd
+1245 | Exp Payable
+1246 | Fab Flavours & Fragrances Pvt Ltd
+1247 | Fahim Bhai, Bhopal
+1248 | Fair Deal Motors
+1249 | Faiz Traders Jabalpur
+1250 | Fakhri Store, Alirajpur
+1251 | Fakhruddin & Sons
+1252 | Falaudi Grah Udyog
+1253 | Falodi Seva Kendra, Suthaliya
+1254 | Famous Bakery Bedia
+1255 | Famous Chat, Shipra
+1256 | Famous Ice Candy, Panwadi
+1257 | Famous Icecream Dhangav
+1258 | Famous Kulfi Sanawad
+1259 | Famous Trading
+1260 | Fantasy Bakery Shop
+1261 | Fareed Khatri Khargone
+1262 | Farid Bhai , Jaipur
+1263 | Farid Khan, Sendhwa
+1264 | Farmaish Foods and Bakery
+1265 | Farmgate Agromilch Pvt Ltd
+1266 | Farooque Super Store
+1267 | Faruk Bhai Khazrana
+1268 | Faruq Bhai, Sarangpur
+1269 | Fateh Ali , Badnagar
+1270 | Faurkh Bhai, Sarangpur
+1271 | Favorite Food Company
+1272 | Fazal Hussain Ibrahimji Rangwala
+1273 | Fazal Hussain, Ratlam
+1274 | FD (Icici Bank)
+1275 | F D with Dena Bank (BOB Mirge)
+1276 | FD With SBI
+1277 | Fermise Bakery Khargone
+1278 | Feroze Foods and Flavours
+1279 | Festival Expenses
+1280 | Fidvi Ferro
+1281 | Fine Bakery Burhanpur
+1282 | Fine Organic Industries Ltd
+1283 | Fine Zeelandia Pvt Ltd
+1284 | Fire & Safety Expenses
+1285 | Firm Harish Kumar Sanjay Kumar Gangrade Brothers
+1286 | Firoj Irshadhussain Raja
+1287 | Firoz Bhai, Chachariya
+1288 | Firoz Bhai, Khandwa
+1289 | Five Star Pepsi, Bairagarh
+1290 | Five Star Pepsi, Chanderi
+1291 | Fixture and Furniture
+1292 | Flavor N Fusion Ingredients Pvt Ltd
+1293 | Flavoron Impex I Pvt Ltd
+1294 | Flavorsome Gourmet Private Limited
+1295 | Flavour Life Science Pvt Ltd
+1296 | Flexa Chem
+1297 | Flora Packeging
+1298 | FNP Cakes
+1299 | Foodco Dyes and Chemicals Pvt Ltd
+1300 | Food Expense
+1301 | Foodline Everfresh
+1302 | Foodsolindia
+1303 | Forever Foods
+1304 | Fortune Foods
+1305 | Freeztech Logistics Pvt Ltd
+1306 | F (Freight Exp)
+1307 | Freight  on Purchase (GST)
+1308 | Freight on Sales
+1309 | Freight Payable
+1310 | Freito
+1311 | French mapple bakery
+1312 | FRESHAVIA BAKERS AND BEVERAGE
+1313 | Freshco - Dewas Naka
+1314 | Fresh frozen food
+1315 | Fresh Life Enterprises
+1316 | Freshvile Frozen & Groceries Pvt. Ltd.
+1317 | Friends4ever
+1318 | Friends Foods
+1319 | Friens Agro Foods Industries Private Limited
+1320 | Fright Expenses
+1321 | Fright Expenses 18%
+1322 | Fudict Foods
+1323 | Fun India Dairy Ice Cream
+1324 | Furniture
+1325 | GABBAR BHAI RAJASTHAN
+1326 | GAFFAR BHAI -HARDA
+1327 | Gaffar Khan, Gwalior
+1328 | Gagdish Rathore ji
+1329 | Gajanan Choudhari
+1330 | Gajanand Kachori, Nagda
+1331 | Gajanan Grah Udhyog
+1332 | Gajendra Kirana Stores Barwani
+1333 | Gajendra Sharma
+1334 | Gajmark
+1335 | Gajraj Singh Kushwah -Kumbhraj
+1336 | Galaxy Bakery -Khazrana
+1337 | Galaxy Ventures
+1338 | Galeriya Industries, Dhanduka
+1339 | Galeriya Products, Ahmedabaad
+1340 | Gampee Store, Agar
+1341 | Gandhar Oil Refinery India Ltd
+1342 | Gandhi Jain Karyalay
+1343 | Ganesh Bakery Bhagirathpura
+1344 | Ganesh Bakery Chota Bangarda
+1345 | Ganesh Benzoplast Ltd
+1346 | Ganesh Grah Udhyog
+1347 | Ganesh Grah Udhyog, Pandhana
+1348 | Ganesh Gurjar
+1349 | Ganesh Industries
+1350 | Ganesh Kachori, Palda
+1351 | Ganesh kachori -Rajmohala
+1352 | Ganesh Stores
+1353 | Ganesh Tanwar, Punasa
+1354 | Gangaram Choudhry Raipuriya
+1355 | Gangwal Flour Foods
+1356 | Gangwal Flour Foods LLP
+1357 | Garden Flavours Co Pvt Ltd
+1358 | GARGEE CREATION
+1359 | Garima Health Care Pvt Ltd
+1360 | Garm Panchyat Badiyakeema
+1361 | Garon Dehydrates Pvt Ltd
+1362 | Garudas International
+1363 | Garveish Herbaceuticals
+1364 | Garv Food, Mandsaur
+1365 | G A Sai Product
+1366 | Gaurav Bhai Maheshwar
+1367 | Gaurav Kumar
+1368 | Gaurav Sales Agency
+1369 | Gaurav Traders
+1370 | Gaurav Traders -Badnagar
+1371 | Gaxter Pharmaceuticals
+1372 | Gayatri Foods
+1373 | Gayatri Foods and Beverages
+1374 | Gayatri Foods and Beverages (Urd)
+1375 | Gayatri Kirana -Mosakhedi
+1376 | Gayatri Transport
+1377 | Gbr Food Industries
+1378 | Geeta Electronic Dhareshwar
+1379 | Geetanjali Electric Badwah
+1380 | Geeta Traders
+1381 | Geleriya Flavours
+1382 | Geleriya Industries
+1383 | Geleriya Products
+1384 | Gelly Delish Foods
+1385 | Gendalal Pannalal, Jhabua
+1386 | Genova Pharmaceuticals
+1387 | Ghanshyam Bhai, Dhanmandi Mandsaur
+1388 | Ghanshyam Essance, Jabalpur
+1389 | Ghanshyam Essence Mart
+1390 | Ghanshyam Sisodiya
+1391 | Gigus Sandwich Bholaram Ustad Marg
+1392 | Girdharilal Ji, Ujjain
+1393 | Girdharilal Rathore, Mandsaur
+1394 | Girdharilal Yadav
+1395 | GIRDHAR MILLS_x000D_
+_x000D_
+1396 | Giriraj Bakery-Chota Bangarda
+1397 | Giriraj Ji, Shipra
+1398 | Giriraj Somani Ji - Sanwer Road
+1399 | Giriraj Soni, Mohan Badodiya
+1400 | Girish Bhai, Datia
+1401 | Girish Bhai , Delhi
+1402 | Girish Malukani
+1403 | Girnar Logistics
+1404 | GK Bakery Ganesh Nagar
+1405 | G.K. Foods & Beverages
+1406 | Glaceo Foods
+1407 | Globactive Distributors
+1408 | Global Flavours & Ingredients Pvt Ltd
+1409 | Global Flavours & Ingredients Pvt Ltd - Gujarat
+1410 | Global Foods
+1411 | Global Foods - Ujjain
+1412 | Global India Co.
+1413 | Global Industrial Solutions
+1414 | Global Nutri Foods
+1415 | Globus Packaging
+1416 | Glory Beauty Center
+1417 | Glory Beuty Center, Neemuch
+1418 | Glory Icecream, Jabalpur
+1419 | G M Products
+1420 | G.N.S. Industries Indore
+1421 | Goal Marketing
+1422 | Gobinda Colour Industries
+1423 | Godown Expenses
+1424 | GOGO GOLA BEVERAGES
+1425 | Gokul Bakery Nehru Nagar
+1426 | Gokul Dairy Products
+1427 | Golden Bakery, Khargoan
+1428 | Golden Bakery Khargone
+1429 | Golden Bakery Umar Band
+1430 | Golden Biscuits, Bhopal
+1431 | Golden Chemicals
+1432 | Golden Chemical, Ujjain
+1433 | Golden Food Product
+1434 | Golden Ice Cream- Susner
+1435 | Golden No 1 Backery
+1436 | Goldsmith Food
+1437 | Gold Star Bakery
+1438 | Golu Bakery Ganesh Nagar
+1439 | Golu Bhai -Dhar
+1440 | Golu Bhai Khazrana
+1441 | Golu Bhandari Pachor
+1442 | Good Life Industries
+1443 | Good Luck Enterprises
+1444 | Good Luck Enterprises (Close)
+1445 | Goodluck Pepsi Bhopal
+1446 | Goodluck Pepsi Pologround (Close)
+1447 | Goodmorning Bakery Mandsaur
+1448 | Gopala Dairy and Sweets
+1449 | Gopala Stores, Harda
+1450 | Gopal Bairagi Thandla
+1451 | Gopal Bajaj Ji -Indore
+1452 | Gopal Bhai Palda
+1453 | Gopaldas Lakhwani, Dahod
+1454 | Gopal Ji -Bikangaon
+1455 | Gopal ji foods & namkin
+1456 | Gopal Kirana Mhow
+1457 | Gopal Krashna, Nanded
+1458 | Gopal Rathore, Rajgarh
+1459 | Gopal Tandon, Unhel
+1460 | Gopal Udhyog
+1461 | Gopilal Kumawat -Vidisha
+1462 | Gordhan Bakery Hoshangabad
+1463 | Gordhan & Company
+1464 | Gori Ganesh Bakery -Palda
+1465 | Gorilla Squad Private Limited
+1466 | Gori Shankar Purohit
+1467 | Gourav Food Product, Burhanpur
+1468 | Gourav Jadhav
+1469 | GOURAV MASALA UDYOG
+1470 | Gourav Pepsi, Rajgarh
+1471 | Gourav Singh Ji (Snow Icecream), Dhar (Close)
+1472 | Ritesh Sing Pawar Dhar (Gourav Singh Pawar)
+1473 | Gourish Bukka
+1474 | Goutam Ji Ghatabillod
+1475 | Govardhan Yadav, Raipur
+1476 | Goverdhan Baery Itarsi
+1477 | Govind Enterprises
+1478 | Govind Kirana Khujner
+1479 | Govind Omprakash, Agar
+1480 | Govind Patel ( Property Adv)
+1481 | Govind Sahu, Guna
+1482 | Goyal Foods
+1483 | Goyal Kirana Pachor
+1484 | Goyal Traders, Manawar
+1485 | Goyal Trading Company
+1486 | Grahak Industries
+1487 | Grah Sukh Kendra (Banswara )
+1488 | Greenbiz Agro Industries Llp
+1489 | Green Flavours
+1490 | G R Food Product
+1491 | G R Food Product -Indore
+1492 | GR Herbals
+1493 | Grian Foods Private Limited
+1494 | G R Industries
+1495 | Groie Ventrure Priva , Indore
+1496 | Grow One Enterprises
+1497 | GRV Biscuits Pvt Ltd (Indore)
+1498 | Grv Confectionery & Foods Pvt. Ltd.
+1499 | Grv Confectionery & Foods Pvt. Ltd. Unit-II
+1500 | G S Enteprises
+1501 | G S Rijhwani & Co
+1502 | GST Ac
+1503 | GST Cash Ledger
+1504 | Gst Credit Ledger
+1505 | GST Payable
+1506 | GST Purchase
+1507 | A (GST Sales)
+1508 | Gsva Ingredients India Private Limited
+1509 | GT Icecream Khargone
+1510 | G.T. Products
+1511 | Gujarat Co-Operative Milk Marketing Federation Ltd
+1512 | Gujarat Enterprises
+1513 | Gujarat Essence & Gas Co
+1514 | Gujarat Logistics
+1515 | Gujarat Provision Marothiya Bajar
+1516 | Gujarat Trading Co.
+1517 | Gujrat Food Web Pvt Ltd
+1518 | Gulabchand Omkarlal , Manawar
+1519 | Gulab Tea Center
+1520 | Gulab Tea Company
+1521 | Gulam Hussain, Harda
+1522 | Gulam Rabbani, Punasa
+1523 | Gulrez Ji
+1524 | Gulshan Ji, Katni
+1525 | Gulshan Trading Company
+1526 | Gumpee Stores
+1527 | Guni Bakery Maheshwar
+1528 | Gunjan Food Products
+1529 | Gunjan Pepsi , Khandwa
+1530 | Gunny Bakery, Maheshwar
+1531 | Gupta Everfresh Mhow
+1532 | Gupta Foods Products
+1533 | Gupta Grah Udhyog
+1534 | Gupta Ji, Bhopal
+1535 | Gupta Sales
+1536 | Gupta Sales Dewas
+1537 | Gupta Sales Malharganj
+1538 | Gupta Sweets Palda
+1539 | Gupta Traders
+1540 | Gurucharan Singh Saini
+1541 | Gurudev Industries
+1542 | Gurudwara
+1543 | Guruji Fast Food, Ratlam
+1544 | Guruji Pepsi, Khandwa
+1545 | Guruji Products Pvt Ltd
+1546 | Gurukrapa  Pepsi, Khandwa
+1547 | Gurukrapa Traders, Khandwa
+1548 | Guru Kripa Agencies
+1549 | Gurukripa Agency (ACMPK3107E)
+1550 | Gurukripa Bakery -Balsamud
+1551 | Gurukripa Bakery Nandbag
+1552 | Gurukripa Bakery Nandbagh 2
+1553 | Gurukripa Barf Center , Nalcha
+1554 | Gurukripa Binding, Rajgarh
+1555 | Gurukripa Confetionary
+1556 | Guru Kripa Food Products
+1557 | Guru Kripa Food Products Jhansi
+1558 | Gurukripa Motor Binding Rajgarh
+1559 | Gurukripa Restaurant Sendhwa
+1560 | Gurukripa Sendhwa
+1561 | Gurukripa Sweets & Namkeen
+1562 | Gurunanak Stores, Saindhwa
+1563 | Gurunanak Stores, Vidisha
+1564 | Gurupreet Singh Channa
+1565 | Gururaj Tea Co
+1566 | Guruwant Singh
+1567 | Gyani Food Products
+1568 | Gyan Shyam Jabalpur
+1569 | Gyarsilal Ray
+1570 | Hafiz Arshad, Sawai Madhopur
+1571 | Hafiz Kirana, Ashta
+1572 | Hagamilal Mewada, Gulabpura (Dist - Bhilwara)
+1573 | Haidaribadi Faluda, Akola
+1574 | Haidry Coldrinks
+1575 | Haji Abdulla, Ratlam
+1576 | Haji Abdulla, Ratlam- Closed
+1577 | Haji Kirana, Khargoan
+1578 | HAJI KIRANE WALE
+1579 | Haji Sahab, Ratlam
+1580 | Haji Siddik Haji Abdul Aziz & Sons
+1581 | Hakim Bhai Khatiwala Tank
+1582 | Hakim Bhai Rajasthan
+1583 | Hakimi Sweet -Marothiya Bazar
+1584 | Hakim Ji -Rath
+1585 | Hakimuddin Haiderali (Closed)
+1586 | Hakimuddin Haiderali - Indore
+1587 | Hakimuddin sharaf ali
+1588 | Hammali
+1589 | Hamza -Sanawad
+1590 | Hanle M&M Private Limited
+1591 | Hans Chemical
+1592 | Hans Transport
+1593 | HANS TRAVELS I PRIVATE LIMITED
+1594 | Hans Tyers
+1595 | Happy Tailers, Nagda
+1596 | Harcharan Singh
+1597 | Hardev Gujjar -Aurbindo
+1598 | Hardik Carrier
+1599 | Hardik Transport
+1600 | Hare Madhav Foods
+1601 | Hari Enterprises - Bhopal
+1602 | Hari Jali, Khategoan
+1603 | Hariom
+1604 | Hari Om Auto Colour
+1605 | Hari Om Bakery Kukshi
+1606 | Hariom Dairy, Labhmuni Hospital Mandsau
+1607 | Hariom Dairy, Mandsaur
+1608 | Hariom Enterprises
+1609 | Hariom Icecream Makdone
+1610 | Hariom Kirana and Frozen Food
+1611 | Hariom Sahu, Ruthiyai
+1612 | Hariom Supari
+1613 | HARI OM TRADERS
+1614 | Hariom Traders , Indore
+1615 | Hariprabhu Industries
+1616 | Hari Ram and Sons
+1617 | Harish Dresses, Gadarwada (Dist Narsingpur)
+1618 | Harish Ji Harda
+1619 | Harish Lifestyles
+1620 | Harish Sahu
+1621 | Harish Traders
+1622 | Hari Singh Enterprises
+1623 | Hari Traders  , Harda
+1624 | Hariyan Golden Transport
+1625 | Harmiras Llp
+1626 | Harpreet Kaur Wadhwa
+1627 | Harpreet Traders, Ujjain
+1628 | Harsa Food Dewas
+1629 | Harshbardhan Sharma & Co.
+1630 | Harsh Darotiya
+1631 | Harsh Ent., Bhopal
+1632 | Harsh Enterprises
+1633 | Harsh Health & Formation Fitness Pvt Ltd
+1634 | Harshita Grah Udhyog
+1635 | Harshit Icecream Hoshangabad
+1636 | Harshit Kumar Ayush Kumar
+1637 | Harshit Traders
+1638 | Harshit Vishwkarma (Salary)
+1639 | Harsh Katariya
+1640 | Harsh Marketing
+1641 | Harsh Marketing -Scheme No 114
+1642 | Harsh Marketing & Services
+1643 | Harsh Tawar
+1644 | Harsh Thakur Dhar
+1645 | Harsh Tiwari, Indore
+1646 | Harsh Traders- Malwa Mill
+1647 | Harshwardhan Kushwah
+1648 | Hasan Brothers
+1649 | Hasan Ji, Khargoan
+1650 | Hawa Singh
+1651 | H Badshah Furniture Ujjain
+1652 | H (HDFC BANK 1134)
+1653 | Hdfc Bank Finence Ltd
+1654 | Hdfc Bank Ltd (Term Loan)
+1655 | HDFC BANK Sb Ac -97271
+1656 | Hdfc Ergo Insurance
+1657 | HDM Bakery - Gandhinagar
+1658 | Health Ninja Foods
+1659 | HEENA INDUSTRIES
+1660 | Heena Pepsi (Closed)
+1661 | Heena Provision Store , Pachor
+1662 | HEERA AND SONS
+1663 | Heera Enterprises , Ratlam
+1664 | Heera Icecream, Khandwa
+1665 | Heeralal (Salary)
+1666 | Hello Mandsaur.Com
+1667 | Hema Ice Cndy Gautampura
+1668 | Hemant
+1669 | Hemant Enterprises
+1670 | Hemant Parihar
+1671 | Hemant Saini (Salary)
+1672 | Hemant Shukla , Dewas
+1673 | Hema Product
+1674 | Hement Dummy
+1675 | Hemlata Joshi , Depalpur
+1676 | Hemraj Choudhary
+1677 | Hemraj Sani
+1678 | HERBAL ADVANCED FORMULATION
+1679 | Herbel Product, Neemuch
+1680 | Herbojit International Private Limited
+1681 | Hexgo Ingredients
+1682 | Hiatus Foods
+1683 | Hillson Health Care
+1684 | Himalaya Food Products
+1685 | Himalaya Happiness
+1686 | Himalayan Foods And Derivatives Private Limited
+1687 | Himalaya Paints & Chemicals
+1688 | Himalay Ice Candy
+1689 | Himalay Icecream Jharla
+1690 | Himaliya Bevrages Panna
+1691 | Himaliya Icecream -Ujjain
+1692 | Himansh Corporation
+1693 | Himansh Srivastava
+1694 | Himanshu Kirana Stores  -(Bori)
+1695 | Him Cream Pepsi, Manawar
+1696 | Him Cream Pepsi, Manawar- Closed
+1697 | Him Cream Sweets
+1698 | Himmat Singh Rajput
+1699 | HIND ESSENCE STORES_x000D_
+1700 | Hind Food Product
+1701 | Hindustan Pipe, Kasrawad
+1702 | Hinky Food Products
+1703 | Hira Akhade
+1704 | HIRA BHAI ASHTA
+1705 | Hiralal Ashta
+1706 | Hira Medical
+1707 | Hk Chocolatist
+1708 | H.K. Foods
+1709 | Hk Foods - Mandsaur
+1710 | Hlb Foods
+1711 | H.M.SARFALI GULAM HUSSAIN
+1712 | H M Shah & Company
+1713 | H M Sharif Ali, Khandwa
+1714 | Hocco Industries Pvt Ltd
+1715 | Holesale Market, Khandwa
+1716 | Honest Derivatives Pvt Ltd
+1717 | Honeywell Bakery, Khargoan
+1718 | Horizon Computers
+1719 | Hot and Chil Live Bakery
+1720 | Hotel Garib Nawaz Jaora
+1721 | Hotel Kanchan
+1722 | HP FOOD & BEVERAGE
+1723 | H P Herbel Product
+1724 | H P HERBEL URD
+1725 | Hp Printer Laser 303dw
+1726 | H R Enterprises ( Close )
+1727 | H R Food Product , Indore
+1728 | H R Food Products
+1729 | Hriday Cars Pvt Ltd
+1730 | Hridzi Foods Llp
+1731 | HRJ International Hotels LLP
+1732 | HRJ International Private Limited
+1733 | HR Products
+1734 | HT Enterprises
+1735 | Hussain Chhakiwala
+1736 | Hussaini Furniture, Badwani
+1737 | Hussaini Traders, Kukshi
+1738 | Hussain Naseen Badwani
+1739 | Hussain Traders , Burhanpur
+1740 | Hutch Chemicals Private Limited
+1741 | Huzefa Agency
+1742 | Hydrabad Transport Co of India
+1743 | I Bakery - Dwarikapuri
+1744 | I.B.Fragrance
+1745 | Ice Cold Machine
+1746 | Ice Cool Bevrage Shivpuri
+1747 | Ice Craft Cool Products
+1748 | ICE MAKE REFRIGERATION  LTD
+1749 | ICICI Bank - 172
+1750 | Icici Bank 961
+1751 | Icici Bank Sb A/c-795
+1752 | ICICI CESS dummy ledger
+1753 | ICICI CGST dummy ledger
+1754 | ICICI IGST dummy ledger
+1755 | ICICI LOMBARD GENERAL INSURANCE CO LTD_x000D_
+1756 | ICICI SGST dummy ledger
+1757 | Ideal Baking Corporation
+1758 | Ideal Pest Management
+1759 | Idris Khatri Palsood
+1760 | Iffco Tokio Insurance
+1761 | Iftekar Ahmed, Sirpur
+1762 | I GST
+1763 | I GST (Input)
+1764 | I K Marketing
+1765 | Ilyas Engineering Corporation Works
+1766 | IMMERSE FRAGRANCE
+1767 | Immerse Fragrances
+1768 | IMPULSE CHEMICAL & SURFOCANT
+1769 | Imran Bhai, Shahda
+1770 | Imran Khan
+1771 | Imran Qureshi, Nagda Junction
+1772 | Income Tax
+1773 | Inderjeet Singh Wadhwa
+1774 | Inder Singh Jhala
+1775 | Indersingh Narendrasingh, Bedia
+1776 | India Mart Ltd
+1777 | Indiana Foods
+1778 | Indian Bakery
+1779 | Indian Spoon Udhyog
+1780 | India Phosphate
+1781 | India Phosphate and Allied Industries Private Limited
+1782 | Indigenous Food Products
+1783 | Indo Agro Foods
+1784 | Indochem Engineering Work
+1785 | Indore Bottle House
+1786 | Indore Kolhapur Transport
+1787 | Indore Poly Clinic Rajgarh
+1788 | Indore Sahakari Dugdh Sangh Maryadit
+1789 | Indorie Bakery Sagorkuti
+1790 | Indrajeet Singh Ji
+1791 | Indras Agencies Pvt Ltd
+1792 | Indrason Cement Product
+1793 | INDUS MEGA FOOD PARK PRIVATE LIMITED
+1794 | Infinit Enegry Solutions Pvt Ltd
+1795 | Infiniti Retail Limited (Croma)
+1796 | Infinity Bakery, Khargoan
+1797 | Infinity Retail Ltd
+1798 | Infotech Pvt Ltd
+1799 | Infro Food and Agro Solutions Private Limited
+1800 | Insha and Sons Enterprises
+1801 | Insurance @ 12%
+1802 | Insurance @ 18%
+1803 | Insurance @ 5%
+1804 | Insurance Expenses
+1805 | Interest
+1806 | Interest From Fd
+1807 | Interest From Sb Ac
+1808 | Interest Received
+1809 | Interest to Bank
+1810 | Interest to Other
+1811 | Interest to Term Loan
+1812 | I (Interest to Unsecured Laon)
+1813 | Interest to Vehicle Loan
+1814 | Invent Indore
+1815 | IO Ventures Pvt Ltd
+1816 | I.P. Laghu Udhyog
+1817 | IPR Law Asociates
+1818 | Iqbal Bhai, Badi Polai
+1819 | Iqbal Bhai, Ujjain
+1820 | Iqbal Sheikh, Chachriya
+1821 | Iqbal Singh Bhatia
+1822 | Irfan Bhai,  Dewas
+1823 | Irfan Bhai, Khargoan
+1824 | Irfan Ji - Bajariya
+1825 | Irshad Baig
+1826 | I See Food
+1827 | Isha Logisitics Solutations
+1828 | Ishank Ahmed  Rahogarh (Close)
+1829 | Ishank Sahu, Chhindwara
+1830 | Ishank Sahu, Chhindwara-Closed
+1831 | Ishrar Bhai Maksi
+1832 | Ishtaq Khan, Gadakota
+1833 | Ishu Ishaan Enterprises
+1834 | Ishu ishan enterprises
+1835 | Ishwar Bakery
+1836 | Ishwar Brothers
+1837 | Ishwari Food Products
+1838 | Ishwar Kumawat, Badnagar
+1839 | Ishwar Singh
+1840 | Ishwar Singh Rathore ,Khajuri (Agar)
+1841 | Ismailkha Ujjain
+1842 | Israr Khan (AGYPI5696Q)
+1843 | Israr Khan, Joker Maksi
+1844 | Italian Ediable Limited
+1845 | ITALIA PHARMACEUTICALS PVT.LTD.
+1846 | ITC Ltd - Agri Business Division
+1847 | Ittar Bhandar
+1848 | I T Transport
+1849 | Ivaan Product Inc. (Unit - 2)
+1850 | Jabbar Singh Makwana
+1851 | Jack N Jill Food Products
+1852 | Jadavchand Chunnilal, Khandwa
+1853 | Jagannath and Sons
+1854 | Jagannath Gopinath, Guna
+1855 | Jagat Ji, Katni
+1856 | Jagdish Aghi
+1857 | JAGDISH AGRI EXPORTERS PRIVATE LIMITED
+1858 | Jagdish Bairagi
+1859 | Jagdish Bhai, Mumbai
+1860 | Jagdish Choudhary, Burhanpur
+1861 | Jagdish Coatings
+1862 | Jagdish Crockery, Harda
+1863 | Jagdish Jagati
+1864 | Jagdish Khandelwal
+1865 | Jagdish Rai Ji-Near Anoop Takiz
+1866 | Jagdish Rathore Gawli Palasiya (Mhow)
+1867 | Jagdish Sweets
+1868 | Jagendra Tiwari, Rewa
+1869 | Jagjeet Singh Ji
+1870 | Jagwani Traders
+1871 | Jahir Bhai, Sarangpur
+1872 | Jahir Sodagar Rewa
+1873 | Jai Ambey Trader-Jhansi
+1874 | Jai Baba Traders
+1875 | Jaickie Ji, Gwalior
+1876 | Jaideep Ispat & Alloys Pvt Ltd
+1877 | Jaideep Patidar Dhamnod
+1878 | Jaideep Products
+1879 | Jaidev Food Products
+1880 | Jaidev Foods Enterprises
+1881 | Jai Dev Patidar, Dhan Mandi Chouk Anjad
+1882 | Jai Grah Udhyog
+1883 | Jai Jhulelal Bakery, Burhanpur
+1884 | JAI KAILA DEVI ENTERPRISES
+1885 | Jai Karla
+1886 | Jai Laxmi Food Industries
+1887 | Jai Laxmi Food Industries (Closed)
+1888 | Jai Laxmi Industries
+1889 | Jai Maa Chamunda, Nagda
+1890 | Jai Maa Durga Mirch Masala Center- Jharda
+1891 | Jai Maa Kali Icecream -Nanda Nagar
+1892 | Jai Mahakali Bhat Pachlana
+1893 | Jai Mahakal Ice Candy, Bagdi
+1894 | Jai Mahakal Ice Candy , Lebad
+1895 | Jai Mahakali Ice Candy, Ratlam
+1896 | Jai Mahakali Tyre Remold, Nalcha
+1897 | Jai Mahaveer Pattal Dona, Dug
+1898 | Jai Mata Plasto Pvt Ltd
+1899 | Jai Mata Plastotech LLP
+1900 | Jain Aata Chakki , Opp Bansi Trade Center
+1901 | Jainam Kirana -Patnipura
+1902 | Jainam Kirana , Pithampur
+1903 | Jai Narbada Bakery , Tejaji Nagar
+1904 | Jain Bakers India Pvt Ltd
+1905 | JAIN BAKERY
+1906 | JAIN BAKERY - DHAMNOD
+1907 | Jain Bakery Pvt Ltd
+1908 | Jain Bakery Rau
+1909 | Jain Bakery, Sagar
+1910 | JAIN CHANDARA AYURVEDIC AND HERBALS
+1911 | Jain Cuisine
+1912 | Jain Electric Stores
+1913 | Jain Food Sagar
+1914 | Jain Herbal Sales Ashta
+1915 | Jain Icecream
+1916 | Jaini Food -Mandsaur
+1917 | Jainish Stationary, Khilchipur
+1918 | Jain Juice Sendhwa
+1919 | Jain Kirana -Patnipura
+1920 | Jain Mithai Bhandar
+1921 | Jain Namkeen Narayan Bagh
+1922 | Jain Pepsi, Jhauba
+1923 | Jain Product
+1924 | Jain Quality Crockery
+1925 | Jain Sahab Kirana, Palasia
+1926 | Jain Shree Frozen Foods
+1927 | Jain Shree Kulfi
+1928 | Jain Shree Marketing
+1929 | Jainshree Provision, Dewas
+1930 | Jain Shree Solar Solutions
+1931 | Jain Sweet, Meghnagar
+1932 | Jain Traders Basai
+1933 | JAIN TRADERS DASAI
+1934 | Jain Traders Munda
+1935 | Jain Tradres, Singor
+1936 | Jain Trapti -Ashta
+1937 | Jain Wires
+1938 | Jai Orient Mail Speed Trasport Carrier
+1939 | JAI ORIENT SCM PRIVATE LIMITED_x000D_
+_x000D_
+1940 | Jaipur Golden Trasport
+1941 | Jai Sai Baba Bakery Sindhi Colony
+1942 | Jai Shree Gajak Indore
+1943 | Jaishree Sweet, Dhar
+1944 | Jai Shri Krashna , Narsighpur
+1945 | Jaiswal Kirana, Bistan
+1946 | Jaiswal Kirana, Near Hanuman Mandir Kanadiya
+1947 | Jaiswal Kirana, Unn(Khargoan)
+1948 | Jakir Hussain Jaora
+1949 | Jakson Paints
+1950 | Jalaram Impex
+1951 | Jalaram Urvarshi Travles
+1952 | JALPRABHA INDUSTRIES
+1953 | Jam Jam Bakery -Shajapur
+1954 | Jam Jam Plastic, Khargoan
+1955 | Jam Jam Traders
+1956 | Jamlesh Patel Khargone
+1957 | Janguru Food Industry
+1958 | Janguru Food Industry Unit Ii
+1959 | Janki Enterprises
+1960 | Jannat Traders, Mahidpur
+1961 | Janpriya Logistics
+1962 | Janta Bakery, Dhar
+1963 | Janta Bakery, Khargoan
+1964 | Janta Bakery, Mandsaur
+1965 | Janta Coldrinks, Shahda
+1966 | Janta Kachori -Deenu Market
+1967 | Janta Plastic, Akola ( Close )
+1968 | Janta Tea Company
+1969 | Janta Traders,  Akola
+1970 | Janvi Food Product
+1971 | Jaspreet Khalsa Store
+1972 | Jaspreet Milk Center , Naytamundla
+1973 | Jaspreet Pajji
+1974 | Jaspreet Singh
+1975 | Jasraj Food Products
+1976 | Jaswant Singh
+1977 | Jatan Bhai, Beena
+1978 | Javed Khan
+1979 | Javed Khan - Pachor
+1980 | Jay Ambe Food Produts
+1981 | Jay Baba Ramdev Traders
+1982 | Jay Enterprises
+1983 | Jayesh Multi Trade
+1984 | Jayesh Patel
+1985 | Jay Ganesh Bakery and Sweets
+1986 | Jay Ice Cream Factory
+1987 | Jay Kay Aroma
+1988 | Jaypratap Magoriya, Datia
+1989 | Jay Shree Chemicals
+1990 | Jayshree Herbals
+1991 | Jayshri Gayatri Food Products Pvt. Ltd.
+1992 | Jayshri Gayatri, Sihor
+1993 | Jay Technocast
+1994 | Jazz & Blues Hospitality Llp
+1995 | J B Enterprises
+1996 | J.B. Enterprises, Ujjain
+1997 | J.B. Food Products
+1998 | Manish Rajani (Jb Food Products -Indore)
+1999 | Santosh Rajani (J B Foods  Junarisala (Closed))
+2000 | JB KIRANA
+2001 | J.D. Impex
+2002 | J. D. Incorporation
+2003 | Jeanna Foods
+2004 | Jeet Everfresh, Biora
+2005 | Jeet Logistics
+2006 | Jeetu Bakery
+2007 | Jeevan Bhai, Hatpiplya
+2008 | Jenam Traders
+2009 | Jenam Traders Patnipura
+2010 | Jethalal Hirjibhai
+2011 | Jethalal Ji, Ujjain
+2012 | Jhawar Chemicals Private Limited
+2013 | Jhulelal Bakery
+2014 | Jhulelal Bakery - Katni
+2015 | Jhulelal Bakery Ujjain
+2016 | Jhulelal Kulfi Faluda
+2017 | Jhun Jhun Ice Cream , Babai
+2018 | J.I. Food Products
+2019 | Jija Kachori, Hatoda
+2020 | Jindal Cocoa Llp
+2021 | Jindal Engineers
+2022 | Jinendra Traders
+2023 | Jinendra Traders Ujjain
+2024 | Jitendra Ahir
+2025 | Jitendra Bairagi Piploda
+2026 | Jitendra Bharti  Ujjain
+2027 | Jitendra Chawla, Gwalior
+2028 | Jitendra Prajapat
+2029 | Jitendra Purohit
+2030 | Jitendra Rathore
+2031 | Jitendra Rathore -Gandhi Nagar
+2032 | Jitendra Sahu, Shujalpur
+2033 | Jitendra Santosh Ice Cream, Hatpiplya
+2034 | Jitendra Singh Thakur
+2035 | Jitu Bhai, Jabalpur
+2036 | Jitu  Modi, Ada Bazar Chomela
+2037 | Jiyana Food Products
+2038 | Jiyaram Jat
+2039 | J K Food  Industries
+2040 | J.K. FOOD PRODUCTS
+2041 | J K Graphics System
+2042 | J K Mobiles
+2043 | J K Nutri Foods
+2044 | J.K. Nutri Foods - Indore
+2045 | J.K. Organics
+2046 | Jmd Baker
+2047 | J.M.D. Food, Raipur
+2048 | Jmk Food Products
+2049 | Jmk Ice Plant -Chota Nagda
+2050 | J.M. Pharmaceuticals
+2051 | Jns Commodities & Specialities Private Limited
+2052 | Jodhpur Sweets Bakery Unhel
+2053 | Johnson Ice Cream
+2054 | Joshi Doodh Dahi Bhandar -Kalindi Gold
+2055 | Joshi Doodh Dairy
+2056 | Joshi Ji, Meenar
+2057 | Jove Synthochem India Pvt Ltd
+2058 | Joy Cargo Movers
+2059 | J.P Foods
+2060 | J. P. Foods - Jam Nagar
+2061 | Jp Sweets Agar
+2062 | J.R. TRADERS
+2063 | JSK Enterprises
+2064 | JSR Food
+2065 | JSS Food
+2066 | Jugal Bhai, Khandwa
+2067 | Juhi Gwalani
+2068 | Jujhar Singh Thakur
+2069 | Junaid Khan- Khargone
+2070 | Junas Poly Print
+2071 | Jupiter Sales
+2072 | Jyoti Bajaj (AFIPB9374F)
+2073 | Jyoti Foods N Spices
+2074 | Jyoti Ice Candy
+2075 | Jyoti Ice Cream, Shamshabad
+2076 | Jyoti Ice Cream, Shamshabad -Closed
+2077 | Jyoti Packaging Industries
+2078 | Kaanha Food Products
+2079 | Kabir traders
+2080 | Kabra Express Logistics
+2081 | Kabra Tea
+2082 | Kadam Food Products Pvt Ltd
+2083 | Kadam Polypack
+2084 | Kadam Polypack, Ahmedabad
+2085 | Kadam Poly Pack Private Limited
+2086 | Kadar Kirana, Dhar
+2087 | KADRI BAKERY
+2088 | Kadri Bakery Ujjain
+2089 | Kagla Foods Company
+2090 | Kahan Corporation
+2091 | Kailadevi Food, Gwalior
+2092 | Kailash Bhai, Gangapur
+2093 | Kailash Bhai, Jabalpur
+2094 | Kailash Bhai , Pipariya
+2095 | Kailash Bhai, Sarangpur
+2096 | Kailash Bhandari, Khujner
+2097 | Kailash Brothers (Nihal Ji), Kota
+2098 | KAILASH BUDANA TARANA
+2099 | Kailashchand Agrawal, Murena
+2100 | Kailash Chand Saini
+2101 | Kailash Dairy Ltd
+2102 | Kailash Enterprises , Gomathgiri
+2103 | Kailash General Store, Sanawad
+2104 | Kailash Ji Kalani Nagar
+2105 | Kailash Prajapat- Kalindi Gold
+2106 | Kailash Rathore, Pithampur
+2107 | Kailash Salve
+2108 | Kailash Sugandh Bhandar
+2109 | Kailash Sugandh Bhandar Kota
+2110 | Kaira Foods Pvt Ltd
+2111 | Kaivalyam Body And Soul
+2112 | Kajal Enterprise
+2113 | Kala G Foods
+2114 | Kala Ji
+2115 | Kalil Sweet, Ashta
+2116 | Kalim Bhai, Dewas
+2117 | Kali Pepsi, Jhabua
+2118 | Kalka Bakery, Mandsaur
+2119 | Kalptaru   Computers
+2120 | Kalu Bhai Shyamgarh
+2121 | Kalu Ji, Shyamgarh
+2122 | Kamal Bhai, Gwalior
+2123 | KAMAL BHAI -MEETHI SUPARI
+2124 | Kamal  Bhai Tarana
+2125 | Kamal Food Products
+2126 | Kamal Icecream
+2127 | Kamal Icecream, Burhanpur
+2128 | Kamal Icecream Sirpur
+2129 | Kamaljeet Singh Ji, Ujjain
+2130 | Kamal  Kirana Manasa (Kamal Kirana Stores Manasa)
+2131 | Kamal Plastics
+2132 | Kamal Prajapati , Sendhwa
+2133 | Kamal Salary
+2134 | Kamal Singh Chirad
+2135 | Kamal Solanki
+2136 | Kamal Supari
+2137 | Kamal Traders, Mandsaur
+2138 | Kamal Verma, Karhi
+2139 | Kamani Industries
+2140 | Kamco Chew Food Private Limited ( Unit 25)
+2141 | Kamco Chew Food Pvt. Ltd.
+2142 | Kamco Chew Food Pvt Ltd All Unit
+2143 | Kamco Chew Food Pvt. Ltd. (Unit 12)
+2144 | Kamco Chew Food Pvt Ltd (Unit 15)
+2145 | Kamco Chew Food Pvt Ltd (Unit 18)
+2146 | Kamco Chew Food Pvt Ltd - Unit 20
+2147 | Kamco Chew Food Pvt Ltd Unit-II
+2148 | Kamco Chew Food Pvt Ltd. Unit-III
+2149 | Kamco Chew Food Pvt Ltd Unit - IV
+2150 | Kamco Chew Food Pvt Ltd Unit V
+2151 | Kamco Chew Food Pvt  Ltd Unit VI
+2152 | Kamco Chew Food Pvt Ltd Unit - VII
+2153 | Kamco Chew Foods Pvt Ltd Unit 11
+2154 | Kamco Mart Private Limited
+2155 | Kamdheenu Oil Company
+2156 | Kamla Rani Product
+2157 | Kamlesh Agarwal (Property Adv)
+2158 | Kamlesh Bajaj (AFHPB9790E)
+2159 | Kamlesh Enterprises
+2160 | Kamlesh Gupta, Jhansi
+2161 | Kamlesh Jain, Bajna
+2162 | Kamlesh Jain , Khetiya
+2163 | Kamlesh Kukreja -Indore
+2164 | Kanah Bakery Bina
+2165 | Kanah Bakery Vidhur Nagar
+2166 | Kanak Bakery Chota Bangarda
+2167 | KANCHAN KHATRI -SUHAGPUR
+2168 | Kandish Food Private Limited
+2169 | Kanha Bakery, Ujjain
+2170 | Kanhaiya Ice Candy, Machalpur
+2171 | Kanhaiya Ice Candy, Piplya Kulmi
+2172 | Kanhaiya Ji, Gwalior
+2173 | Kanhaiyalal Ji Shajapur
+2174 | Kanhaiyalal Paneri
+2175 | Kanhiya Trading Company
+2176 | Kanhiya Trading Company , Kukshi
+2177 | Kanthariya Auto Mobile
+2178 | Kanti Beverages Pvt Ltd
+2179 | Kanti Jain Food Products
+2180 | KANTI JAIN FOOD ,Ratlam
+2181 | Kapil Enterprises
+2182 | Kapil Jat Mr 10
+2183 | Kapil Ji , Hoshangabad
+2184 | KAPIL KUMAR JITENDRA KUMAR
+2185 | Kapil Rajkumar Mehtani
+2186 | Kapil Sharma, Ratlam
+2187 | Kaptain Industries
+2188 | Karan Bhai, Khujner
+2189 | Karan Bhai -Nagalwadi (Badwani)
+2190 | Karandeep Agencies
+2191 | Karan Pal
+2192 | Karan (Salary)
+2193 | Karan Trading , Indore
+2194 | Karan Vegitable , Manawar
+2195 | Karnawat MY (Sonu Raja)
+2196 | Karnawat sauth tukoganj
+2197 | Kartik Pulses
+2198 | Kasa Fine Foods
+2199 | Kasam Khatri, Khargoan
+2200 | Kashish Enterprises, Ujjain
+2201 | Kasim Anshari , Chindwada
+2202 | Kasis Bakery Dwarikapuri
+2203 | Kasliwal Traders, Mahidpur City
+2204 | Kasturi Chem Tech India Pvt Ltd
+2205 | Kasturi Food Hata (Damoh)
+2206 | Kavita Agrawal, Bhusawal
+2207 | Kavita Confectionery
+2208 | Kavya Chemicals
+2209 | Kawarlal & Co
+2210 | Kayel Medichem Pvt Ltd
+2211 | Kay Kay Food Products
+2212 | Kay Pee Food Products
+2213 | K Bakery Ujjain
+2214 | K.D. TRADING COMPANY
+2215 | Kedia Agency, Akola
+2216 | Kelash Trading Company , Nimach
+2217 | Kelkar and Co Ltd
+2218 | Ken Life Care
+2219 | K Enterprises
+2220 | Kerani Food Products
+2221 | Kerry Ingredients India Pvt Ltd
+2222 | Keshar Sharma, Ujjain
+2223 | Keshar Singh, Partapur (Banswada)
+2224 | Keshav Khatwani
+2225 | Keshav Sales Jobat
+2226 | Keshav Sharma, Ujjain
+2227 | Keva Flavours Pvt Ltd
+2228 | Kewal Enterprises
+2229 | Kewal Enterprises (Urd)
+2230 | K Foods Global
+2231 | K G Chemicals
+2232 | KGN Bakery Patnipura
+2233 | KGN Enterprises
+2234 | K.G.N. GOLD FINGER
+2235 | Khaju Khan
+2236 | Khalik Bhai Maksi
+2237 | Khalil Sweet, Ashta
+2238 | Khalsa Enterprises
+2239 | Khalsa Nutritious India Private Limited
+2240 | Khalsa Traders
+2241 | Khan Bhai, Dahod
+2242 | Khan Bhai Ice Candy Co.
+2243 | Khandelwal Bakery
+2244 | Khandelwal Bakery - Badwah ( Close )
+2245 | Khandelwal Bakery House
+2246 | Khandelwal Bakery, Manawar
+2247 | Khandelwal Kirana, Binaganj
+2248 | Khandelwal Namkeen and Bakery
+2249 | Khan Sahab, Bhopal
+2250 | Khan Traders
+2251 | KHARE ENTERPRISES
+2252 | Khatri Desposal, Goutampura
+2253 | Khazana Gutka
+2254 | Khokar Foods Company
+2255 | Khsndelwal Kirana Beenagnaj
+2256 | Khuman Singh
+2257 | Khushboo Wadhwani
+2258 | Khush enterprises, shajapur
+2259 | Khushi Collection, Agar
+2260 | Khushi Desposal Biora
+2261 | Khushi Enterprises
+2262 | Khushi Kirana, Biora
+2263 | Khushi Kirana -Velocity
+2264 | Khushi Packagings Private Limited
+2265 | Khushnud
+2266 | Kiaan Food Products
+2267 | Kiara Ingredients Inc
+2268 | Kids Joy Private Limited
+2269 | King Bakery Nehru Nagar
+2270 | King Beverages, Nagpur
+2271 | King Confectionary
+2272 | King Nutri Foods
+2273 | King of Cake Nareman Point
+2274 | Kiran Soni
+2275 | Kirpal Enterprises
+2276 | Kirti Oil Industries Private Limited
+2277 | Kirti Traders
+2278 | Kirti Trading Company
+2279 | Kisan Traders
+2280 | Kishan Bhai, Jaora
+2281 | Kishan Bhai, Khandwa
+2282 | KISHAN BHAI PANNI WALE
+2283 | Kishan Food, Bharatpur
+2284 | Kishan Food Product
+2285 | Kishan Kirana Manawar
+2286 | Kishan Lal Mayaram Purohit
+2287 | Kishan Pal
+2288 | Kishan Singh Khalsa (Salary)
+2289 | Kishan Yadav Jhansi
+2290 | Kishore Ji Ice Cream Nagda Junction
+2291 | Kishore Trading Company
+2292 | KISHORILAL ONKARLAL
+2293 | Kismat General Stores -Shajapur
+2294 | K K Foods
+2295 | K.K. Foods Indore
+2296 | K.K. Global
+2297 | K K Products
+2298 | Kls Food
+2299 | K M International
+2300 | Kmmon Food Products
+2301 | Koel Booster Pump 1hp 4stg 1ph M
+2302 | Koel Colours Pvt Ltd
+2303 | Kohinoor Water, Harda
+2304 | Kokakoshi Life Essential Private Limited
+2305 | Komal Bakery
+2306 | Komal Products
+2307 | KOTHARI FOODS
+2308 | K.P. Food Products
+2309 | Kp Punasa
+2310 | Krapal Rathore, Akodia Mandi
+2311 | KRASHANA PRODUCTION
+2312 | Krashna Bax ,Indore
+2313 | Kratika Bakery Kila Maidan (Kratika Bakery Opp Khade Ganpati Ji)
+2314 | Krazy Kids Food Pvt Ltd
+2315 | K R Enterprises
+2316 | Kripa Enterprises
+2317 | Kripa Industries
+2318 | Kripal Singh
+2319 | Krishaangi Agro Foods Private Limited
+2320 | Krishi Food Product , Indore
+2321 | Krishi Food Products
+2322 | Krishna Agency
+2323 | Krishna Agency, Tamsha Taluka Hadgav
+2324 | Krishnaa Ice Cream
+2325 | Krishna Bakery Bhagirathpura
+2326 | Krishna Confectionary Works
+2327 | Krishna Dharamraj Matka Kulfi
+2328 | Krishna Enterprises
+2329 | Krishna Enterprises - Palda
+2330 | Krishna Food Products
+2331 | Krishna Food Products (Palda)
+2332 | Krishna Genral Store
+2333 | Krishna Ice Candy, Karhi
+2334 | Krishna Ice Candy, Tal
+2335 | Krishna Icecream Lunhera Nalcha
+2336 | Krishna icecream sitamau
+2337 | Krishna Indore Food, Pipriya
+2338 | Krishna Indore Foods
+2339 | Krishna Ji, Neemuch
+2340 | Krishna Kadi Fafda
+2341 | Krishna Krupa Restaurent, Berchha Mandi
+2342 | KRISHNA KULFI -SIRPUR
+2343 | Krishnalal Waghe, Badwani
+2344 | Krishna Matka Kulfi, Reewa
+2345 | Krishnam Bakehouse
+2346 | Krishna Medam Palda
+2347 | Krishna Namkeen Goodvally Pipaliyamandi
+2348 | Krishna Paneri
+2349 | Krishna Pan Masala, Shujapur Mandi
+2350 | Krishna Patidar Rao
+2351 | Krishna Products
+2352 | Krishna Rathore Dhar
+2353 | Krishna Soan Papdi -Namkeen Cluster
+2354 | Krishna Sohan Papdi
+2355 | Krishna Store Neemuch
+2356 | Krishna Sweets
+2357 | Krishna Traders
+2358 | Krishna Traders Kasrawad
+2359 | Krishna Traders Ranipura
+2360 | Krrish Enterprises
+2361 | Krupa Perfumers
+2362 | Ks Beverages India Private Limited
+2363 | K S Enterprises
+2364 | K S Enterprises - Hammal Colony
+2365 | K.S. Food Products
+2366 | Kshipra Biotech Pvt Ltd
+2367 | KSHITIJAA ENTERPRISES PRIVATE LIMITED
+2368 | K S Industries
+2369 | KUBER TRADERS
+2370 | Kulbir Singh
+2371 | Kuldeep Gupta, Ramganj Mandi
+2372 | Kuldeep Jaiswal
+2373 | Kuldeep Kumawat Chota Nagda
+2374 | Kuldeep Kumawat, Nagda
+2375 | Kumar Agency , Biora
+2376 | Kumar Bhaiya Advance
+2377 | KUMAR JI PATASE WALE
+2378 | Kumawat Disposal
+2379 | Kundal's Paradise
+2380 | Kundan Dada - Palda
+2381 | Kundan Rathore , Kukshi (Dehri)
+2382 | Kundan Sweet, Manasa
+2383 | Kurban Khan, Shajapur
+2384 | Kushal Products
+2385 | Kush Trading Company
+2386 | Kutubi Medical, Jaora
+2387 | Kwality Food Products
+2388 | Labback Trading Company
+2389 | Labback Trading, Saindhwa
+2390 | Lab Care Corporation
+2391 | Labh Additives
+2392 | Lacchu Bhai Bhopal
+2393 | Lachhu Bhai, Bhopal
+2394 | Lachman Dass Tille Wala
+2395 | Ladda Ji Marothiya Bazar
+2396 | Ladda Ji Nagda
+2397 | Laddhaji Masala Udhyog
+2398 | Laddu Maharaj Namkeen
+2399 | Laddu Seth, Nagda
+2400 | Ladu Seth Nagda Dhar
+2401 | Lajawab Home Industrty (Waghe Masale)
+2402 | Lakchhu Bhai Bhopal
+2403 | Lakhani Traders, Malegoan
+2404 | Lakhan Kirana Beenaganj
+2405 | Lakhmi C. Herbal Care
+2406 | Lakshman Yadav
+2407 | Lakshya Agencies
+2408 | Lakshya Enterprises
+2409 | LAKSHYA FOODS- Raipur
+2410 | Lakshya Products
+2411 | Lala Bakery, Khandwa
+2412 | Lala Gupta, Mhow
+2413 | Lala Kulfi, Badwah
+2414 | Lal Chand Vishandas
+2415 | LALIT BHAI BROKER
+2416 | lalit jain mangalwad chittorgarh
+2417 | Lalit Mandovra
+2418 | Lalit Manoj, Nagda
+2419 | Lalit Modi, Nagda
+2420 | Lalit Shrivastav, Badnwar
+2421 | Lal Kirana Khargone
+2422 | Lal Krishana Kirana Mandsour Urd
+2423 | Lalkrishna Ji, Mandsaur
+2424 | LAL SAI TRADERS
+2425 | Land at Badiya Kima
+2426 | Laptop
+2427 | Late Fees
+2428 | Latest Everfresh Betma
+2429 | Laxmandas Ji, Burhanpur
+2430 | Laxman Kulfi Kannod
+2431 | Laxman Pandit Mandsaur
+2432 | Ajay Patil (Laxmi Bakery Bhagirathpura)
+2433 | Laxmi Bakery Bhopal
+2434 | Laxmi Bakery , Ujjain
+2435 | Laxmi Baraf Satna (Closed )
+2436 | Laxmi Enterprises
+2437 | Laxmi Food Industries
+2438 | Laxmi Hot Bakers
+2439 | Laxmi Hot Bakers (Indore)
+2440 | Laxmi Ice Cream, Amjhera
+2441 | Laxmi Industries
+2442 | Laxmi Traders  , Dewas
+2443 | Laxmi Traders - Indore
+2444 | Layden Global LLP
+2445 | LED TV
+2446 | Legal Expenses
+2447 | Legal Expenses Payable
+2448 | Lehar Pepsi, Maheshwar (Closed)
+2449 | Le Monte Mart Private Limited
+2450 | Liberty Oil Mills Ltd
+2451 | Lic Premium
+2452 | Lift Machine
+2453 | Limra Roadways
+2454 | Little Kingdom Toys Pvt Ltd -  Close
+2455 | Live Bakery -Musakhedi
+2456 | Living Foods
+2457 | Liyakat Bhai Sarangpur
+2458 | LNJ Foods & Beverages Industries
+2459 | Loharda Pepsi
+2460 | Lohiya Confectioneries Private Limited
+2461 | Lokendra Jat, Badnwar
+2462 | Lokendra Sundersiya  (Ashok Ji )-Mandsaur
+2463 | Lokesh Bhai, Khargoan
+2464 | Lokesh Bhai, Nimbaheda
+2465 | Lokesh Bhai, Raipur
+2466 | Lokesh Dairy Manawar
+2467 | Lokesh Jain
+2468 | Lokesh Joshi
+2469 | Lokesh Vyas
+2470 | Lord Krishna International
+2471 | Lorenzo Pharmaceutical
+2472 | Lotus Enterprises
+2473 | Rchokotiya (Love IT Cakes and Co)
+2474 | Lovely Food Products
+2475 | Lovely Foods
+2476 | Lovely Juice & Jelly
+2477 | Lucky and Company
+2478 | Lucky Bakery Sudama Nagar
+2479 | Lucky Fryums, Manawar
+2480 | Lucky Ji, Bhopal
+2481 | Ludhiyana Gujrat Rodways
+2482 | Lumiere Foods Llp
+2483 | Luv Kush Icecandy Khujner
+2484 | LUV Kush International
+2485 | Maa Ambika Bakery-Ganpur
+2486 | Maa Ambika Bakery (Sandeep Ji) (Close)
+2487 | Maa Associates
+2488 | Maa Dayalu Namkin , Pachore
+2489 | Maa Dayalu Namkin Udyog
+2490 | Maa Durga Bakery Sindhi Colony
+2491 | Maa Durga Food, Indore
+2492 | Maa Food Products
+2493 | MAA-G FOODS IMPEX LLP
+2494 | Maa Janki Food, Dhamnod
+2495 | Maa Janki Food Products
+2496 | Maa Jwala Trading Company
+2497 | Maa Jwala Trading, Sendhwa
+2498 | Maa Kailadeviji Foodtech India Pvt Ltd
+2499 | Maa Karipa Dairy
+2500 | Maanamami Food Product Private Limited
+2501 | Maa Nandi Industries
+2502 | Maa Narmada Bakery Dhamnod
+2503 | Maa Narmada Food Products
+2504 | Maan Bakery
+2505 | Maanvi Enterprises
+2506 | Maa Padmavati Associates
+2507 | Maa Radha Traders -Dewas
+2508 | Maa Rewa Badwani
+2509 | Maa Rewa Food Product
+2510 | Maa Sharda Sweet Bilaspur
+2511 | Maa Sunder Shakti Food Products
+2512 | Maa Umiya Milk and Milk Product
+2513 | Maa Vaishno Bakery 56 Dukan
+2514 | Maa Vaishno Devi, Dewas
+2515 | Maa Vaishno Kirana -Gautampura Bus Stand
+2516 | Maa Vaisnodevi , Nimrani
+2517 | Maa Vidhya Grah Udhyog
+2518 | Maa Yogeshvari Traders
+2519 | Macwell Food Products Pvt Ltd
+2520 | Madan Mast Bakery
+2521 | Madar E Azam -Comittee , Jaora
+2522 | Madhav Doodh Dairy -Bistan
+2523 | MADHUBAN CATERERS
+2524 | Madhu Product
+2525 | Madhu Products
+2526 | Madhur Agency
+2527 | Madhuram Bakery, Mandsaur
+2528 | Madhur Confectioners Private Limited
+2529 | Madhur Enterprises
+2530 | Madhur Icecream, Village Jaura (Dist Morena)
+2531 | Madhur Industry
+2532 | Madhuri Sweet Banganga
+2533 | Madhuri Sweets -Banganga
+2534 | Madhvi Dudh, Bistan
+2535 | Madhya Bharat Tyre Hosue
+2536 | Madhya Pradesh Chemical
+2537 | Madni Kirana Dharampuri
+2538 | Magic Icecream, Saindhwa
+2539 | Magick Oven
+2540 | Magic Pepsi Khandwa Close
+2541 | Magik Pepsi Khandwa
+2542 | Magnamal Kirana, Bhopal
+2543 | M A Goutampurawala
+2544 | Mahadev Bakery Mhow
+2545 | Mahadev Bakery Ratlam
+2546 | Mahadev Cakes- Ratlam
+2547 | Mahadev Chat Corner and Momos
+2548 | Mahadev Enterpirses
+2549 | Mahadev Foodz
+2550 | Mahadev Kulfi Chomela
+2551 | Mahadev Restaurant
+2552 | Mahagujrat Transport
+2553 | Mahakal Bakery and Everfresh
+2554 | Mahakal Bakery Biora
+2555 | MAHAKAL ENTERPRISES
+2556 | Mahakal Enterprises - Bhopal
+2557 | Mahakal Ice Candy Jeerapur
+2558 | Mahakal Ice Cream, Biora
+2559 | Mahakal Icecream, Sitamau
+2560 | Mahakali Foods Private Limited
+2561 | mahakal kulfi -digthan
+2562 | Mahakal Traders Rajgarh
+2563 | Mahakal Traders Rajgarh Dhar
+2564 | Mahak Collection, Barnagar
+2565 | Mahak Dal Mills
+2566 | Mahak Enterprises
+2567 | Mahak Ice Cream, Kannod
+2568 | Mahak Industries
+2569 | Mahak Sweet, Khandwa
+2570 | Mahak Sweets Mahila Grah Udyog
+2571 | Mahalakshmi Dairy Farm
+2572 | Mahalaxmi chew llp
+2573 | Mahalaxmi Enterprises
+2574 | Mahalaxmi Kiarna, Shujalpur
+2575 | Mahalaxmi Kirana Near Annapurna Mandir
+2576 | Mahalaxmi Traders
+2577 | Maharaja Kachori -Kothari Market
+2578 | Maharaja Kirana, Seekar
+2579 | Maharaja Products
+2580 | Maharaja Traders, Biora
+2581 | Maharaj Enterprises
+2582 | Maharastra Kirana Parbani
+2583 | Mahaveer agency Indore
+2584 | Mahaveer Agency Sujalpur
+2585 | Mahaveer Bakers, Shujalpur
+2586 | Mahaveer Gurjar
+2587 | Mahaveer Icecandy, Bhavgarh (Daloda)
+2588 | Mahaveer Ice Cream Kanhaiyalal Sahu ,Khategaon
+2589 | Mahaveer Icecream Pithampur
+2590 | Mahaveer Ji, Dewas
+2591 | MAHAVEER MANUFACTURING COMANY
+2592 | Mahaveer Roadlines
+2593 | Mahaveer Traders, Biora
+2594 | Mahavir Enterprises -Hawa Bunglow
+2595 | Mahavir Essence Stores
+2596 | Mahavir Marketing Biaora
+2597 | Mahavir Marketing, Biora
+2598 | Mahavir Namkeen
+2599 | Mahendra Dudhani, Biora
+2600 | Mahendra Food Products
+2601 | Mahendra Industries Unit-I
+2602 | Mahendra Industries Unit-II
+2603 | Mahendra (Salary)
+2604 | Mahendra Tiwari, Tonk Khurd
+2605 | Mahesh Bhai, Ashta
+2606 | Mahesh Bhai, Khandwa
+2607 | Mahesh Chimnani (ABKPC5728J)
+2608 | Mahesh Detergent Powder & Cake House
+2609 | MAHESH DETERGENTS AND POWDER CAKE HOUSE
+2610 | Mahesh Food Products Itarsi
+2611 | Mahesh Jain, Mandsaur
+2612 | Mahesh Ji Chhatribagh
+2613 | Mahesh Ji, Gwalior
+2614 | Mahesh Ji Hatpipliya
+2615 | Mahesh Ji, Rajgarh
+2616 | Mahesh Karadiya Hatpipliya
+2617 | mahesh2556 (Mahesh Khurana  -Indore)
+2618 | Mahesh Kirana -Gori Nagar
+2619 | Mahesh Kukreja Ji , Ujjain
+2620 | Mahesh Kukreja , Vidhur Nagar
+2621 | Mahesh Namdev Mahendi
+2622 | Mahesh Nirbhay Singh -Hatpipliya
+2623 | Maheshwari Auto Parts, Rajgarh
+2624 | Maheshwari Kirana -Tejaji Nagar
+2625 | Maheshwari Trading Company
+2626 | Mahidpur Road Ice Cream
+2627 | Mahi Enterprises
+2628 | Mahi Enterprises Kota (Close)
+2629 | Mahima Biotech Limited
+2630 | MAHIMA ENTERPRISES
+2631 | Mahima Traders
+2632 | Mahindra Singh
+2633 | Mahi Ve Enterprises
+2634 | Mahveer Enterprises
+2635 | MAJID KIRANA
+2636 | Make My Cake
+2637 | Makhija Marketing
+2638 | Makhija Provision, Jabalpur
+2639 | Malda Town , West Bangal
+2640 | Malik Patel, Agar Malwa
+2641 | Malwa Confectionary Works
+2642 | Malwa Confectionery Works (New)
+2643 | Malwa Food Products
+2644 | Malwa Hospitality Pvt Ltd
+2645 | Malwa Ice Candy Badod
+2646 | Mama Ahuja - Khandwa
+2647 | Mamaji Anand Enterprises
+2648 | Mamaji Sweets and Namkeen -Rau
+2649 | Mamco Naturals Private Limited
+2650 | Mamta Dairy
+2651 | Mamta Kirana Dhar
+2652 | Manaklal Attarwala
+2653 | Manaklal Attarwala & Sons
+2654 | Manan Gruh Udyog
+2655 | Manav Trading Co
+2656 | Manbhawan Bakery (Imli Bazar)
+2657 | Manbhawan Ice Cream, Depalpur
+2658 | MANEESH BAGHELA-MANDLA
+2659 | Mangalam Industries
+2660 | Mangal Beverages and Foodworks LLP
+2661 | Mangal Enteerprises
+2662 | Mangal Shree Foods
+2663 | Mangaram Pahulwadia
+2664 | Mangesh Kevat (Salary)
+2665 | Mangesh Tembhra
+2666 | Mangilal Breadwal, Khilchipur
+2667 | Mangilal Durgaprasad, Ghatabillod
+2668 | Mangi Lal Goswami (BPUPG6775G)
+2669 | Mangilal Ji
+2670 | Manglam Grah Udyog
+2671 | Manglam Milk India Private Ltd.
+2672 | Manglam Palda
+2673 | Manglam ultracare traexim private limited
+2674 | Mani Bakers
+2675 | Mani Bakers Nehru Nagar
+2676 | Manibhadra Food Products
+2677 | Mani Industries
+2678 | Manikarnika Bakery
+2679 | Manish Agencies
+2680 | Manisha International
+2681 | Manisha Vasvani
+2682 | Manish Bakery , Indore
+2683 | Manish Bakery Tejaji Nagar
+2684 | Manish Bhai, Bilsaspur
+2685 | Manish Bhai, Burhanpur
+2686 | Manish Bhai Kanpur
+2687 | Manish Jain
+2688 | Manish Ji, Jabalpur
+2689 | Manish Ji Khandwa
+2690 | Manish Joshi
+2691 | Manish Jyoti
+2692 | Manish Kirana, Jamner
+2693 | Manish Kulfi, Banda
+2694 | Manish Kumar, Chomela
+2695 | Manish Kumar Sanawad
+2696 | Manish Mahajan & Associates
+2697 | Manish Plastic Mhow
+2698 | Manish Shrivastav (Salary)
+2699 | Manish Soni Suasara Mandi
+2700 | Manish Traders
+2701 | Mann Bakery Tilak Nagar
+2702 | Mannco Llp
+2703 | Mann Gupta Khargone
+2704 | Mannu Confectionary, Bhopal
+2705 | Manohar Dairy
+2706 | Manohar Modi, Chomela
+2707 | Manoj Ahuja
+2708 | Manoj Barf, Mhow
+2709 | Manoj Bhai Agra
+2710 | Manoj Bhai, Biora
+2711 | Manoj Bhaiya Reseller
+2712 | Manoj General Kirana, Sagor Kuti
+2713 | Manoj Ice Candy  Rajkot
+2714 | Manoj Ji, Bhopal
+2715 | Manoj Khare Chattarpur
+2716 | Manoj Kirana, Sagor Kuti
+2717 | Manojkumar Badwani
+2718 | Manoj Kumar Ji, Jabalpur
+2719 | Manoj Kumar Ramchandani, Jabalpur
+2720 | Manoj Kushwah Kushwah Nagar
+2721 | MANOJ SAHU RAJGARH (DHAR)
+2722 | Manoj Singh Goyal
+2723 | Manoj Solanki , Mandeep
+2724 | Manoj Traders Nx
+2725 | Manpreet Ji Ujjain
+2726 | Mansi Chemicals and Lab Instrument
+2727 | Mansoor Ali, Khargoan
+2728 | Mansukh Food Products
+2729 | Mantri Traders
+2730 | Mantri Traders Chhindwara
+2731 | Mantri Traders-Malharganj
+2732 | Manvik Enterprises
+2733 | Mapaex Consumer Healthcare Pvt. Ltd.
+2734 | Mapa Food
+2735 | Maple Healthcare
+2736 | Maqbool Hussain Rangwala, Mhow
+2737 | Marbello Food Product
+2738 | Mardia Lab
+2739 | MARDIA LABS
+2740 | Marimata Dairy
+2741 | Marine Hydrocolloids
+2742 | Mark Food Product
+2743 | Marshal Medico
+2744 | Marswell Foods, Noida
+2745 | Maruf Jalani Soda Khazrana
+2746 | Maruti Food Industries
+2747 | Maruti Marketing
+2748 | Marvel Nutritions
+2749 | Marvi Confectioners
+2750 | Marvi Industries
+2751 | Marvi Packeging
+2752 | Maryam Kirana , Indore
+2753 | Master Bakery (Closed)
+2754 | Master Bakery, Khargoan
+2755 | Master Bakery Krozzon (Close)
+2756 | Master Bakery Krozzon (Collector)
+2757 | Masterbrand Coating & Surfactants
+2758 | Master Food Products
+2759 | Masters Bakery Krozzon
+2760 | Masters Bakery Krozzon - Scheme No. 54
+2761 | Ma Tara Food Products
+2762 | Mathuralal Hattaji, Jhalra
+2763 | Mathura Sweets -Chhawni
+2764 | Matrix Corporation
+2765 | Matro Refrigeration
+2766 | Mattulal Kaluram Agrawal
+2767 | Mauli Kirana Stores, Archana Industriej
+2768 | Mausam bahar Mandsaur
+2769 | Mavee Food (Sample )
+2770 | Mavee Foods (Closed)
+2771 | Mavee Foods Private Limited
+2772 | Ma Vidhya Food Product
+2773 | Ma Vidhya Food Products - CLOSE
+2774 | Ma Vidhya Food Products Rangwasa
+2775 | Maxxenterprises
+2776 | Maya's Celebration
+2777 | Maya Foods And Chemicals
+2778 | Mayank Bhai Udaipur
+2779 | Mayank Chaturvedi , Badnagar
+2780 | Mayank Food Products
+2781 | Mayank Sonvaniya
+2782 | Maya Nutri Food Pvt Ltd
+2783 | Mayaram Bakery II
+2784 | Mayaram Bakery Kailash Bhaiya
+2785 | Mayur Agency  Indore
+2786 | Mayur Agency, Kalakhat
+2787 | Mayur Bairagad (Salary)
+2788 | Mayur bakery -Kasrawad
+2789 | Mayur Corporation Indore
+2790 | Mayur Foods
+2791 | Mayur Gurjar
+2792 | Mayuri  Food Badwah
+2793 | Mayuri Food Khargone
+2794 | Mayur Traders
+2795 | Mayur Trading Co.
+2796 | Mb Foods
+2797 | Mbs Bevrages Neemuch
+2798 | M.B. Traders
+2799 | Mcwell Pharmaceuticals
+2800 | Md Asif She Ismail
+2801 | M.D. Elevators
+2802 | M.D. Industries
+2803 | MD Nadim Ahemad Dhanbad Jharkhand
+2804 | M.D. Product
+2805 | M.D. Tradelinks
+2806 | Mecon Chemicals
+2807 | Medirich Infusions Private Limited
+2808 | MEDIRUT
+2809 | Medwin Pharmatech
+2810 | Medwin Pharmatech Food Division
+2811 | Mee Food Products
+2812 | Meehika Bakery (Vijay Laxmi )
+2813 | Meena Agency, Nagda
+2814 | Meena Motwani (ATWPM4504C)
+2815 | Meer Enterprises
+2816 | Mega Enterprises
+2817 | Meghna Icecream, Padana
+2818 | Mehak Ice Cream Kannod
+2819 | Mehar Singh
+2820 | Meher Enterprises
+2821 | Mehmood Bakery Khargone
+2822 | Mehra Bandhu
+2823 | gaurav.0099 (Mehta Ayurvedic Sansthan)
+2824 | Mehul Ji, Ahmedabad
+2825 | Meplle Food Products
+2826 | Mewada Icecream, Chapda
+2827 | M G Food Product
+2828 | MH Food Marketing Bhopal
+2829 | Midas Naturals Pvt Ltd
+2830 | Milan Bakery Chandan Nagar
+2831 | Milan Bakery, Khargoan
+2832 | Milan Bakery Sachi
+2833 | Milan Bhopal
+2834 | Milan Grah Udyog
+2835 | Milan Ice Cream, Ashok Nagar
+2836 | Milan Ice Cream , Gadarwada
+2837 | Milan Sweets
+2838 | Milkymist Dairy Food Pvt Ltd
+2839 | Milton Confectionary LLP
+2840 | Milton Conf Kanpur
+2841 | Minar Bakery Khargone
+2842 | Mini Enterprises
+2843 | Misha Ayurveda
+2844 | Mishri Foods
+2845 | Mitanjali
+2846 | Mithilesh Food Products
+2847 | Mithles Food
+2848 | Mithlesh Enterprises
+2849 | Mittal Agency
+2850 | Mittal Brothers
+2851 | Mittal Enterprises
+2852 | Mittal Infotech
+2853 | M J BAKERS
+2854 | M J Foodies
+2855 | Mk Bakery Ganesh Nagar
+2856 | M.K. Food
+2857 | M K Grah Udhyog
+2858 | M k momos 1
+2859 | M k momos 2
+2860 | Mk Pepsi Daboh
+2861 | M K Products Super Lolipop
+2862 | Ml Goyal - Bhopal
+2863 | M M Food Product
+2864 | M.M. Food Products
+2865 | MMR Group
+2866 | Mm Traders
+2867 | M M Trading ( Meena Motwani) (ATWPM4504C)
+2868 | M N Globex Pvt Ltd
+2869 | M.N. Hassa Singh & Company
+2870 | M.N. Media
+2871 | Mobile
+2872 | Modari Milk Products
+2873 | Indian Coffee House -Kukshi (Modi Enterprises)
+2874 | Modi Grah Udhyog Chattarpur
+2875 | Modi Kirana, Alot
+2876 | Mohamaddi Sweet
+2877 | Sumit Bakery -Dewas (Mohammad Akeel -Chandan Nagar)
+2878 | Mohammad Ali-Jaora
+2879 | Mohammad Ali Khan , Betul
+2880 | Mohammad Amirulla , Kotma
+2881 | Mohammad Arshad, Sheopur
+2882 | Mohammad Bakery -Khargone
+2883 | Mohammad Hussain Badwah
+2884 | Mohammad Iqbal Khandwa
+2885 | Mohammad Iqbal Nagda Junction
+2886 | Mohammad Irsad Ji
+2887 | Mohammad Khalil, Patpar Ghat Nipaniya Rewa
+2888 | Mohammad Mubarik, Chhegav Makhan (Khandwa)
+2889 | Mohammad Naeem Kota
+2890 | Mohammad Rafiq, Khandwa
+2891 | Mohammad Rafoq -Rau
+2892 | Mohammad Salman
+2893 | Mohammad Shajada Bhopal
+2894 | Mohammad Sohrab,  Shajapur
+2895 | Mohammad Yunus, Jaora
+2896 | Mohammad Yusuf, Borgav (Khandwa)
+2897 | Mohammad Yusuf Ji
+2898 | Mohammed Akeel, Khandwa
+2899 | Mohammed Ayub, Saindhwa
+2900 | Mohammed Hussain, Badwah
+2901 | Mohammed Latif, Khandwa
+2902 | Mohammed Raees, Bhopal
+2903 | Mohammed Shafiq Khan, Ujjain
+2904 | Mohan Bakery Bhagirathpura
+2905 | Mohan Food Plant
+2906 | Mohan Food Ratlam
+2907 | Mohanlal Dharampal Punjabi ( Close)
+2908 | Mohanlal Gopilal, Manpur
+2909 | Mohanlal Prahladdas, Palda
+2910 | Mohanlal R Kukreja
+2911 | Mohan Salt Suppliers
+2912 | Mohan Traders
+2913 | Mohan Traders, Nagda
+2914 | Moh. Auyb Sendhwa
+2915 | Mohd Asim
+2916 | Mohd Rehan
+2917 | Mohd Shahrukh Nagori
+2918 | Mohi Enterprises
+2919 | Mohini Food
+2920 | Mohini Foods, Ujjain
+2921 | Mohit Enterprises
+2922 | Mohit Foods
+2923 | Mohit Genral Store , Khilchipur
+2924 | Mohitkumar Ramchandani, Jabalpur
+2925 | Mohitraj Distributors Pvt Ltd
+2926 | Mohit Sales Corporation
+2927 | Mohit Yadav -MR 10
+2928 | Mohsin Bhai, Bhopal
+2929 | Mohsin Bhai, Sanawad
+2930 | Moiz Merchant
+2931 | Moksha Lifecare Pvt. Ltd.
+2932 | Mokshy Wafers & Confectioners Pvt Ltd
+2933 | Mona Ice Candy
+2934 | MONA ICE CONE
+2935 | Monalisa Food Mhow
+2936 | Monalisa Ice Cream
+2937 | Mona Stores
+2938 | Mona Stores - Indore
+2939 | Monemika Industries
+2940 | Monica Galaxy
+2941 | Monk Food
+2942 | Monti General Store, Pipriya
+2943 | Monty Confectionery
+2944 | Monu Bhai, Kota
+2945 | Monu Chouhan, Dhar
+2946 | Monu Icecream Khargone
+2947 | Monu Singh Rajput
+2948 | Moolchand Jairamdas, Ajmer
+2949 | Morning Time Bakery
+2950 | Mothersfood Spices
+2951 | Mousam Ice Cream Hoshangabad
+2952 | Mousam Ice Cream, Sheoni Malwa
+2953 | M P Chem
+2954 | M  P Chemical
+2955 | M.P Foods and Confectionery
+2956 | Mp Gujarat Cargo Movers
+2957 | M P Hariyana Roadlines
+2958 | MP Hariyana Roadways
+2959 | M.P. Plast & Chemicals Industries
+2960 | M.R.A. and Sos
+2961 | M R Aromatics
+2962 | MR Cake Rajgarh
+2963 | Mr. Dileep Kumar
+2964 | M.R. Enterprises
+2965 | M R Five
+2966 | M.R. Foods
+2967 | Mrinali Singh
+2968 | M R Industries
+2969 | Mrn Global Industries Pvt Ltd
+2970 | Mrunal Saxena -
+2971 | M/s Aaradhya Herbal
+2972 | M/s Ambika Sev Bhandar
+2973 | M/s Ankur Sales and Marketing
+2974 | M/s Arpana Chemicals
+2975 | M/S ATUL FOODS
+2976 | M/s Awisha Enterprises
+2977 | M/s Balaji Traders
+2978 | M/s Bemisal Bakers
+2979 | M/s Chhavi Enterprises
+2980 | M/s Deepak Industries
+2981 | M/s Deepak Starch and Chemicals
+2982 | MS enterprise - Bhopal
+2983 | M.S. Enterprises
+2984 | M.S. Enterprises, Kota
+2985 | M/s Foodshopper
+2986 | M/s Hariom Sales
+2987 | M.S. Herbal
+2988 | M/s Herbs Kosmo
+2989 | M/s Jain Shri Food
+2990 | M/s J.B. Enterprises Indore
+2991 | M/s Jhawar Chemicals Private Limited
+2992 | M/s. Kamlesh Enterprises
+2993 | M/S KASLIWAL TRADERS
+2994 | M/s Kuber Sales
+2995 | M/s Kundhal Traders
+2996 | M/s Mahesh Traders
+2997 | M/s. New Krishna Tea Company
+2998 | M/S NOBLE SCIENTIFIC SUPPLIER
+2999 | M/s Om Prakash Umesh Kumar
+3000 | M/s Pooja Chilling Zone
+3001 | M/s Prabhat Bread Industries
+3002 | M/s Ramesh Traders
+3003 | M/S RAMGARIB BABULAL
+3004 | M/s Ramkrishna Dwarkadas Bhandari
+3005 | Ms Rangwala, Mhow
+3006 | M/s Rishabh Enterprises
+3007 | M/s Rukmani Motors (P) Ltd.
+3008 | M/S SAFAI BAZAAR
+3009 | M/s Sanjay Agro India
+3010 | M/s Santosh Traders
+3011 | M/s Shree Gopal Industries
+3012 | MS SHREE JAY SHREE TEA COMPANY
+3013 | M/S Shree Ram Traders
+3014 | M/s Shri Nakoda Sales Corporation
+3015 | M/s Shri Ram Traders-Vidisha
+3016 | M/s Simis
+3017 | M/s Suparsh bakery
+3018 | M/s Suvidha Auto Mobile
+3019 | M/s Vidya Enterprises
+3020 | M/s Vishal Products
+3021 | Mubarik Ji, Khargoan
+3022 | Muffadal Bhai, Ratlam
+3023 | Muffadal Bhai, Ratlam - Closed
+3024 | Mujahid Nagori
+3025 | Mujib Bawa, Khargoan
+3026 | Mujjafar Kirana, Mahidpur City
+3027 | Mukesh Bagora
+3028 | Mukesh Bakery
+3029 | Mukesh Gurjar
+3030 | Mukesh Ice Candy Dhar
+3031 | Mukesh Jain, Mhow
+3032 | Mukesh Ji Ujjain
+3033 | Mukesh Joshi
+3034 | Mukesh Kewat
+3035 | Mukesh Kirana
+3036 | Mukesh Kiran Dhar
+3037 | Mukesh Kumawat, Barnagar
+3038 | Mukesh Patidar
+3039 | Mukesh Prajapat, Hatod
+3040 | Mukesh Rathore, Badnagar
+3041 | Mukesh Rathore -Mhow
+3042 | Mukesh Sales Dewas
+3043 | Mukesh Sharma
+3044 | Mukesh Solanki Ujjain
+3045 | Mukesh Soni, Suasara
+3046 | Mukhtar Saudagar Rewa
+3047 | Mukim Khan Badi Polai
+3048 | Mukul Traders, Unhel
+3049 | MULLA FAKHRUDDIN HAJI ADAM BHAI
+3050 | Mulla Kirana, Bhorasa
+3051 | Multi Globe Dairies Pvt Ltd
+3052 | Mummy Bakery Kukshi
+3053 | Munjal Trasport
+3054 | Munna Bhai Kulfi Wale-Banswara
+3055 | Munna Chicken Fry -Khazrana
+3056 | Munot Kirana
+3057 | Munot Kirana, Hatpiplya (Closed)
+3058 | NASIR BHA, NAGPUR (Murli Bhai, Nagpur)
+3059 | Murli Bhai-Palda
+3060 | Murli Bhai, Satna
+3061 | MURLIDHAR BAGORA
+3062 | Murlidhar Satna
+3063 | Murli Kirana, Tikamgarh
+3064 | murtaza haidry
+Badwani
+3065 | Muskan Dairy
+3066 | Muskan  Juice Center, Shyamgarh
+3067 | Muskan Steels
+3068 | Musmunch Bakery
+3069 | Mustafa Traders, Sanawad
+3070 | Mustak Mohammad
+3071 | Mustaq Ji Khazrana
+3072 | Mutual Fund (ICICI)
+3073 | M & V Sales
+3074 | My Choice Bakery
+3075 | My Choice Icecream, Ingoriya
+3076 | My Dreams Foods Limited
+3077 | My Galaxy Ice Cream, Ujjain
+3078 | My Kingdom Food Pvt. Ltd. (Close)
+3079 | Nabab Bhai Bediya
+3080 | Naeem Bhai Patase Wale -Khategaon
+3081 | Naeem Bhai Shajapur
+3082 | Nafees Bakery
+3083 | Nafeesh General Store, Khargoan
+3084 | Nafees Kirana, Sanawad
+3085 | NAFEES KIRANA SEHORE
+3086 | Nagpur Pune Roadways
+3087 | Nahru pan canter jaora
+3088 | Naimat Bakery, Khargoan
+3089 | Naimichand Teliji, Pratapgarh
+3090 | Naina Confectionary
+3091 | Naisa Colour Co.
+3092 | Naitik Bakery Depalpur
+3093 | Nakhrali Dhani Village Resort Llp
+3094 | Nakkoda Foods
+3095 | Nakoda Bakery Rajgarh  (Dhar)
+3096 | Nakoda Corporation
+3097 | Nakoda Foods
+3098 | Nakoda Traders
+3099 | Naksh Enterprises
+3100 | Nakul Shrivastava -Badnawar
+3101 | Naman Export
+3102 | Namo Arihant Confectioneries Pvt. Ltd.
+3103 | Nanalal Kumawat
+3104 | Nana Pepsi, Badnawar
+3105 | Nanda Food Product
+3106 | Nandaji Mayachand, Jaora
+3107 | Nandan Mint Supplier
+3108 | Nandkishor Heeralalji, Barnagar
+3109 | Nand Kumar Vishandas
+3110 | N. A. ORGANIC WORKS
+3111 | Narang Cold Storage
+3112 | Narayan Bakery Kalindi Gold
+3113 | Narayan Food & Agro
+3114 | NARAYAN FOOD PRODUCT
+3115 | Narayan Ji Kumawat, Rail Mangra
+3116 | Narayan Kumawat Rajgrah
+3117 | Narayan Singh Damoh
+3118 | Narayan Singh Ji, Badiyagarh (Damoh)
+3119 | Narayan Solanki Nipaniya
+3120 | Narayan Traders
+3121 | Narayan Traders Badwani
+3122 | Narendra Kumar Jain, Badi Sadri Neemuch
+3123 | Narendra Sahu Bada Malhera
+3124 | Narendra Sharma (Salary)
+3125 | Narendra Shastri Dhar
+3126 | Naresh Chotwani -Biora
+3127 | Naresh Ji, Kota
+3128 | Naresh Kumar Takhtani
+3129 | Nargis Collection Sendhwa
+3130 | Narmada Kirana Sanawad
+3131 | Narmada Soft Drink
+3132 | Narmade har bakery-Aurbindo hospital
+3133 | Narsingh Jat
+3134 | Nasir Bhai, Nagpur
+3135 | Nasir Khan
+3136 | Natani Enterprises
+3137 | Nath Trading Company
+3138 | National Baerky NN
+3139 | National Capsuls Pvt Ltd
+3140 | National Ice Cream Sindhi Colony
+3141 | National Insurance Company Ltd
+3142 | National Traders Sahada
+3143 | Natural Foods
+3144 | Natural Himalaya Frozen Food Products Private Limited
+3145 | NATURAL MILK PRODUCTS
+3146 | Natural Paints
+3147 | Nature Fresh Storage Pvt Ltd
+3148 | Naughty Foods Pvt Ltd
+3149 | Naughty Foods Pvt Ltd (Unit-II)
+3150 | Naushad
+3151 | Naved Ahmed (Loan)
+3152 | Naved Bhai, Ashta
+3153 | NAVEEN BAKARY
+3154 | Naveen Bhai, Harda
+3155 | Naveen Kirana Dhar
+3156 | Naveen Kirana Tanodiya
+3157 | Naveen Rathore, Gulana
+3158 | Naveen Supari, Gwalior
+3159 | Naveen Thakur
+3160 | Navin Ji Bansi Brother Nagda Junction
+3161 | Navin kirana store tanodiya
+3162 | NAVIN MILK PRODUCTS
+3163 | NAVIN MILK PRODUCTS (DEWAS)
+3164 | Navjeevn Sizing
+3165 | Navjot Dudh Dairys , Rajgarh
+3166 | Navjot Singh
+3167 | Navjot Singh (Auto)
+3168 | Navkar Namkeen Kendra
+3169 | Navkar Trans Solution
+3170 | Navneet Bhai -Daboh
+3171 | Navrang Icecream Hatpipliya
+3172 | Navsariwala Mohammed Talib, Surat
+3173 | Navshakti Food Product
+3174 | Nayan Pan Sujalpurmandi
+3175 | Nazim Ji Nagda
+3176 | N D Enterprises
+3177 | N D Kuldeep
+3178 | Nectar Fresh Agro Foods
+3179 | NEELAM ICE CREAM FACTORY
+3180 | Neelam Icecream Lalitpur
+3181 | Neelam Icecream Palda
+3182 | Neel Traders
+3183 | Neema Traders
+3184 | Neera Enterprices
+3185 | Neeraj Bhai, Jabalpur
+3186 | Neeraj Bhai, Shivpuri
+3187 | Neeraj Kumar
+3188 | Neeraj Pathak
+3189 | Neeraj (Salary)
+3190 | Neeta Tulsyani Bhopal
+3191 | Neetu Pepsi Simpura Burhanpur
+3192 | Neha Bakery Badnagar
+3193 | Neha Food Industries
+3194 | Neha Foods
+3195 | Nehru Pan Center -Jaora
+3196 | Neo Drug
+3197 | Neo Drug (Close)
+3198 | Neoma Food
+3199 | Neoma Food, Ujjain
+3200 | Neptune Food
+3201 | Nesco International
+3202 | Neutro Chemical
+3203 | New Agrawal Backery
+3204 | New Ajmeri Marketing
+3205 | Kr9720514 (New Bakery Guddu Bhai Chhatribag)
+3206 | New Bhopal Golden Trasnport
+3207 | New Bulbul Electronic Depalpur
+3208 | New Crown Containers
+3209 | New Daily Needs
+3210 | New Deemand Bakery, Dewas
+3211 | New Ganesh Bakers
+3212 | New goldan bakery
+3213 | New Golden Bakery Jaora
+3214 | New G -Tapobhumi (Ujjain)
+3215 | New Gurunanak Bakers
+3216 | New India Insurance
+3217 | NEW INDIAN BAKERY
+3218 | New Indian Cargo Carriers
+3219 | New Krishna Bakery -Indorama
+3220 | New Krishna Transport
+3221 | New Mahaveer Industries
+3222 | New M P Bombey Transport
+3223 | New Nanda Ji Mayachand Ji Pokharana
+3224 | New Patel Bakery (Aakash Ji )- Mhow
+3225 | New Raja Stores, Bistan
+3226 | New Rathi Transport (CFQPK3610H)
+3227 | New Rishabh Enterprises
+3228 | New Sardar Road Carriers
+3229 | New sardar steel
+3230 | NEW SIDDHARTH TRADERS
+3231 | New Suman Icecandy, Khilchipur
+3232 | New Swami Transport Co
+3233 | Newton Food Products
+3234 | New Vijayvargiya Grah Udhyog
+3235 | New Waghe Namkeen Sweets, Badwani
+3236 | N F P Industries Private Limited
+3237 | N.G. Sugandhi, Dhar
+3238 | N.G toys & confectionary
+3239 | NH-26 Foods
+3240 | Nice Bakers (Loan)
+3241 | Nice Bakery Shajapur
+3242 | Nidhi Confectioners
+3243 | Nidhi Enterprises (Exp)
+3244 | Nidhish Fast Food Indore
+3245 | Nidhish Food Product
+3246 | Nidhishree Chemicals
+3247 | Ajitkumarjain44 (Nidhi Trading Company)
+3248 | Nikem Drugs Pvt. Ltd.
+3249 | Nikhil Kumar Trilokchand
+3250 | Nikin Choudhary
+3251 | Nilam Dyestuff
+3252 | Nilendra Singh, Reewa
+3253 | Nilesh Camical Bhopal
+3254 | Nilesh Choudhary
+3255 | Nilesh Enterprises
+3256 | Nilesh Jain Maheshwar
+3257 | Nilesh Jain, Palduna (Barngagar)
+3258 | Nilesh Paras Mahidpur Road
+3259 | Nilesh Rathore
+3260 | Nimar Bakery, Khargoan
+3261 | Nimbus Food Ltd
+3262 | Nirbhay Icecream
+3263 | Nirbhay Singh Ji , Hatpiplya
+3264 | Nirmal Bakery -Silicon City
+3265 | Nirmal Dairy
+3266 | Nirmal Gruh Udyog
+3267 | Nirmal Joshi
+3268 | The Nandurbar (NIRMAL PROVISION&GENRAL)
+3269 | Nirmesh Enterprises Pvt Ltd
+3270 | Nirog Herbaceuticals
+3271 | Nirvik Foods Private Limited
+3272 | Nisar Khan
+3273 | Nisha Enterprises
+3274 | Nisha Enterprises Losal (RJ)
+3275 | Nisha Goyal -Gandhi Nagar
+3276 | Nisha Provision , Akola
+3277 | Nishar Ahmad
+3278 | Nishtha Enterprises - Losal
+3279 | Nitco Logistics Pvt Ltd
+3280 | Nitesh Jawahar
+3281 | Nitin Kasera -Manohar Thana
+3282 | Nitin Sharma Ujjain
+3283 | Nitin Tomar
+3284 | Nitu Ice Candy Raghogarh
+3285 | Nitu Pepsi, Burhanpur
+3286 | Niyaz Bhai
+3287 | Niyazuddin Bhai, Sarangpur
+3288 | N K Agro Exports (India) Private Limited
+3289 | N K Bhatia
+3290 | N.K. Edibles
+3291 | N K ENTERPRISES
+3292 | Nk Ent Ujjain
+3293 | N K Traders
+3294 | N-Mahankal Ice Cream Sanwer
+3295 | Noble Paints & Chemicals
+3296 | NOBLE PLATING CHEMICALS
+3297 | Noon Product
+3298 | Norie Perfect Bakery Damoh
+3299 | NORTH BAKERS
+3300 | North Bakers Nagpur
+3301 | Not Applicable
+3302 | Novabio Nutritions
+3303 | Nova Food Product
+3304 | Novasol Ingredients Private Limited
+3305 | Novelty Frozen Foods
+3306 | Novelty Icecream, Badwani
+3307 | Novelty Ice Cream, Itarsi
+3308 | Novelty Industries
+3309 | Novelty Real Shop, Itarsi
+3310 | N.R. Product
+3311 | N S 10 Bakery
+3312 | Nunix Android Touch and Printer
+3313 | NUTKHUT BAKERS
+3314 | Nutrabella Foods LLP
+3315 | Nutrija Life Sciences
+3316 | Nutrizo Bioscience Private Limited
+3317 | Nutty Delights - Scheme No 54
+3318 | Nuvanto Bioscience Pvt Ltd
+3319 | N V Nutrifoods
+3320 | Nyra Bakery
+3321 | Nyra Chocolates Pvt Ltd
+3322 | Office Expences@18%
+3323 | Office Expences@28%
+3324 | Office Expenses
+3325 | O.K. Trading Co., Ashta
+3326 | Old Demand
+3327 | Om Auto Parts
+3328 | Om Bairagi, Badawada
+3329 | Om Crop Science
+3330 | Om Factory Sagar
+3331 | Om Foods, Banswada
+3332 | Om Goods Transport Service
+3333 | Om Guru kripa sales
+3334 | Om Industries
+3335 | Om International Packers
+3336 | Omja Products
+3337 | Omkar Grah Udhyog
+3338 | Omkar Traders
+3339 | Om Kirana Malwa Mill
+3340 | Om Kumawat, Nagda (Dhar)
+3341 | Om Logistics Ltd
+3342 | Omni Bakers
+3343 | Omni Bakers and Confectioners
+3344 | Omprakash Bansal, Harda
+3345 | Om Prakash Choudhary
+3346 | Omprakash Ratanchand
+3347 | Om Sai Chemcials
+3348 | Om Sai Industries
+3349 | Om Sai Kirana Stores
+3350 | Om Sai Motor Binding, Rajgarh
+3351 | Om Sai Ram Kirana, Indore
+3352 | Om Sai Ram Packaging
+3353 | Om Sai Trasnport
+3354 | Om Shanti  , Patnipura
+3355 | Om Shanti Trading Company
+3356 | Om Shivam  Bhojnalay ,Near Bus Stand Khargone
+3357 | ONKAR TRADERS
+3358 | Opal Ocean Beverages Private Limited
+3359 | Oraca Foods And Nutrition
+3360 | Orange Food
+3361 | Orchid International
+3362 | Oriental Yeast India Pvt Ltd
+3363 | Orient Products
+3364 | Orient Trading Company
+3365 | Oswal Agencies
+3366 | Oswal Sons
+3367 | Other Expenses
+3368 | Ovi Softdrink Burhanpur
+3369 | P35 Vantures Pvt Ltd
+3370 | Packedge Industries Pvt Ltd
+3371 | Packing Automation & Conveyein System
+3372 | Packing Machine
+3373 | Padmavati Health Care
+3374 | Pagli Supari Khandwa
+3375 | Pahuja Food Product (Close)
+3376 | Pakiza Bakery, Ujjain
+3377 | palak bakers
+3378 | Palash Jain, Barnagar
+3379 | Pal Goods Transport
+3380 | Palico Foods Private Limited
+3381 | Palitana Kirana, Mahipur City
+3382 | Paliwal Kirana, Mahidpur City
+3383 | Paliwal Kirana -Near Alka Jyoti Takiz
+3384 | Pally System
+3385 | Pamas Foods
+3386 | Pamas Recipes
+3387 | Panama Pharmaceuticals
+3388 | Panchtara Bakery & Restaurant
+3389 | Pandey Traders, Katni
+3390 | Pandi Ji Neemuch
+3391 | Pandit Confectionery
+3392 | Panjon Limited HO
+3393 | Panjwani Enterprises
+3394 | Panjwani Ji, Sagar
+3395 | Panjwani Sweets
+3396 | Pankaj Agency Guna
+3397 | Pankaj Aneja
+3398 | Pankaj Dairy , Hosahngabad
+3399 | Pankaj Enterprises
+3400 | Pankaj Jain, Ashta
+3401 | Pankaj Jain Guna
+3402 | Pankaj Ji -Chandan Nagar
+3403 | Pankaj Ji Dwarikapuri
+3404 | Pankaj Khandelwal, Mhow
+3405 | Pankajmal, Jhalrapatan
+3406 | Pankaj Rangwala, Vadodara
+3407 | Pankaj Sahu Chanderi
+3408 | Pankaj (Salary)
+3409 | Pankaj Stores, Sagar
+3410 | Pankaj Sunil, Ashta
+3411 | Pankaj Wani Indore
+3412 | Pankhu Enterprises
+3413 | Pansari Brothers
+3414 | Papa Bakery
+3415 | Papa Ki Pepsi Bilashpur
+3416 | PAPIYA JI -PANDRINATH SQUARE
+3417 | Pappu Bhai Malwa Mill
+3418 | Pappu Bhai Satna
+3419 | PAPPU ICECREAM, NAHARGARH
+3420 | Pappu Ice Cream Surana , Mandsaur
+3421 | Pappu Masala, Bhopal
+3422 | Parag Bakery Dwarikapuri
+3423 | Parag Milk Foods Ltd
+3424 | Parag Traders
+3425 | Param Nutritives
+3426 | PARAMOUNT SNACKS_x000D_
+_x000D_
+3427 | Parampara Sales-Mandsaur
+3428 | Param Products
+3429 | Paras Bakery, Dwarikapuri
+3430 | Paras Essance, Burhanpur Closed
+3431 | Paras Essence Stores
+3432 | Paras Food Products
+3433 | Paras Jain Jaora
+3434 | Paras Kumar Betma
+3435 | Parasmal Jain, Jaora
+3436 | Paras Modi - Betma
+3437 | Paras Traders, Chhindwara
+3438 | Paras Traders, Khandwa
+3439 | PARDA FOOD LLP
+3440 | Parekh Enterprises
+3441 | Pari Bakers
+3442 | Paridhan Strore, Bistan
+3443 | Pari Food Indore
+3444 | Pari Food Product
+3445 | Pari Gupta Kolaras
+3446 | Parihar Food Industries
+3447 | Parikshit Khandelwal
+3448 | Parmar Global Impex
+3449 | Parminder Kaur Takkar
+3450 | Parshuram Sewasharm
+3451 | Parshwanath Colour Chem
+3452 | Parsuram Ji Morya, Jalgaon
+3453 | Party Shop Bhopal
+3454 | Parul Plastics
+3455 | Parwan Traders , Indore
+3456 | PARWATI BAKERY
+3457 | Pashupati and Radhe Company
+3458 | Pasricha Plastic Industries
+3459 | Pastry Pop Bakery
+3460 | Patang Kamani, Sanawad
+3461 | Patel Bakery, Mhow
+3462 | Patel Dairy near aurobindo Hospital
+3463 | Patel Enterprises
+3464 | Patel Enterprises, Jhabua
+3465 | Patel Icecandy Gudi
+3466 | Patel Motors (India) Pvt Ltd.
+3467 | Patel Plastic, Jhabua
+3468 | Pateriya Gas Agency Talbehat
+3469 | Patidar Coldrinks, Tanodiya (Agar Malwa)
+3470 | Patidar Food & Dairy Production
+3471 | Patidar Kirana, Badwah
+3472 | Patidar Pepsi, Anjad
+3473 | Patola Food Itarsi
+3474 | Paul & Sons
+3475 | Pawaiya Agency
+3476 | Pawan Babulal Rathod, Ujjain
+3477 | Pawan Ice Cream, Namli
+3478 | Pawan Ice Cream, Satna
+3479 | Pawan Imliya (Auto Rent)
+3480 | Pawan Imliya (Salary)
+3481 | Pawan Ji, Harda
+3482 | Pawan Ji Patnipura
+3483 | Pawan Kirana, Harda
+3484 | Pawan Kumar
+3485 | Pawan Kumar Jain
+3486 | Pawan Product, Jabalpur
+3487 | Pawanputra Enterpreneur
+3488 | Pawan Rai, Basai
+3489 | Pawan Traders
+3490 | Pawan Traders, Badwani
+3491 | Pawan Yadav, Mhow
+3492 | Pawar Ji Pepsi
+3493 | Payal Bakery Agar
+3494 | Payal Ice Candy, Harda
+3495 | Payal Ice Cream Agar
+3496 | PAYAL ICECREAM AND COLDDRINKS
+3497 | Payal Ice Cream, Thikri
+3498 | Payal Pepsi, Shujalpur
+3499 | Peekay Pharma
+3500 | Peppe Nutritions Pvt. Ltd.
+3501 | Perfect Bakery Pvt Ltd
+3502 | Perfect Business Solutions
+3503 | Perfect Global Confectionery & Beverages
+3504 | Perfect Trade Solutions
+3505 | P.G., Burhanpur
+3506 | Pharm Asia Drug
+3507 | Picholiya Barf, Dug (Chittorgarh)
+3508 | Pinak Edibles India LLP
+3509 | Pinak Foods
+3510 | Pinku's Confectionery
+3511 | Pintu Raghuvanshi
+3512 | Pioma Industries Pvt Ltd
+3513 | Pioneer Industries Ltd
+3514 | Pious Laboratories Private Limited
+3515 | Pista Palace Treats Llp
+3516 | Piyush Bakery
+3517 | rajeshjiyanvara (Piyush Bakery Dwarikapuri)
+3518 | Piyush Gupta -60 Feet Road
+3519 | Piyush Jain Badwah
+3520 | Piyush Ji - Indore
+3521 | Piyush Pan Sadan, Ujjain
+3522 | Pizza Don
+3523 | P . K . Pharma
+3524 | P.K. Trading Co.
+3525 | Plant Lipid Private Limited (Telangana)
+3526 | Plant Lipids Private Limited
+3527 | Plant Lipids Pvt Ltd Bengaluru
+3528 | P N Services
+3529 | Polar Plas India
+3530 | Pon Pure Chemical India Pvt Ltd
+3531 | Pooja Bakery LIG
+3532 | Pooja Enterprises
+3533 | Pooja Enterprizes
+3534 | Pooja Food Products
+3535 | Pooja, Gwalior
+3536 | Pooja Icecream, Madhusudangarh
+3537 | POOJA MILK AND MILK PROUCTS
+3538 | Pooja Sweets Boda
+3539 | Pooja Trading
+3540 | Poonam Grah Udhyog
+3541 | Poonam (Salary)
+3542 | Poorna Food and Bevereges, Badwah
+3543 | Popular Bread and Food Factory
+3544 | Popular Bread and Food Products
+3545 | Popular Rich Bread
+3546 | Popup Beverages Private Limited
+3547 | POP UP FOOD AND BEVERAGE (Close)
+3548 | Popwell Confectioneries
+3549 | Porwal Industries-Indore
+3550 | Porwal Masale
+3551 | PORWAL TEA COMPANY
+3552 | Posy Pharmachem Pvt Ltd
+3553 | P.P. Enterprises
+3554 | P.P. Food Product
+3555 | Prabha Bhargav
+3556 | Prabhat Malu - Nanda Nagar
+3557 | Prabhat Milk Products
+3558 | PRABODH COMMERCIAL CORP
+3559 | Prachi Enterprises
+3560 | Prachi Honey, Aagar
+3561 | Prachuriya Foods and Bevrage
+3562 | Pradeep Enterprises
+3563 | Pradeep Imaliya (Salary)
+3564 | Pradeep Sharma
+3565 | Pradhan Enterprises Sajapur
+3566 | Pradhan Store Bhopal
+3567 | Pradhan Stores
+3568 | Prafull Ji Athner
+3569 | Pragati Packaging
+3570 | Pragati Polypack
+3571 | Pragati Sweet, Jabalpur
+3572 | Pragati Swwets and Bakery
+3573 | Prakash Bakery
+3574 | Prakash Bakery, Chandameta
+3575 | Prakash Bakery, Chhindwara
+3576 | Prakash Bakery Sindhi Colony
+3577 | Prakash Bhai Jhanshi
+3578 | Prakash Bhai, Khandwa
+3579 | Prakash Bhai Rewa
+3580 | Prakash Bhai Ujjain
+3581 | Prakash Bhamre
+3582 | Prakash  Chemicals Agencies Pvt. Ltd.
+3583 | Prakash Confectionery
+3584 | Prakash Confectionery & Baker
+3585 | Prakash Cycle and Fishing Materiel Stores
+3586 | PRAKASH DALL MILLING INDUSTRIES
+3587 | Prakash Enterprises, Burhanpur
+3588 | Prakash Enterprizes
+3589 | Prakash Ice Candy, Dug
+3590 | Prakash Jat
+3591 | Prakash Ji
+3592 | Prakash Ji, Katni
+3593 | Prakash Ji Ujjain
+3594 | Prakash Ji Vidhur Nagar
+3595 | Prakash Joshi
+3596 | Prakash Kumawat Amjera
+3597 | Prakash Mewada, Goutampura
+3598 | Prakash Namkeen Udyog
+3599 | Prakash Rangwala , Ashta
+3600 | Prakash Singh
+3601 | Prakash Traders
+3602 | Prakash Trading Company
+3603 | Pramod Dhanade, Ujjain
+3604 | Pramod Parmar
+3605 | Pranay Stationery Mart
+3606 | Prarthana Enterprise -Shajapur
+3607 | Prasadi Pandit - Banswada
+3608 | Prashant Bhai Bhagirathpura
+3609 | Prashant Bhai, Raipur
+3610 | Prashant Bijlani (Salary)
+3611 | Prashant Ji Mandleshwar
+3612 | Prashant Mansute Akola
+3613 | Prashant Medico
+3614 | Prashast Food Products Pvt Ltd
+3615 | Prataap Snacks Ltd - Tillore
+3616 | Pratap Bhai Indore
+3617 | Pratap Foods
+3618 | PRATEEK ASSOCIATES
+3619 | Prateek International
+3620 | Prateek Ji Kotma
+3621 | Pratham Desposal, Nalkheda
+3622 | Pratik Chandele
+3623 | Praveen Cycle Store, Sanwer
+3624 | Praveen Dhotre
+3625 | Praveen Dhotre , Shahpur
+3626 | Praveen Kharti -Dhar
+3627 | Praveen Kumawar Jhalra (Ujjain)  Via Dilip Pepsi
+3628 | Praveen Rathore -Shahpur
+3629 | Praviga International
+3630 | Prayas Beverages Co.
+3631 | Preetumkumar Ji Ujjain
+3632 | Prem Chemical Industries
+3633 | Prem Enterprises & Pesal Center
+3634 | Premium Foods
+3635 | Premium Foods - Close
+3636 | Premium Impex
+3637 | Prem Ji, Bhopal
+3638 | Prem Ji, Bhopal- Closed
+3639 | Prem Khilwani
+3640 | Premkumar Ji, Ganjbasoda
+3641 | Premkumar Ji, Tanda
+3642 | Prem Misthan, Tanda
+3643 | Prem Nutri Foods
+3644 | Prem Singh
+3645 | Prem Store
+3646 | Prem Yatayat Dhar
+3647 | Prepaid Insurane
+3648 | Prima Herbs
+3649 | Prime Foods (Closed)
+3650 | Prime Foods Indore
+3651 | Prime Trading
+3652 | Primo Healthcare
+3653 | Primus Commercial Pvt Ltd
+3654 | Prince Bakery, Shivpuri
+3655 | Printer
+3656 | Printing and Stationery Exp
+3657 | Prisha Confectionery
+3658 | Prisha Confectionery URD
+3659 | Pristine Beverages
+3660 | PRIT ENTERPRISE
+3661 | Priti Supari, Bharatpur
+3662 | Pritpal Singh
+3663 | Priveka Ventures
+3664 | Priya Enterprises
+3665 | Priya Enterprises - Bhind
+3666 | Priya Enterprises-Indore
+3667 | Priya Grah Udhyog
+3668 | Priyaji & Company
+3669 | Priyana Enterprises
+3670 | Priyanka Food Products
+3671 | Priyansh Khurana Ashta
+3672 | P R K Commodities Pvt Ltd
+3673 | Process Agrochem Industries Pvt Ltd
+3674 | Processing Charges
+3675 | Prochem Pharmaceuticals Pvt. Ltd.
+3676 | Professional Fees
+3677 | Professional Tax
+3678 | Professional Tax Payable
+3679 | Profit & Loss A/c
+3680 | Property Tax
+3681 | Prova Flavours (India) Pvt Ltd
+3682 | Prs Bhopal
+3683 | Pujari Ji - Panchseel Nagar
+3684 | Pulkit Agroplast
+3685 | Pulkit Agro Plast, Pithampur
+3686 | Puneet Perfumers,
+3687 | Punit Jain, Ratlam
+3688 | Punit Ji, Satna
+3689 | Punjab Bakery Dwarikapuri
+3690 | Puran Products
+3691 | Purshottam Das Bajaj
+3692 | Purshottam Das Bajaj Huf (AANHP6452Q)
+3693 | Purshottam Gwalani, Shahdol
+3694 | Purva Trading Company
+3695 | Purvin Industries
+3696 | Pushkar Ji, Nagpur
+3697 | Pushpak Ayurveda
+3698 | Pushpak Ice Candy, Rajgarh
+3699 | Pushpanjali Econirmit
+3700 | Pushp Tea Company
+3701 | PY Biora
+3702 | Quality Bakery
+3703 | Quality Diffrance
+3704 | Raasam Food Products Private Limited
+3705 | Rabhiaans Herals Pvt. Ltd.
+3706 | Rachana Vashinay (ADKPV8175G)
+3707 | Rachhpal Singh
+3708 | Radha Garg Badwah
+3709 | Radha Kant Mishra - Sahadol
+3710 | Radha Krishna Dairy Near Velocity
+3711 | RADHA RANI ENTERPRISES
+3712 | Radha Trading Company
+3713 | Radhe Govind Traders, Sihor
+3714 | Radhe Krishna Ice Cream Alot
+3715 | RADHE RADHE ENTERPRISES
+3716 | Radhe Restaurant Mhow
+3717 | Radheshyam Gandhi Bakani
+3718 | Radheshyam Ji
+3719 | Radhe Trading Company
+3720 | Radhika Enterprises
+3721 | Radhika Traders
+3722 | Raees Bhai, Khargoan
+3723 | Raees Kirana, Dhar
+3724 | Raffles Foods Private Limited
+3725 | Rafiq Bhai, Joker Maksi
+3726 | Rafiq Bhai Mango Pepsi
+3727 | Rafiq Bhai Pan Wale, Khargoan
+3728 | Rafiq Bhai, Saindhwa
+3729 | Raghav Ingredients
+3730 | Raghav Traders, Multai
+3731 | Rahil Enterprises
+3732 | RAHUL BARSKER
+3733 | Rahul Bhai Indore
+3734 | Rahul Bhai Khargone
+3735 | Rahul Chopra, Ujjain
+3736 | Rahul Chouhan
+3737 | Rahul Enterprises Khargone
+3738 | Rahul Gupta , Betul
+3739 | Rahul Gupta Ji (Fine Zeel India )
+3740 | Rahul Gupta Shahpur
+3741 | Rahul Ji, Khirkhiya
+3742 | Rahul Ji -Kukdeshwar
+3743 | Rahul Ji Sanawad
+3744 | Rahul Kirana, Kukshi
+3745 | Rahul Kirana Sonkach
+3746 | Rahul Kumar
+3747 | Rahul Kumawat Rajgarh (Dhar)
+3748 | Rahul Marle (Auto)
+3749 | Rahul Pepsi Dhar
+3750 | Rahul Samosa Dhamnod
+3751 | Rahul Tea Center , Choral
+3752 | Rahul Tiwari, Ahmedabad
+3753 | Rahul Varma (Salary)
+3754 | Rai Bakery , Chhindwada
+3755 | Rainbow Industries
+3756 | Rainbow Sales
+3757 | Raissing Agro Food's Industtry
+3758 | Raja Bhai Bairagarh
+3759 | Raja Bhai Ratlam
+3760 | Raja Chat Bhandar , Sanwer
+3761 | Raja Ice Cream Agar Malwa
+3762 | Raja Ice Cream, Badnagar
+3763 | Raja Icecream - Jaora
+3764 | Raja Ice Cream, Sonkachh
+3765 | Raja Ice Kesur
+3766 | Raja Kirana Ashta
+3767 | Rajani Foods
+3768 | Rajani Mouth Freshener Private Limited
+3769 | Rajan Sahani
+3770 | Rajan Supari Center
+3771 | Rajan Supari Center Siyaganj
+3772 | Raja Pepsi, Dewas
+3773 | Raja Pepsi, Jobat
+3774 | Raja Pepsi, Kukshi
+3775 | Rajaram Dhaba -Malwa Mill
+3776 | Rajaram Maie Product (Sorbitol Division)
+3777 | Rajaram Maize Product
+3778 | Rajasthani Churan Bhandar
+3779 | Rajat Pepsi, Pithampur
+3780 | Raja Trading Company
+3781 | Raj Bairagi, Badawada
+3782 | Raj Bakery
+3783 | Raj Bakery Dewas
+3784 | Raj Bakery- Gadbadi Puliya
+3785 | Raj Bakery - Kanadiya
+3786 | Raj Bakery, Khandwa
+3787 | Raj Bakery, Mandsaur
+3788 | Raj Bakery, Tamla Road Khargoan
+3789 | Raj Beverage, Badnawar
+3790 | Rajbhaadur Yadav
+3791 | Raj Center Khandwa
+3792 | Raj Chemical
+3793 | Raj Colddrink Soda -Jhalawad
+3794 | Raj Dhakad Guna
+3795 | Rajeev Gupta
+3796 | Rajeev Jain, Guna
+3797 | Rajendra Chawla (AXMPC9764G)
+3798 | Rajendra Chourasiya Junnardev
+3799 | Rajendra Ice Cream Jhabua
+3800 | Rajendra Ji Ahmedabad
+3801 | Rajendra Kumar Mangilal kirana
+3802 | Rajendra Kumar Soni Dewas
+3803 | Rajendrakumar, Tarana
+3804 | Rajendra Kushwah Tikamgarh
+3805 | Rajendra Mehta, Ashta
+3806 | Rajendra Rathore, Ratlam
+3807 | Rajendra Trading
+3808 | Rajendra Waghe, Badwani
+3809 | Raj Enterprises
+3810 | Rajesh Agrawal, Ded Talai
+3811 | Rajesh Bakery, Jabalpur
+3812 | Rajesh Chouhan
+3813 | Rajesh Chouhan Ji
+3814 | Rajesh dehariya
+3815 | Rajesh Gupta  (Shoepur Kala)
+3816 | Rajesh Ji, Badwah
+3817 | Rajesh Ji -Sonarome
+3818 | Rajesh Kirana, Jhalra
+3819 | Rajesh Kirana, Pachor
+3820 | Rajeshkumar Ji, Jabalpur
+3821 | Rajeshkumar ,Sagar
+3822 | Rajesh Mahesh, Khandwa
+3823 | Rajesh Maihar
+3824 | Rajesh Mali - Khargone
+3825 | Rajesh Patel, Pathariya (Damoh)
+3826 | Rajesh Pepsi Mhow
+3827 | Rajesh Prajapat,  Megh Nagar
+3828 | Rajesh Rathore, Dhar
+3829 | Rajesh Rathore, Hatod
+3830 | Rajesh Rathore , Jaora
+3831 | Rajesh Rathore Rananpur (Jhabua)
+3832 | Rajesh Rathore - Ratlam
+3833 | Rajesh Rathore, Tarana
+3834 | Rajesh Sahu Badwah
+3835 | Rajesh Sahu, Rukmani Nagar
+3836 | Rajesh Sangani
+3837 | Rajesh Singh
+3838 | Rajesh & Sons , Itarsi
+3839 | Rajesh Traders Close
+3840 | Rajesh Traders Malharganj
+3841 | Raj Hardware, Pipalgoan
+3842 | Raj Ice Candy, Badawada
+3843 | Raj Ice Candy, Chhegav Makhan
+3844 | Raj Ice Candy Punasa
+3845 | Raj Ice Cream and Dairy Products
+3846 | Raj Icecream, Jaora
+3847 | Raj Kulfi, Punasa
+3848 | Rajkumar Bakery- Sindhi Colony
+3849 | Rajkumar Ji, Mhow
+3850 | Rajkumar Prajapati Mhow
+3851 | Rajkumar Rathore Ratlam
+3852 | Rajkumar Solanki, Limbodi
+3853 | Rajlaxmi Food and Beverages
+3854 | Rajnarayan Snacks Private Limited
+3855 | Rajni Sharma, Sarangi (Petlawad)
+3856 | Rajpal Sendhav
+3857 | Rajpal Talreja
+3858 | Rajpal Talreja, Dewas
+3859 | vsbdbbxb (Rajrang Kulfi Ratlam)
+3860 | Rajratan Bakery Jhabua
+3861 | Rajsathan Swwet Ice Cream , Chhindwada
+3862 | Rajshaahi Foods Private Limited
+3863 | Rajshahi Food and Beverages
+3864 | Rajshahi Food Products
+3865 | Rajshahi Trading Company
+3866 | Rajshree Agarwal (Property Adv)
+3867 | Rajshree Bakery
+3868 | Rajshree Ice Cream Agar Malwa
+3869 | Rajshree Lounge, Agar
+3870 | Rajshree Restaurant -Near Dashera Maidan
+3871 | Rajshri Icecream, Agar
+3872 | Raj Sugandh Bhandar
+3873 | Raj Tasty Bakery Khandwa
+3874 | Raj Traders
+3875 | Raj Traders, Agra
+3876 | Raj Traders CLOSE
+3877 | Raj Traders Company
+3878 | Raj Traders, Ghatgara (Badnawar)
+3879 | Raj Traders  - Indore
+3880 | Raj Traders, Ratlam
+3881 | Raj Trading Company
+3882 | Raju Bhai, Khandwa
+3883 | Raju Bhai, Sendhwa
+3884 | Raju Bhaiya, Badoda
+3885 | Raju Colddrink -Kachrod
+3886 | Raju Gupta, Suthaliya
+3887 | Raju Pepsi, Khandwa
+3888 | Raju Rathore, Manasa
+3889 | Rajvaidya Khyaliram Pharmacy
+3890 | Rajveer Industries
+3891 | RAJVEER INDUSTRIES (Rent)
+3892 | Rajwadi Pepsi -Khazrana
+3893 | Rakesh Bhai, Khandwa
+3894 | Rakesh Choudhary, Dewas
+3895 | Rakesh Ji Badnawar
+3896 | Rakesh Ji Pitava
+3897 | Rakesh Kumar
+3898 | Rakeshkumar Roopchand Jain
+3899 | Rakesh Parmar
+3900 | Rakesh Sahu, Lalitpur
+3901 | Rakesh Satyanarayan Kulfi , Manawar
+3902 | Rakesh Sharma (Salary)
+3903 | Rakesh Trading , Navlakkha
+3904 | Rakesh Vaidhya, Shyamgarh
+3905 | Rakshit Agrawal
+3906 | Rakshit Trade Link
+3907 | Rama Kirana Harda
+3908 | Ramani Ice Cream Co. Ltd
+3909 | Ram Asre -Nandbagh
+3910 | Rambabu Shyambabu, Khilchipur
+3911 | Ramchandra and Company
+3912 | Ram Chandra Ji Bakani
+3913 | Ramchandra Ji, Rajgarh
+3914 | Ramchandra Ji, Ujjain
+3915 | Ram Chouhan Dhamnod
+3916 | Ramdas Kushwah Amjhera
+3917 | Ramdas Sopan Choudhri
+3918 | Ramdev Pepsi, Satwas
+3919 | Ramesh Bakery Mhow
+3920 | Ramesh Barf, Mhow
+3921 | Ramesh Barf, Nagda Junction
+3922 | Ramesh Chandra Bhargava
+3923 | Rameshchandra Sureshchandra & Co.
+3924 | Ramesh Kirana Pachor
+3925 | Rameshkumar Ji, Mumbai
+3926 | Ramesh Singh
+3927 | Rameshwar Gandhi, Bakani
+3928 | Rameshwar Gandhi Bakani Rajasthan
+3929 | Rameshwar Manjhi, Tanda (Dhar)
+3930 | Rameshwar Puna
+3931 | Ramjan Bhai, Khandwa
+3932 | Ramjan Bhai, Pipalgoan
+3933 | Ram Ji -Near Sayaji Hotel
+3934 | Ramkailash Goud, Agar
+3935 | Ramkrishna Flour Depot
+3936 | Ram Lakhan Singh
+3937 | Ramp Nutri Foods Pvt. Ltd.
+3938 | Ramprasad Ji, Khujner
+3939 | Ramprasad Khargone
+3940 | Ramprasad Mathuralal Jhalra
+3941 | Ram Roop Ji Dewas Naka
+3942 | Ram Shri Food Products
+3943 | Ram Soni Sanawad
+3944 | Ramveer Ji Amjhera
+3945 | Ram Yadav Ji C/o AB Mauri
+3946 | Ranbir Singh
+3947 | RANEE TRADING COMPANY
+3948 | Rangmahal Ice Hatpipliya
+3949 | Rangwala Enterprises
+3950 | Rangwala Provision, Mhow
+3951 | Rangwala Traders
+3952 | Rangwala Traders, Burhanpur
+3953 | Rangwala Traders, Burhanpur-Closed
+3954 | Rani Pepcee
+3955 | Rani Pepsi, Beenaganj
+3956 | Rani traders -Gori nagar
+3957 | RANJAN IMPEX_x000D_
+_x000D_
+3958 | Ranjee Ice Cream , Chhindwada
+3959 | Ranjeet Bakery, Nandbag
+3960 | Ranjeet Ganesh Bakery
+3961 | Ranjeet Ji Indore
+3962 | Ranka Ice Candy, Badnawar
+3963 | nayabshah1 (RANU BAKERY)
+3964 | Ranu Enterprises , Pithampur
+3965 | Ranu Prajapati (Salary)
+3966 | Rashid Bhai, Ashta
+3967 | Rashid Bhai, Nagpur
+3968 | Rashid Khan, Khargoan
+3969 | Rasid Bhai Sarangpur
+3970 | Rasid Kirana, Ashta
+3971 | Rasik Sanitary & Electric Stores
+3972 | Rasoi Spices and Agro Processors
+3973 | Rate Diffrance
+3974 | Rathi Traders -Mhow
+3975 | Rathore Colddrink Sendhwa
+3976 | Rathore Gajak, Mousam Chouraha Saindhwa
+3977 | Rathore Ice Candy, Unhel
+3978 | Rathore Ice, Saindhwa
+3979 | Rathore Plastic, Khandwa
+3980 | Raudra Enterprises, Mhow
+3981 | Raul Soni Sagar
+3982 | Raunak Enterprises
+3983 | Raunak Enterprises - Mumbai
+3984 | Ravi Asati, Chhatarpur
+3985 | Ravi Bhai, Gwalior
+3986 | Ravi.2915 (Ravi Bhavsar Ji)
+3987 | Ravi Food, Akola
+3988 | Ravi Food Products
+3989 | Ravi Home Industries
+3990 | Ravi Home Industries (India) Private Limited
+3991 | Ravikant Sharma , Indore
+3992 | Ravi Ladhdha, Dhamnod (Dhar)
+3993 | Ravil Dhamnod Dhar
+3994 | Ravi Mehra, Chichli
+3995 | Ravinder Barsu
+3996 | Ravindra Traders
+3997 | Ravindra Yadav (Salary)
+3998 | Ravi Rajput, Ashta
+3999 | Ravirams Foods, Aurangabaad
+4000 | Ravi Sewani, Katni
+4001 | Ravi Shankar Asati Company
+4002 | Ravi Shankar Asati Company Urd
+4003 | Ravi Shankar Morya (Salary)
+4004 | Ravi Store, Bhopal
+4005 | Ravi Stores
+4006 | Ravi Traders
+4007 | Rawaldas Foods
+4008 | R.B. Products
+4009 | RBSS Chemical Industries
+4010 | R.D. Agro Foods
+4011 | R D Udyog Private Limited
+4012 | Real Dehydrates
+4013 | Real Novelty Frozen Foods
+4014 | Real Novelty Frozen Foods (Close)
+4015 | Real Sensation
+4016 | REAL TREAT FOOD ENTERPRISES
+4017 | Reda Ingredients
+4018 | Red Maple Bakery
+4019 | Red Meppal Indore (Closed)
+4020 | Reema Tea House , Indorama
+4021 | Reeta Icecream
+4022 | Regaal Resources Ltd
+4023 | Rehan food products
+4024 | REHAN TRADERS
+4025 | Rehman Bhai, Kannod
+4026 | Rekha Misthan -Dewas
+4027 | Relax Bakery
+4028 | Reliance Processors
+4029 | Reliance Smart Bazar, Chhatapur
+4030 | Rent
+4031 | Rent (Auto)
+4032 | Rent (Cold Storage)
+4033 | Rent Deposit (Rajveer Industries)
+4034 | Rent (Depsosit Palda)
+4035 | R Enterprises
+4036 | Rent Exp
+4037 | Rent (GST)
+4038 | Rent (Hansraj Godown)
+4039 | Rent (Income)
+4040 | Renu Industries
+4041 | Renuka Bakery
+4042 | Repair and Maintance 18%
+4043 | Repair and Maintance @ 28%
+4044 | Repair and Maintance @ 5%
+4045 | Repair and Maintance Exp
+4046 | Repair & Maintance 12 %
+4047 | Rewa Food Industries
+4048 | Rewa Food Products
+4049 | R G Traders
+4050 | Rhythms Industries Private Limited
+4051 | RICH DRYFRUITS
+4052 | Riddhi Siddhi Cake Shoppe
+4053 | Riddhi Siddhi Industries
+4054 | Riddhi Siddhi Kirana, Dhamnod
+4055 | Riddhi Siddhi Marketing
+4056 | Riddhi Siddhi, Pachor
+4057 | Ridhish Ji Savaliya -Rajkot
+4058 | Ridhi sidhi cake shop - Mahalaxmi nagar (Close)
+4059 | Ridhi Sidhi Traders
+4060 | Rifafat Hussain, Chandan Nagar
+4061 | RILEXS KIRANA STORES -KASRAWAD
+4062 | Rima Gold Ice Cream Udhyog, Tikamgarh
+4063 | Rimjhim Icecandy & Frooty
+4064 | Rimjhim Softdrinks, Khandwa
+4065 | Rinku Singh
+4066 | Rishabh Achar, Ratlam
+4067 | Rishabh Enterprises
+4068 | Rishabh Enterprises, Baanwada
+4069 | Rishabh Enterprises, Indore
+4070 | Rishabh Enterprises-Indore(M.P.)
+4071 | Rishabh Traders
+4072 | Rishikesh Kumawat, Nashik
+4073 | Rising Brothers
+4074 | Rising Star Chemicals
+4075 | Rising Sun Foods
+4076 | Riswan Ahmad Bhai
+4077 | Rita Ice Candy
+4078 | Rita Ice Cream
+4079 | Ritam Specialties & Ingredients
+4080 | Ritesh Sethiya Ratlam
+4081 | Ritesh Udhyog Sadan
+4082 | Ritika Products
+4083 | Ritik Supari, Ujjain
+4084 | Riya Bakery Chhatribagh
+4085 | Riya Enterprises
+4086 | Riya Gold IceCream, Tikamgarh
+4087 | Riya Madam
+4088 | Riya Plastic, Ujjain
+4089 | Riya Sweets
+4090 | Aziz Bhai (Riyaz Khan - Indore)
+4091 | Rizwan Ji - Indore
+4092 | R.J. Confectionery
+4093 | R J Food Products
+4094 | R.J., Jabalpur
+4095 | R K Bakery
+4096 | R K bakery Bajrang nagar
+4097 | Rk bakery near arvindo hospital
+4098 | Rk Bakery Patnipura
+4099 | Rk Bakery -Sendhwa
+4100 | R.K.Bakery Shop
+4101 | R K Brothers
+4102 | R.K. BUSINESS ORGANIZATION
+4103 | R K Enterprises
+4104 | R K Food Product
+4105 | Rk Foods
+4106 | R.K.J. Fragrance
+4107 | R K NUTRI
+4108 | R K Stores
+4109 | R.K. Traders, Shyamgarh
+4110 | RMS, Sironj
+4111 | RNP Packagers
+4112 | RNP Satna
+4113 | Rohan Product
+4114 | Rohit Agency, Ahmedabaad
+4115 | Rohit Enterprises
+4116 | Rohit Ji Chandan Nagar
+4117 | Rohit Ji, Jalgaon
+4118 | ROHIT KIRANA STORE
+4119 | Rohit Malviya, Betul
+4120 | Rohit Patel Jabalpur
+4121 | ROJVIHAAN LLP
+4122 | ROMIT KIRANA
+4123 | ROM SANCKS INDIA
+4124 | Roop Kumar
+4125 | Rooplal Gujar
+4126 | Rose Kirana -Indore
+4127 | Rosewell Pharmaceuticals
+4128 | Roshan Bakery Nandbagh
+4129 | Roshan Bakery -ratlam
+4130 | Roshani bakery
+4131 | Roshan Marketing
+4132 | Rosi Icecream, Guna
+4133 | Rotate Hospitalities
+4134 | Rotate Hospitility, Indore
+4135 | Rounak Bakery -Chandan Nagar
+4136 | R (Round Off (+/-))
+4137 | Royal Bakery Dewas
+4138 | Royal Bakery Kalani Nagar
+4139 | Royal Cold Drinks House
+4140 | Royal Coldrinks, Ujjain
+4141 | Royal Confectionary Works
+4142 | Royal Dairy and Food Products
+4143 | Royal Enterprises
+4144 | Royal Enterprises - Banswada
+4145 | Royal Enterprises, Banswara
+4146 | Royal Food
+4147 | Royal Food, Bhopal
+4148 | Royal Food Products
+4149 | Dinesh Kumar (Royal Food Products X)
+4150 | Royal Ice Candy, Dewas
+4151 | Royal Industries
+4152 | R P Food
+4153 | RPG INDUSTRIES
+4154 | RPG International
+4155 | R Richness Food Products Pvt Ltd
+4156 | RR Marketing
+4157 | Rs Cakes
+4158 | R.S. Confectionery
+4159 | R.S. Enterprises - Indore
+4160 | Rs Food
+4161 | R.S. Food Processing
+4162 | R.S. Foods
+4163 | R.S. Products
+4164 | R S Transport
+4165 | Rub Chemicals LLP
+4166 | Ruchi Enterprises
+4167 | Ruchi Spices
+4168 | Rudrakash Enterprises, Jhabua
+4169 | Rudraksh Food Products (Close)
+4170 | Rudraksh Food Products - Indore
+4171 | Rudraya Pharma
+4172 | Rupesh Jain, Badwah
+4173 | Rupins
+4174 | Rupshree Bakery Jhabua
+4175 | Saad Roadways
+4176 | Saanvriya Icecream, Kushalgarh
+4177 | Saatvik Processors Pvt Ltd
+4178 | Sabatino Nutrition Private Limited
+4179 | Sabbir Kirana Rajpur
+4180 | Sabhyata Super Market
+4181 | Sabun Point Sendhwa
+4182 | Sachcha Food Products
+4183 | Sachdev Enterprises
+4184 | Sachin Bhai, Guna
+4185 | Sachin Choopdhe
+4186 | Sachin Ji, Itarsi
+4187 | Sachin Kumawat -Ujalia
+4188 | Sadabahar Namkeen
+4189 | Sadabahar Pepsi, Bhopal
+4190 | Sadan Food Product, Itarsi
+4191 | Sadashiv Kushwah, Anjad
+4192 | Saddam Ghosi
+4193 | Saddam Hussain, Kotma
+4194 | SADGURU TRADERS
+4195 | Sadhu Bhai, Mandsaur
+4196 | Sadik Sheikh
+4197 | Safa Food Grah Udyog
+4198 | Safal Biopulse Private Limited
+4199 | Safe Express
+4200 | Safwan Bhai, Bhopal
+4201 | Sagar Bhorude
+4202 | Sagar Dyes
+4203 | Sagar Dyes & Chemicals
+4204 | Sagar Freshners Private Limited
+4205 | Sagar Fuel Injection
+4206 | Sagar Industries
+4207 | Sagar Rice Mills
+4208 | Sagar Traders, Singor (Khandwa)
+4209 | SAGE CARE
+4210 | Sage the Concept Store
+4211 | Sagunjay Kirana, Betma
+4212 | Sahab Product, Khazrana
+4213 | Sahajaddin Shekh  (Contractor)
+4214 | Sahaj Enterprises
+4215 | Sahaj Enterprises -Siyaganj
+4216 | Sahar Food Product
+4217 | Saheba Food Products
+4218 | Sahil Gupta
+4219 | Sahil Khan
+4220 | Sahu Collection Pachor
+4221 | Sahu Cut Piece Center -Pachor
+4222 | Sahu Gatiman Automobile Llp
+4223 | Sahulal Babulal Amjera
+4224 | Sahyog Bakery Chandan Nagar
+4225 | Saibaba Enterprises
+4226 | Sai Baba Kirana, Jabalpur
+4227 | Sai Baba Kirana Stores
+4228 | Saiba Enterprises
+4229 | Sai Bakery, Anjad
+4230 | Sai Bakery Petlabad
+4231 | Sai Deep Bakery-Ambedkar Nagar
+4232 | Saifee Kirana Stores
+4233 | Saifi Bhai, Khargoan
+4234 | Saifi Kirana Khargoan
+4235 | Sai Kawar Ram Bakery Sindhi Colony
+4236 | Saikrapa Agency, Mandsour
+4237 | Saikrapa Agency, Mandsour - Closed
+4238 | Saikrapa Industries
+4239 | Saikripa Pharma
+4240 | Sai Kripa Traders
+4241 | Sai Krupa Transport
+4242 | SAINATH BAKERY
+4243 | Sai Nath Bakery Khandwa
+4244 | Sainath Bhandar, Sagor
+4245 | Sainath Chemical
+4246 | Sainath Chemical, Bhopal - Closed
+4247 | Sainath Enterprises
+4248 | SAINATH STORES SHAJAPUR
+4249 | Sai Pepsi, Pithampur
+4250 | Vijaybhangade19 (Sai Ram Bakery Bhagirathpura)
+4251 | Sai Samarth Chota Nagda
+4252 | Sai Sansar Store, Dhulia
+4253 | Sajid Brothers, Shahda
+4254 | Sakana Bharat Toy Candy Private Limited
+4255 | Sakhi Mahila Gruh Udhyog
+4256 | Sakhi Traders
+4257 | Saksham Sales
+4258 | Salary
+4259 | Salary Expenes
+4260 | Salasar Traders Jeerapur
+4261 | Saleem Bhai, Dewas
+4262 | Saleem Bhai Patang Wale, Badwah
+4263 | Saleem Bhai Tosh Wale, Jeerapur
+4264 | Saloni Bangar
+4265 | SALONI FOODS
+4266 | Saloni General Stores
+4267 | Saluja Online Dhar
+4268 | Saluja Packing, Dhar
+4269 | Samad Khan, Harda
+4270 | Saman Chemicals
+4271 | Samarth Enterprises
+4272 | Samarth Industries
+4273 | Samarth Pharma Product
+4274 | Samayara Traders, Itarsi
+4275 | Samdas Saikh Dewas
+4276 | Sameer Logistics
+4277 | Sam Kam
+4278 | Sam Kem Private Limited
+4279 | Samrat Bakery-Khargone
+4280 | Samrat Ice Cream
+4281 | Samrat Kulfi, Rajgarh (Dhar)
+4282 | Samruddhi Enterprises
+4283 | Sana icecream Maihar
+4284 | Sanatani Bakers
+4285 | Sandeep agarwal
+4286 | Sandeep Bhai, Amrawati
+4287 | Sandeep Bhai, Jhabua
+4288 | Sandeep Bhai, Khujner
+4289 | Sandeep Goyal
+4290 | Sandeep Gupta Khujner
+4291 | Sandeep Jain, Kukshi
+4292 | Sandeep Ji Mandsaur
+4293 | Sandeep Patil, Pithampur
+4294 | Sandeep Rathore Badnagar
+4295 | Sandeep Sahu, Badwah
+4296 | Sandeep Sahu, Sanawad
+4297 | Sandeep Sahu, Ujjain
+4298 | Sandeep Saroliya (Salary)
+4299 | Sandeep Solanki
+4300 | Sandeep Yadav, Sendhwa
+4301 | Sandhya Tale
+4302 | Sane Retails Pvt Ltd
+4303 | Sangam Trasport
+4304 | Sanghvi Foods
+4305 | Saniya Detergent Industries
+4306 | Sanjana Chemicals
+4307 | Sanjary Steel Furniture
+4308 | Sanjay Bhaiya
+4309 | Sanjay Chourasiya, Sironj
+4310 | Sanjay Fresh Bake
+4311 | Sanjay Gour, Kelaras Murena
+4312 | Sanjay Gupta-Swidhi Nagar
+4313 | Sanjay Ji Kala, Khategaon
+4314 | Sanjay Ji, Rajnagar
+4315 | Sanjay Kumar Ji, Jabalpur
+4316 | Sanjay Nigam, Ratlam
+4317 | Sanjay Rathore Mhow
+4318 | Sanjay Sales Corporation
+4319 | Sanjay Surana Mandsaur
+4320 | Sanjay Sweet, Anjad
+4321 | Sanjay Sweets - Anjad
+4322 | Sanjay Traders
+4323 | Sanjay Traders, Indore
+4324 | Sanjya Mandloi (Kulfi Karkhana A.B. Road,)
+4325 | Sanskriti Kirana Stores Chakaldi
+4326 | Santosh Bakery Bhagirathpura
+4327 | Santosh Chourasiya Ji - Mavee Food
+4328 | Santosh Jain, Mehatwada
+4329 | Santosh Ji, Hatpiplya
+4330 | Santosh Sadashiv Zinjurke Chakal
+4331 | SANTOSH SETH CHAT WALE
+4332 | Santosh Traders Tanodiya
+4333 | Santramdas Enterprises, Itarsi
+4334 | Sant Singh
+4335 | Sanvala Trd, Jhalarapatan
+4336 | Sanvaliya , Surat
+4337 | Sanvariya Chat Bhandar -Mahidpur
+4338 | Sanvariya Icecream (Chetan Ji), Saindhwa
+4339 | Sanvarlal
+4340 | Sanvi Agency
+4341 | Sanvi Food Products
+4342 | Sanwaliya Enterprises- Boliya
+4343 | Sanwariya Enterprises
+4344 | Sanwariya Kulfi, Badod
+4345 | Sapat International Pvt. Ltd.
+4346 | Sarabjeet Singh
+4347 | Saransh Foods
+4348 | Saraswati Gift Center, Badwani
+4349 | Saraswati Traders
+4350 | Saraswati Trading Company
+4351 | Sarco Roadlines Pvt Ltd
+4352 | Sarfaraj Ji Ranipura
+4353 | Sarfaraz, Khandwa
+4354 | Sarita Dairy
+4355 | Sarita doodh dahi bhandar
+4356 | Sarita Ice Industries
+4357 | Sarswati Enterprises
+4358 | Sarthak Cake Point, Akola
+4359 | Sarthak Enterprises
+4360 | Sarthak  International
+4361 | Sarthak Namkeen and Confectionery
+4362 | Sarthak Sweets
+4363 | Satendra Kumar
+4364 | Satguru Bakery
+4365 | SATGURU BAKERY -DWARIKAPURI
+4366 | Satguru Bakery (Naval Ji ) - Sujalpur
+4367 | Satguru Cake Material ,Bhilwara
+4368 | Satguru Enterprises
+4369 | Satguru Food, Nimbaheda
+4370 | Satguru Food Products
+4371 | Satguru Foods
+4372 | Satguru Milk Poduct - Indore
+4373 | Satguru road lines
+4374 | Satguru Trading Company
+4375 | Sati Seva Poly Pack
+4376 | Satish Bhai, Betma
+4377 | Satish Bijlani
+4378 | Satish Shrivastav Datiya
+4379 | Satish Songara, Sadalpur
+4380 | Satnam Everfresh Ujjain
+4381 | Satnam Food  (Barbari, Sanwer Road)
+4382 | Satnam Foods
+4383 | Satnam Print N Pac
+4384 | Satram Ji, Bhopal
+4385 | Satrughan Kesarwani Sagar
+4386 | SATVATI INDUSTRIES
+4387 | Satvinder Singh Bhatia
+4388 | Satya Biscuits, Bhopal
+4389 | Satyakumar Sahu, Mhow
+4390 | Satyam Barf, Mhow
+4391 | Satyam Industries
+4392 | Satyam Pepsi Khategoan
+4393 | Satyam Sahu, Hoshangabaad
+4394 | Satyam Traders
+4395 | Satya Narayan Patel Milk , Kukshi
+4396 | Satyandra Singh, Bicholi Mardana
+4397 | Satyendra Singh Baghel
+4398 | Satyprakash Anjana
+4399 | Saurabh Jain Lalitpur
+4400 | Saurabh  Traders
+4401 | Sauth Gujrat Freight Carrier
+4402 | Savaliya Essence
+4403 | Savyug Foods Pvt Ltd
+4404 | Sawan Chopra Ujjain
+4405 | Sawan Financial Consultant
+4406 | Sawan Kumar Taili -Choti Sadri
+4407 | Sawariya Bakery Barwah
+4408 | Sawariya bakery - Tavlai bujurg manavar road
+4409 | Sawariya Dairy -Gandhi Nagar
+4410 | Sawariya Icecandy Choti Sarva  Kusalgarh
+4411 | Sawariya Ice Cream Sendhwa (Raju Rathore)
+4412 | Sawariya Kachori
+4413 | Sawariya Kachori -Imli Bazar
+4414 | Sawariya Sendwich -Rasoma Square
+4415 | Sawriya bakery badwah
+4416 | Sawriya Sandwich  C21
+4417 | Sayyed Siddiqui
+4418 | School Fees
+4419 | Science Intermediary
+4420 | Scooper Icecream Gwalior
+4421 | S. D . Bakery chandan nagar
+4422 | S.D. Healthcare
+4423 | Seaplast India Pvt. Ltd.
+4424 | Seapold Chemicals & Filters
+4425 | Seerat Nutrifoods
+4426 | Seth Brothers Ashok Nagar
+4427 | SETH CHEMICALS
+4428 | Sethi Rasayan Shala
+4429 | Seth Products
+4430 | Seth Sarkar Chikki Dana Patti and Gajak
+4431 | Seth Sarkar , Indore
+4432 | Seth Utpadhan
+4433 | Seven Foods
+4434 | Seven Plus Chocolates Private Limited
+4435 | Seventh Heaven Food Company
+4436 | Sgking Private Limited
+4437 | S G Logistics
+4438 | SGN Food Products LLP
+4439 | S (S GST)
+4440 | S GST (Input)
+4441 | Shabbir Pathan, Kannod
+4442 | Shadab Transport Service
+4443 | SHAFI KIRANA STORES
+4444 | Shafiq Bhai, Khandwa
+4445 | Shafir Bhai Azad Nagar
+4446 | Shagun Computers
+4447 | Shagun Herbel
+4448 | Shah Enterprises
+4449 | Shahid Bhai Pepsi Baroda
+4450 | Shahid, Bhopal
+4451 | Shahrukh Pathan, Kesur
+4452 | SHAILENDRA GUPTA URAI
+4453 | Shailendra Jain Chomela
+4454 | Shailendra Jaiswal
+4455 | Shaili Jain
+4456 | SHAJID ALI
+4457 | Shakambari Traders, Baanswada
+4458 | Shakil Bhai, Shajapur
+4459 | Shakil Bhai, Shivpuri
+4460 | Shakil Bhai Tvs Showroom Rampura
+4461 | Shakir Khan, Joker Maksi
+4462 | Shakti Bread Factory, Baran
+4463 | Shakti Chem
+4464 | Shakti Food, Betul
+4465 | Shakti Food Products
+4466 | Shakti Food Products - Betul
+4467 | Shakti Impex
+4468 | Shakti madam- Mahalaxmi Nagar Bombay hospital
+4469 | Shakti Products
+4470 | Shakti Trading Copmany
+4471 | Shakur Khan
+4472 | Shalimar Radio Electric Co
+4473 | Shaman Sales
+4474 | Shana Icecream Maihar
+4475 | Shanbaks
+4476 | Shandar Bakery
+4477 | Shandar Live Bakery
+4478 | Shankar Agency
+4479 | Shankar Food Products
+4480 | Shankar Jalebi Ganesh Nagar
+4481 | Shankar Mahadev Bakery
+4482 | Shankar Nutricon Pvt Ltd
+4483 | Shankar Traders, Burhanpur
+4484 | Shankar Trading Company
+4485 | Shanker Bakery
+4486 | Shanker Lal Lakhpati Kannod
+4487 | Shanker Marketing People
+4488 | Shankesh Foods and Exports Pvt. Ltd.
+4489 | Shanti Bala Patel , Indore
+4490 | Shanti Herbal & Trading Company
+4491 | Shantilal, Dhar
+4492 | Shantilal Gurjar
+4493 | Shantilal Ji (Salary)
+4494 | Shantilal & Sons HUF
+4495 | Shanu Ji MD Supari- Jawahar Marg
+4496 | Shanu Khan -Junarisala
+4497 | Sharad Udyog
+4498 | Sharafat Bhai, Bolia
+4499 | Sharda (Sharda Agencies Khargone)
+4500 | Sharda Food Processing, Bilaspur
+4501 | Sharda Kuldeep
+4502 | Sharda Sales Corporation
+4503 | Sharda Sales Corporation (Rent)
+4504 | Arshadkhan1214 (Sharif Khan, Maksi)
+4505 | Sharma Enterprises &Food
+4506 | Sharma Goods Transport
+4507 | Sharma Ice Cream -Barwah
+4508 | Sharma Ji Ki Shahi Gajak
+4509 | Sharma Namkin Udhyog
+4510 | Sharukh Pathan Kesur
+4511 | Shashi Enterprises
+4512 | Shashi Transport
+4513 | Shaym Pal
+4514 | Sheetal Bakery Bhamori
+4515 | Sheetal Enerprises Sanawad
+4516 | Sheetal Enterprises
+4517 | Sheetal Industries
+4518 | Sheetal Patang, Rajgarh (Dhar)
+4519 | Sheetal Pepsi, Badnawar
+4520 | Sheetal Pepsi, Sanawad
+4521 | Sheetal Traders
+4522 | Sheetal Traders, Ujjain
+4523 | Shef Wahab, Jalebi Chouk Khandwa
+4524 | Sheikh Babu, Chhoti Khaknar
+4525 | Shekhar Bhai Pepsi Wale
+4526 | Shell Stores Sonkach
+4527 | Sher E Punjab Lodge
+4528 | SH Food Products
+4529 | Shihabi Computers
+4530 | Shikha Home Bakery Kanod
+4531 | Shilpa Dychem
+4532 | Shimla Barf Depo Suwasara
+4533 | Shimla Ice Cream Khilchipur
+4534 | Shimla Ice Cream, Suasara
+4535 | Shimla Ice Cream, Ujjain
+4536 | SHIPRA WATER TECH SERVICES
+4537 | Shirji Dona Pattal Bhandar, Khargoan
+4538 | Shital Ice Cream
+4539 | Shivaay Foods Llp
+4540 | Shivaay Plast
+4541 | Shiva Dangi Khujner
+4542 | Shiva Foods
+4543 | Shivaga Food Product
+4544 | Shivaji Enterprises
+4545 | Shivam
+4546 | Shivam Agency, Sendhwa
+4547 | Shivam Bakers
+4548 | Shivam Bakery Nandbagh Co Adityaraj
+4549 | Shivam Bakery, Shivpuri
+4550 | Shivam Barf Mhow
+4551 | Shivam Chat Corner  , Indore
+4552 | Shivam Enterprises, Mandsaur
+4553 | Shivam Everfresh Dhar
+4554 | Shivam Ice Candy, Badawada
+4555 | Shivam Industries
+4556 | Shivam Marketing
+4557 | Shivam Pepsi Rajgarh Dhar
+4558 | Shivam Ratlam
+4559 | Shivam Shree Bakery Dhar
+4560 | Shivam Traders
+4561 | Shivam Traders Patnipura
+4562 | Shivangi Icecream  and Everfresh -Tarana
+4563 | Shivani Food, Malkapur
+4564 | Shivani Kirana, Boda (Near Pachor)
+4565 | Shivani Sweets & Refreshment
+4566 | Shivani Sweets, Ujjain
+4567 | Shivashish Logistics
+4568 | Shiva Trading Company
+4569 | Shiv Baker Pratapgarh
+4570 | Shiv Bakers
+4571 | Shiv Bakery Katni
+4572 | Shivdas Soni, Chhatarpur
+4573 | Shiv Hari Enterprises
+4574 | Shiv Health Food LLP
+4575 | Shiv Industries
+4576 | SHIV KRIPA COLDDRINK RATLAM
+4577 | Shiv Marketing
+4578 | Shiv Naranyan Ramganjmandi
+4579 | Shiv Narayan Ji, Indore
+4580 | Shivnarayan Omprakash
+4581 | Shivpal Singh Salary
+4582 | Shiv Prakash Mandsaur
+4583 | Shiv Products
+4584 | Shiv Ratan Kejriwal & Co.
+4585 | Shiv Shakti Foods
+4586 | Shivshakti Foods - Indore
+4587 | Shiv Shakti Matka Kulfi -Sendhwa
+4588 | Shiv Shakti Soda -Rajmohalla
+4589 | Shivshakti Traders, Jeerapur
+4590 | Shiv Traders -Gondia
+4591 | Shiv Traders, Jabalpur
+4592 | Shiv Trading
+4593 | S H Kelkar and Company
+4594 | Shobha General Stores
+4595 | Shobha Grah Udhyog
+4596 | Shobha Store, Katni
+4597 | Shobha Stores, Bhusawal
+4598 | Shop
+4599 | Shop Exp @ 18%
+4600 | Shop Expenses
+4601 | S.H.Prasanna Chemicals
+4602 | Shraddha Saburi
+4603 | Shravankumar Sohanlal Teli, Surat
+4604 | Shrawan Goyal, Ojhar Nagalwadi
+4605 | SHREE AMARDEEP PLASTIC
+4606 | Shree Ambey General Stores, Bhopal
+4607 | Shree Anand Confectionery and Mishtan Bhandar
+4608 | Shree Arika Food Pvt Ltd
+4609 | Shree Bakery
+4610 | Shree Bakery -Manglia
+4611 | SHREE BAKERY PRODUCTS MANUFACTURER AND MARKETING
+4612 | Shree Balaji Bakery Manawar
+4613 | Shree Balaji Computers
+4614 | Shree Balaji Disposal, Ratlam
+4615 | Shree Balaji Enterprises
+4616 | SHREE BALAJI TRADERS
+4617 | Shree Banshilal
+4618 | Shree Caterers Pipriya
+4619 | Shree Charbhuja Sales
+4620 | Shree Chetan Ji -Khandwa
+4621 | Shree Dadaji Khandwa
+4622 | Shree Dev Gurjar, Musakhedi
+4623 | Shree Enterprises
+4624 | Shree Enterprises - (Indore)
+4625 | Shree Enterprises -Jhabua
+4626 | Shree Enterprises - SIKAR
+4627 | Shree Falodi Foods
+4628 | Shree Gajak Bhandar
+4629 | Shree Ganesh Bakery
+4630 | Shree Ganesh Bakery Cat Chourah
+4631 | Shree Ganesh Batasa Ashta
+4632 | Shree Ganesh Juice
+4633 | Shree Ganesh Kirana Palasiya
+4634 | Shree Ganesh Traders, Sindhi Colony
+4635 | Shree Ganga Ice Cream & Bakers
+4636 | Shree ganga sweets -Ujjain
+4637 | Shree Geeta Industries
+4638 | SHREE GUPTA FOODS
+4639 | Shree Gurunanak Stores, Dhulia
+4640 | Shree Gurunanak Sweets , Jalgoan
+4641 | SHREE JAIN KULFI
+4642 | Shree Jeans Processors
+4643 | Shree Jee Ayurved
+4644 | Shree Jeenmaa Sendhwa
+4645 | Shreeji Agro Industries
+4646 | Shree Ji Kirana Shajapur
+4647 | Shree Ji Mahila Grah Udhyog
+4648 | Shree K Namkeen
+4649 | Shree Krishna Bakery, Mhow
+4650 | Shree Krishna Enterprises Bhopal
+4651 | Shree Krishna Food, Narsinghpur
+4652 | SHREE KRISHNA FOOD PRODUCT
+4653 | Shree Krishna Ice Cream
+4654 | Shree Krishna Ice Factory
+4655 | Shree Krishna Kadi Fafda
+4656 | Shree Krishna Mujalde Davana
+4657 | Shree Krishna Trading Company
+4658 | Shree Kunj Enterprises
+4659 | Shree Lakshmi Accociates
+4660 | Shree Laxmi Food Industries
+4661 | Shree Laxmi Products (Closed)
+4662 | Shree Laxmi Products (New) Closed
+4663 | Shree Mahalaxmi Bakery Kalandi Gold
+4664 | Shree Mahalaxmi Transport
+4665 | Shree Maheshwari Pattal Dona Bhandar
+4666 | Shree Maya Bakery
+4667 | Shreemaya Hotel
+4668 | Shree Murli Aqua
+4669 | Shree Murli Food and Bevrages -Nasik
+4670 | Shree Nakoda Wafers and Namkeen
+4671 | Shree Narayana Group
+4672 | Shree Narayana Group (Rent)
+4673 | Shreenath Dairy -Rajmahal Colony
+4674 | Shree Nath Doodh Dairy
+4675 | Shreenath Food, Mandsaur
+4676 | Shree Nath Icecream Faluda Mr 10
+4677 | SHREE NITYANANDA ENTERPRISES
+4678 | Shree Om Sai Enterprises
+4679 | Shree Parshva Enterprises
+4680 | Shree Products
+4681 | Shree Punjab Bakery
+4682 | Shree Punjab Bakery -Dwarikapuri
+4683 | Shree Radhe Bakery & Cafe
+4684 | Shree Radhe Enterprises, Dhar
+4685 | Shree Radhe Radhe Grah Udhyog
+4686 | Shree Rajendra Traders
+4687 | Shree Ram Bakery- Chandragupta Square
+4688 | Shree Ram Dudh Dairy , Simrol
+4689 | Shree Ram Industries
+4690 | Shree ram Traders
+4691 | Shree Reva Enterprises
+4692 | Shree Rudraksh Foods
+4693 | Shree Sai Infotech
+4694 | Shree Sai Kripa Food
+4695 | Shree Salasar Food & Bevrage Akola
+4696 | Shree Sanwaliya Traders
+4697 | Shree Saraswati Trading
+4698 | Shree Sawariya Traders , Rajnagar
+4699 | Shree Shankar Enterprises
+4700 | Shree Shanti Udhyog
+4701 | Shree Shyam Bakery , Dwarkapuri
+4702 | Shree Shyam Bakery Khargone
+4703 | Shree Shyam Cake Point Khargone
+4704 | SHREE SHYAM GURUKRIPA BAKERY NANDBAGH
+4705 | Shree Siddhivinayak Dairy
+4706 | Shree Swastik Offset
+4707 | Shree Tirupati Enterprises
+4708 | Shree Vaibhav Ji  , Chomela
+4709 | Shree Vijay Laxmi Packging
+4710 | Shree Vinayak Traders
+4711 | Shreyansh Choudhary (Salary)
+4712 | Shreyansh Khurana, Ashta
+4713 | Shreya Pepsi -  Mandsaur
+4714 | SHRI ADINATH ENTERPRISES
+4715 | Shri Agrasen Traders
+4716 | Shri Ashirwad Confectionery
+4717 | Shri Balaji Caterers
+4718 | SHRI BALAJI FOODS
+4719 | SHRI BALAJI ICECREAM
+4720 | Shri Balaji Trading
+4721 | Shri Balaji Transport
+4722 | Shri Bhagat Ji Mhow
+4723 | Shri Bhagwan Das and Sons
+4724 | Shri Chakradhar and Sons
+4725 | SHRI CHITTODA CATERING_x000D_
+4726 | Shri Daulatram Diwanchand
+4727 | Shri Deepak Enterprises
+4728 | Shri Gajanand Enterprises
+4729 | Shri Ganesh Kirana, Mandsaur
+4730 | Shri Ganpati Icecream, Vidisha
+4731 | Shri Gurunanak bakery-Sindhi colony
+4732 | SHRI GURUNANAK FOODS PRODUCTS_x000D_
+_x000D_
+4733 | Shri Gurunanak Sweet Jalgaon
+4734 | Shri Hari Traders
+4735 | Shri Hari Traders -Malgang Square
+4736 | Shri Jalaram Trading Co.
+4737 | Shrija Wellness
+4738 | Shri Jhulelal Bakery
+4739 | SHRI JHULELAL BAKERY - Close
+4740 | Shriji General Store, Jhirniya
+4741 | Shri Keshav Bakery -MR-10
+4742 | Shri Krashna Barf Factory, Partapur
+4743 | Shri Krashna Food, Narsinghpur
+4744 | Shri Krishna Agrawal
+4745 | Shri Krishna Bakery Bombay Hospital
+4746 | Shri Krishna Bakery , Patnipura
+4747 | Shri Krishna Catering
+4748 | Shri Krishna Enterprises
+4749 | Shri Krishna Foods
+4750 | Shri Krishna General Store Mandsour
+4751 | Shri Krishna Ice Cream  Dodwa
+4752 | Shri Krishna Icecream, Karai
+4753 | Shri Krishna Industries
+4754 | Shri Krishna Sons
+4755 | Shri Laxmi Products
+4756 | SHRI MAA KRIPA TRADING COMPANY_x000D_
+4757 | Shri Majisa Agency
+4758 | Shri Marketing Mandsaur
+4759 | Shri Mor Ji Ashta
+4760 | Shrinathdas Ji Khujner
+4761 | Shrinath Das Shyambabu Gupta, Khujner
+4762 | Shrinath Industries
+4763 | Shrinathji Traders
+4764 | SHRINATH TRADING COMPANY
+4765 | Shrinath Trading Company  (Indore)
+4766 | Shri Nidhi Chemical Works
+4767 | Shrini Industries
+4768 | Shri Niwas  Khargone
+4769 | Shripuja Grah Udhyog
+4770 | SHRI PUNJAB BAKERY
+4771 | Shri Radhe Food Production
+4772 | Shri Radhe Govind Industries
+4773 | Shri Radhe Krishna Food Productin
+4774 | Shriram Bhandari, Pachor
+4775 | Shri Ram Chemicals
+4776 | Shriram Foods
+4777 | Shri Ram Ice Cream  Nagda
+4778 | Shri Ram Kirana -Musakhedi
+4779 | Shri Ram Pepsi Bhojnalay Rajgarh (Dhar)
+4780 | Shri Ram Roller Flour Mills (I) Pvt Ltd
+4781 | SHRIRAM TRADERS
+4782 | Shri Ram Traders , Burhanpur
+4783 | Shriram Traders, Vidisha
+4784 | Shri Rishabh India Pvt Ltd
+4785 | Shri Sai Kripa Industries
+4786 | jitendrajadav09 (Shri Sainath bakery -Maheshwar road Daivar)
+4787 | Shri Sai Traders
+4788 | Shri Sai Traders -Khandwa
+4789 | Shri sawariya dudh dairy
+4790 | SHRI SETHJI FOODS
+4791 | Shri Shakambari Trading Company
+4792 | Shri Siddha Ke Namkin
+4793 | Shri SV V Foods
+4794 | Shrivastav Ji Rasgulla, Indore
+4795 | Shri vrindavan bakery manavar
+4796 | Shriyansh Surana Ashta
+4797 | Shubhaarambh Marketing
+4798 | Shubham Bakery
+4799 | Shubham Bakery, Lalitpur
+4800 | Shubham Food Products
+4801 | Shubham Food (Raju Bhai), Khandwa
+4802 | Shubham Foods
+4803 | Shubham Jain Pepesi (Sanawad)
+4804 | Shubham Jain Pepsi
+4805 | Shubham Kirana , Sagore
+4806 | Shubham Pepsi Indore
+4807 | Shubham Pepsi Sanawad
+4808 | Shubham Pepsi Sanawad- Closed
+4809 | Shubham Rathore
+4810 | Shubham Sendhwa
+4811 | Shubham Sohan Papdi
+4812 | Shubham Traders, Bolia
+4813 | Shubham Traders- Malharganj
+4814 | Shubham Viniyog
+4815 | Shubharambh Enterprises
+4816 | Shubhash Kolte
+4817 | Shubh Bakery - Depalpur
+4818 | Shubh Dyes & Chemicals
+4819 | SHUBHI SUDH TRADING COMPANY PRIVATE LIMITED
+4820 | Shubh Labh Corporation
+4821 | SHUBHLABH ENTERPRISES
+4822 | Shubh Labh Trader Pachor
+4823 | Shub Labh Agency - Robort Square
+4824 | Shuddam Dairy
+4825 | Shweta Trademart Pvt Ltd
+4826 | Shyamal Ji Nagda
+4827 | Shyam Bakery Bhagirathpura
+4828 | Shyam Bhatiya & Co.
+4829 | Shyam Bihani
+4830 | Shyam Dudh Dairy
+4831 | Shyam Gajak , Indore
+4832 | Shyam Kumar - Dewas
+4833 | Shyam Patidar, Khujner
+4834 | Shyam Sharma
+4835 | Shyam Sunder Biyani (BKBPB4957M)
+4836 | Shyam Udhyog Sadan Indore
+4837 | Shyam Udyog Sadan
+4838 | Siddharath Enterprises
+4839 | Siddharth Agro Industries
+4840 | Siddharth Chat Center -Betma
+4841 | Siddharth Traders Jaora
+4842 | Siddhi Vinayak Bakrery -Punasa
+4843 | Siddhi Vinayak Food
+4844 | Siddhi Vinayak Food Products
+4845 | Siddhi Vinayak Industries
+4846 | Siddivinayak Bakery - Alok Nagar
+4847 | Sidhant Bartan, Ded Talai
+4848 | Sidhika Bakery Pithampur
+4849 | Sidhivinayak Ice Cream, Dodhar
+4850 | Sikandar Bhai Madina Nagar
+4851 | Simardeep Kaur Channa
+4852 | Simco Organics
+4853 | Simmi bakery Vijaynagar
+4854 | Simran Food & Marketing
+4855 | Singhaniya Food Product
+4856 | Sitara beverages khandwa
+4857 | SIYA CONFECTIONERY
+4858 | S J Group
+4859 | Skayurveda Private Limited
+4860 | SkAyurveda Pvt Ltd
+4861 | Sk Bakery -Sindhi Colony
+4862 | Sk Bakery Vijay Nagar
+4863 | S.K.B. Industries
+4864 | S K Biobiz Food Tech Pvt Ltd
+4865 | S K Enterprises
+4866 | S.K. Food Product
+4867 | S.K.H. Food Products
+4868 | S.K. Industries,
+4869 | S.K. Industries Pvt.Ltd. Unit Ii Malanpur
+4870 | S.K. Kirana, Khargoan
+4871 | SKL Overseas
+4872 | S.K. Product Co.
+4873 | S.K. Traders
+4874 | S K Traders Shajapur
+4875 | S K Traders (Tea)
+4876 | SKY VENTURE & COMPANY
+4877 | S L Interprises
+4878 | SM Agro Food Industry
+4879 | Sm bakery
+4880 | Smb Bakery Ujjain
+4881 | SMB ENTERPRISES
+4882 | S.M., Dhamnod
+4883 | S.M. Dyes & Chemicals
+4884 | Sm Food Dhamnod
+4885 | S.M. Food Processing Unit
+4886 | S.M. Impex
+4887 | S.M.K Food Products
+4888 | Smrati Trading Corporation
+4889 | Smriti  Products Pvt. Ltd.
+4890 | Smt. Archana Sharma (Salary)
+4891 | Smt Bakery Lig Link Road
+4892 | Snap Natural and Alginate Products Pvt Ltd.
+4893 | Sneha Traders
+4894 | Snell's Herbals & Research
+4895 | S N Enterprises
+4896 | S N Food Enterprises
+4897 | S N Grain Protin
+4898 | Snigdha Basic Chemical
+4899 | Snorvee Foods Private Limited
+4900 | Snow Bakery Rajgarh Dhar
+4901 | Snow Bakery (Ritesh Ji), Dhar (Close)
+4902 | Snow Icecream
+4903 | S & N Shreefal Confectioners Pvt. Ltd.
+4904 | Sodha Husen
+4905 | abdulgaffar3355 (Sofi Icecream Bikanaon)
+4906 | Soft Medicaps Limited
+4907 | Soft Medicaps Ltd
+4908 | Sohan Lal Ahir
+4909 | Sohan Patel
+4910 | Sohel Tea
+4911 | Sohid -Madhusudangarh
+4912 | Sohit Jain, Ashta
+4913 | Soler
+4914 | Someshwar Ji, Ujjain
+4915 | Somya bakery
+4916 | Somya Dudh Bhandar , Pipliya
+4917 | Sona Confectionery Works
+4918 | Sonakshi Cake Mhownaka
+4919 | Sonal Pepsi
+4920 | Sonarome Pvt Ltd
+4921 | Sona Transport Company
+4922 | SONA WATER FILTER
+4923 | Songara Ice Candy, Unhel
+4924 | Soni Chemical Corporation
+4925 | Soni Enterprises
+4926 | Soni Ji Bangarda
+4927 | Soni Ji Baraf Gola -Ghatabillod
+4928 | Soniji Matka Kulfi & Colddrink
+4929 | Soni Kirana Pithampur
+4930 | Soni Trading Co.
+4931 | Soniya Food Products
+4932 | Sonu Bhai Khujner
+4933 | Sonu Foods
+4934 | Sonu Gajak Khargone
+4935 | Sonu Gajak Khazrana
+4936 | Sonu Grah Udhyog Ujjain
+4937 | Sonu Ice Candy, Tonk
+4938 | Sonu Jain
+4939 | Sonu Kushwah, Guna
+4940 | Sonu Patel, Mhow
+4941 | Sonu Patidar, Mandsaur
+4942 | Sonu Patidar, Neemuch
+4943 | Sonu Pepsi Sendhwa
+4944 | Sonu Raikwar (Salary)
+4945 | Sonu Traders, Saindhwa
+4946 | Sony Center
+4947 | Sony Chemicals
+4948 | Sony Traders Palda
+4949 | Soumya Bakery Sindhi Colony
+4950 | Soumya food products
+4951 | Sourabh Bhai, Jhansi
+4952 | Sourabh Doshi, Karhi
+4953 | Sourabh Jain, Ashta
+4954 | Sourabh Pattal Dona, Burhanpur
+4955 | Sourabh Spices Private  Limited
+4956 | Southern Foods
+4957 | South Gujrat Freight Carrier
+4958 | Space Computer
+4959 | Space Tech Enterprises
+4960 | Spell Organicess
+4961 | Spkn Indutries Pvt Ltd
+4962 | S.P. Tea Company
+4963 | S.P. Tea Company URD
+4964 | S R AGRO INDUSTRIES
+4965 | S. Raj and Co.
+4966 | S R Bakers
+4967 | Sree Laxmi Transport
+4968 | Sri Ballabh Sharma
+4969 | S R Impex
+4970 | Sri Shyam Traders
+4971 | Sri Siddhdata Farmaid Pvt Ltd
+4972 | Sr Juice Arubindo
+4973 | SRK Enterprises
+4974 | Srk Enterprises- Ashta
+4975 | Srk Industries-Bhopal
+4976 | S R S Cargo Logistics India Pvt Ltd
+4977 | S.R. Trading Co.
+4978 | S S Bakers , Ratlam
+4979 | Ss Brothers - Malharganj
+4980 | SS Confectionery Private Limited
+4981 | SSD Products
+4982 | S.S. Enterprises
+4983 | S.S.Food & Beverages Enterprises
+4984 | S S Foods
+4985 | S S FOODS AND CONFECTIONERY
+4986 | S S Foods & Confectioney (Urd)
+4987 | S.S. Foods Industries
+4988 | SS Foods Kolhapur
+4989 | S.S. Industries
+4990 | SSM FOOD
+4991 | S Square & Company
+4992 | Ssv Food
+4993 | Standard Bakery
+4994 | Star Enterprises
+4995 | STAR FOOD
+4996 | Star Kirana, Badwani
+4997 | Star Nutritions
+4998 | Star Xpress
+4999 | State Bank of India Ac 1980
+5000 | State Bank of India Sb A/c 5742
+5001 | Stationery 5%
+5002 | Stdm Food and Beverages Pvt Ltd
+5003 | Steel Expert
+5004 | Stock
+5005 | S T Traders
+5006 | Student  Store, Mungawali
+5007 | Subham Traders
+5008 | Subhan Bakery Pithampur Chowpati
+5009 | Subhash Essence Stores
+5010 | Subhash Logistics
+5011 | Subodh Jaiswal, Mandsaur
+5012 | Sudarshan Kumar
+5013 | Sudarshan Marketing Private Limited
+5014 | Sudhir Choudhary
+5015 | Sudhir Punjabi Mumbai
+5016 | Sudhir Wadhwani
+5017 | Suffa Bakers  -Noorani Nagar
+5018 | Suffa Bakers Palasiya
+5019 | Suffa Food
+5020 | Suffa Food Betma
+5021 | Suffa Restaurant Nx
+5022 | Sugam Product
+5023 | SUGANDHI TRADERS
+5024 | Suhaan Ji
+5025 | Sukhmani Bakery Chitawat
+5026 | Sukhmani Food Product
+5027 | Suko Food Products
+5028 | Sulakshana Enterprises
+5029 | Sultan Ji Bakeware
+5030 | Suman bakery
+5031 | Suman Foods
+5032 | Suman Ice Candy, Khilchipur
+5033 | Sumeja Plastic, Anandpur
+5034 | Sumer Singh Yadav, Biora
+5035 | Sumit Choudhary
+5036 | Sumit Panjwani, Burhanpur
+5037 | Sumit Refreezrator & Dairy , Kukshi
+5038 | Sumit Stores Suwasra
+5039 | Sumit Traders Malharganj
+5040 | Sumukh Traders
+5041 | Sundardas Sewaram, Gondiya
+5042 | Sunder Pepsi, Khandwa
+5043 | Sunder Trading Bhopal
+5044 | Sunil Agrawal, Kota
+5045 | Sunil Auto Centre
+5046 | Sunil Crockery , Mhow
+5047 | Sunil Jain, Ganjbasoda
+5048 | SUNIL JI, ATAL DWAR
+5049 | Sunil Ji Gwlior
+5050 | Sunil Ji Indore
+5051 | Sunil  Kirana Harda
+5052 | Sunil Kirana, Rajgarh
+5053 | Sunil Kulfi, Sagar
+5054 | Sunil Kumar Ji, Dantodiya (Ratlam)
+5055 | Sunil Kumar Ji, Harda
+5056 | Sunil Kumar Soni
+5057 | Sunil Kumawat Ratlam
+5058 | Sunil Namkeen -Malwa Mill
+5059 | Sunil Pahuja, Harda
+5060 | Sunil Parmar (Salary)
+5061 | Sunil Pepsi Pratapgarh
+5062 | Sunil Sahu -Athner
+5063 | Sunil Sahu, Badnawar
+5064 | Sunil Singh Yadav Biora
+5065 | Sunil Soda Sendhwa
+5066 | Sunil Solanki Jerabad (Dhar)
+5067 | Sunil Solanki Rajgarh (Biora)
+5068 | Sunil Steel Sales
+5069 | Sunil Traders Indore
+5070 | Sunil Yadav
+5071 | Sunita Verma, Khandwa
+5072 | Sun Lab Agency
+5073 | Sun N Shine International
+5074 | Sun Nutrafoods
+5075 | Sunny Agencies
+5076 | Sunny Bhai, Beena
+5077 | Sunny Jat - Ratlam
+5078 | Sunny Paints and Tar Products
+5079 | Sunny Soni , Ujjain
+5080 | SUNRISE FOOD INDUSTRIES
+5081 | SUNRISE INTERNATIONAL_x000D_
+_x000D_
+5082 | SUNSHINE ENTERPRISES
+5083 | Supar Kirana, Khargoan
+5084 | Super Bakery, Khargoan
+5085 | Supercem Industries
+5086 | Super Chem
+5087 | Super Cold Drinks, Mandsaur
+5088 | Super Foods
+5089 | Super Godlen Bakery, Khargoan
+5090 | Superness Food Pvt Ltd
+5091 | Super Papad Products
+5092 | Super Pepsi, Mandsaur
+5093 | Super Sonic Carrier Pvt Ltd
+5094 | Super Store
+5095 | Super Sweets and Dairy
+5096 | Super Traders
+5097 | Super Traders, Dhulia
+5098 | Supreme Food Products - Close
+5099 | Supreme Food Products II
+5100 | Supreme Food Products Limited
+5101 | Supreme Foods Products (Guwahati)
+5102 | Supremo India Pvt Ltd
+5103 | Suraj Joshi
+5104 | Suraj Kumar, Arrah
+5105 | Surajmal Tea Pvt Ltd
+5106 | Suraj Sales Corporation
+5107 | Suraj Thakur (Salary)
+5108 | Suraj Transport
+5109 | Sure Cure Remedies Pvt Ltd
+5110 | Surendra Ice Factory & Cold Store
+5111 | Suresh Batasha, Ashta
+5112 | Suresh Bhagwan -Ashta
+5113 | Suresh Bhai Musakhedi
+5114 | Suresh Bhai Sanwer Road
+5115 | Suresh Bhai, Udaipur
+5116 | Sureshchand Motilal, Kukshi
+5117 | Suresh Chand Ratanlal Ghatabillod
+5118 | Suresh Mali Khargone
+5119 | suresh prajapat-Kankroli
+5120 | Suresh Saxena, Chhapiheda
+5121 | Suresh Sharma
+5122 | Suresh Singh, Shyamgarh
+5123 | Suresh Sunhare, Ashta
+5124 | Surya Health Care
+5125 | Sushank computer
+5126 | Sushila Herbel
+5127 | Susma Madam -Nipaniya
+5128 | Sss (Suspense Acc)
+5129 | Suvidha Chemicals, Ujjain
+5130 | SUZLON MECHANICAL TECHNOLOGY
+5131 | Svs Product Close
+5132 | S V S Products
+5133 | Swaad Sagar Industry
+5134 | Swad Bakery Chandan Nagar
+5135 | Swad Beverages
+5136 | Swami Store, Akola
+5137 | Swan Financial Consultant
+5138 | Swapnil Madam Mandleshwar
+5139 | Swapni Patil -Bhiwandi
+5140 | Swaraj Foods Products Home Industries
+5141 | Swaran Sing
+5142 | Swastik Enterprises
+5143 | Swastik Enterprises 71
+5144 | Swastik Food
+5145 | Swastik Icecream Khargoan
+5146 | Swastik Treats
+5147 | Swati Agency
+5148 | Swati Kumar Industries
+5149 | Sweet Craft
+5150 | Sweetreat Food Private Limited
+5151 | Sweet Solutions
+5152 | Sweetworld Foods India Pvt Ltd
+5153 | Sweet World Indore
+5154 | Sweety Agrawal Dhamnod
+5155 | Sweety Bakery Dhar
+5156 | Symphone
+5157 | Syndicate Herbal
+5158 | Synthite Industries Pvt Ltd
+5159 | Systematix Accounting Systems
+5160 | Taheri Traders, Sanawad
+5161 | Tahir Ahmad
+5162 | Tahir Ali, Shajapur
+5163 | Tahir Kirana Stores
+5164 | Taiba Frozen Foods
+5165 | Taiba store
+5166 | Taj Food, Dewas
+5167 | Talati Foods Pvt Ltd
+5168 | Tanaydarda
+5169 | Taneja  bakery chindwara
+5170 | Tanishq Agarwal Dhar
+5171 | Tanishq Lakhwani
+5172 | Tanu Chakravati, Raisen
+5173 | Tanu Grah Udhyog
+5174 | Tapan Food  Industries
+5175 | Tapan Marketing
+5176 | Tarang Pharma
+5177 | Taranjeet Kaur Chanana
+5178 | Taranjeet Singh Bhatia
+5179 | Tarun Bajaj, Khandwa
+5180 | Tarun Prajapat Bhawani Mandi
+5181 | Tastarom Products LLP
+5182 | Taste of Heaven Scheme No 51
+5183 | TATA AIG INSURANCE
+5184 | Taurn Bajaj, Khandwa
+5185 | Tci Freight
+5186 | T Con Food Products Llp
+5187 | TCS on Purchase (Receiable)
+5188 | TCS On Sales (Payable)
+5189 | TDR Associates
+5190 | TDS on Brokage (94H)
+5191 | TDS on  Contract (94-C)
+5192 | TDS on Interest (94A)
+5193 | TDS on Professional (94-J)
+5194 | TDS On Purchase (94Q)
+5195 | Tds Payable
+5196 | TDS Receivable
+5197 | Tejamal General Stores
+5198 | Tejasvi Traders, Khattali
+5199 | Telephone Exp
+5200 | T Enterprises
+5201 | Term Loan Other Charges
+5202 | Texchem Industries
+5203 | Texmo Industries
+5204 | Thakur Electronics Dharampuri
+5205 | The bake diaries
+5206 | The Bake House by Popular Bread
+5207 | The bakers table
+5208 | The Bakers World
+5209 | The Best Area Turck
+5210 | THE BIRTHDAY STORE_x000D_
+_x000D_
+5211 | THE CAKE AFFAIRS
+5212 | The cake moments
+5213 | The cake story
+5214 | The Cake World
+5215 | The Frozen Hub (Vedant Ji)
+5216 | The Happy Oven -Annapurna(Close)
+5217 | The Highway Chinese - Palda
+5218 | The Kashmir Cafe , Rau(Close)
+5219 | The King Bakery Dhar Road
+5220 | The Mizala Foods (Opc) PVT LTD
+5221 | The Oriental Insurance Co Ltd
+5222 | The Peppery
+5223 | THE RED MAPLE BAKERY (Close)
+5224 | The Royal Bakery
+5225 | The Tayyebi Dawakhana Unani Indore Pvt. Ltd.
+5226 | The Treats
+5227 | The Varun Enterprise
+5228 | The Varun Foods
+5229 | The Varun Industries
+5230 | Thomson Food Industry
+5231 | Tifosi Foods Pvt Ltd
+5232 | Time Chemicals
+5233 | Time Technoplast Ltd
+5234 | Tina Prashant Patil
+5235 | Tinkus
+5236 | Tirth Enterprises(Close)
+5237 | Tirupati Bakers and Confectioners
+5238 | Tirupati Bakers And Confectioners CLOSE
+5239 | Tirupati Candy Cravers
+5240 | Tirupati Confectioners
+5241 | Tirupati Doodh Dairy
+5242 | Tirupati Enterprises
+5243 | Tirupati Nutri
+5244 | Tirupati Trading Company
+5245 | Tiwari Brother Kannod
+5246 | Tiwari Pepsi, Sagor Kuti
+5247 | Tofik Ali, Unhel
+5248 | Toll Expense
+5249 | Toran Maruti Caterers
+5250 | Tosif Patel
+5251 | Tour and Travalling Exp
+5252 | Tournef Pharmacauticals Private Limited
+5253 | Trimurti Flavours
+5254 | TRIMURTI KIRANA -MAHIDPUR
+5255 | Trimurti Traders Kachrod Close
+5256 | Trimurti Traders, Khachrod
+5257 | Trimurti Water Suppliers, Manpur
+5258 | Trisha Industries
+5259 | Triveni Icecandy Dhanora
+5260 | Triveni Ice Candy, Saindhwa
+5261 | Triveni Pepsi, Betma
+5262 | Tropilite Foods Pvt. Ltd.
+5263 | Truffle Cake & Bakery Badwah
+5264 | Trupti Food Industries
+5265 | T S Enterprises
+5266 | Tulsi Enterprises
+5267 | Tulsi Foods
+5268 | Tulsi Jelly Sweets
+5269 | Tulsi Namkeen Industry
+5270 | Tulsiram Pal
+5271 | Tulsi Soda, Shikharji
+5272 | Tushar Traders
+5273 | Tution Fees
+5274 | Ufix India Pharma
+5275 | Ujjain Milan Bakery Dewas
+5276 | UJJAIN SANGAM BAKERY
+5277 | UJJWAL TRADING_x000D_
+_x000D_
+5278 | Ultimate Confectionery Company
+5279 | Ultratech Cement Limited
+5280 | ULTRATECH CEMENTS LTD DIV UCNA
+5281 | Uma Grah Udhyog
+5282 | Uma Grah Udhyog, Harda
+5283 | UMA GRIH UDYOG
+5284 | Umang International
+5285 | Umani Industries Export
+5286 | Umashankar Sahu, Chhindwara
+5287 | Umesh Gondwe Pardesi Pura(Close)
+5288 | Umesh Kumar Prajapati (Close)
+5289 | Umesh Traders
+5290 | Umesh Traders, Chhatapur ( Close)
+5291 | Unbore Food Private Limited (Jaipur)
+5292 | Unbore Foods Private Limited
+5293 | Uniberg Biotech
+5294 | Unico Food LLP
+5295 | Uniq Traders, Kukshi
+5296 | Unique Enterprises
+5297 | United Foods
+5298 | United India Insurance Company Limited
+5299 | United Industries
+5300 | United Surgical
+5301 | United Taste of Chocolate Llp
+5302 | Unity Fun N Food
+5303 | Universal Enterprises
+5304 | Universe Capsules Biotech P. Ltd.
+5305 | UNNATIOM I PRIVATE LIMITED
+5306 | Upasana General Store, Bistan
+5307 | Upasana Herbal Products
+5308 | Upzon Drugs Pvt. Ltd.
+5309 | Uranus Biotech
+5310 | Urochem Solutions
+5311 | U.S. Chemicals
+5312 | Usman Traders, Joara(Close)
+5313 | Usuf Bhai , Dahod(Close)
+5314 | Utkarsh Ji,
+5315 | Uttam Trading Company
+5316 | UWC Foods Pvt. Ltd
+5317 | Vaibhav Chouhan (Salary)
+5318 | Vaibhav Coldrinks, Sirpur
+5319 | Vaibhav Shree Sales
+5320 | Vaishnavi Enterprises
+5321 | Valentina Chocos Hub
+5322 | Vallabh Marketing Agency
+5323 | Valour Chem
+5324 | Vandan Traders Alot
+5325 | Vande Dairy Junction
+5326 | Vani Beverage
+5327 | Vani Bevrages, Pithampur  (Close)
+5328 | Cake & Hot Bakery-Nipania (Vanshika Food -Nipania)
+5329 | VANSHIKA FOOD PRODUCT
+5330 | Vanshu Bakery , Indore(Close)
+5331 | Varaiya Infra Developers
+5332 | Vardan Foods
+5333 | Vardan Traders
+5334 | Vardayini Glucose
+5335 | Vardhman Enterprises
+5336 | Vardhman Sadi Palace , Karahi
+5337 | Variety Ice Cream
+5338 | Variety Kirana, Katni
+5339 | Varsha Food
+5340 | Varsha Food Corporation
+5341 | VARSHA FOOD INDUSTRIES
+5342 | Varudhi Thakre , Nagda
+5343 | Varun Agro Foods Limited
+5344 | Varun Beverages Limited
+5345 | Varun Dev Food Products
+5346 | Varun Gandhi, Bakani
+5347 | Vashudev Somani (AEAPS4896Q)
+5348 | Vasu Bhaiya India Dairy
+5349 | VASUDEU KISHANDAS Khatri
+5350 | Vaya Papad Laghu Udhyog
+5351 | Vedanu Enterprises
+5352 | Veer Kirana, Akodia
+5353 | Veg Bite Bakery
+5354 | Vehicle Running Exp
+5355 | Velvyn House Private Limited
+5356 | Venus Electricals
+5357 | Verity Biotech Private Limited
+5358 | Vertex Chemicals
+5359 | Vet Tech
+5360 | V G Biscuit and Bread Factory
+5361 | V G GRAH UDYOG
+5362 | VH Enterprises
+5363 | Vibhuti Trading Company
+5364 | Vicky Bhai Vidhur Nagar
+5365 | Vicky Khatri Ujjain
+5366 | Vijay Agencies
+5367 | Vijay Barf Gola -Barwaha
+5368 | Vijay Bhai, Godhra
+5369 | Vijay Binjwa (Salary)
+5370 | Vijay Broker
+5371 | Vijay Cake Nareman Point
+5372 | Vijay Chat House
+5373 | VIJAY CHEMICAL
+5374 | Vijay Chemical, Ratlam
+5375 | Vijay Construction and Suppliers
+5376 | Vijay Grocery
+5377 | Vijay Gruh Udhyog
+5378 | Vijay Industries
+5379 | Vijay Khandelwal, Sanawad
+5380 | Vijay Kumar
+5381 | Vijay Kumar Ji
+5382 | Vijaykumar Laddharam, Sagar
+5383 | Vijaykumar Traders
+5384 | Vijay Kumawat
+5385 | Vijay Kushwah, Pithampur
+5386 | Vijay Laxmi Food Products
+5387 | Vijay Mohan Industries , Rewa
+5388 | Vijay Patil - Bhagirathpura
+5389 | Vijay Products
+5390 | Vijay Rathore Jaora
+5391 | Vijayshree Bakes and More
+5392 | Vijay Shri Traders
+5393 | Vijay Singh
+5394 | Vijay Thakur, Baniya Tola Kotma
+5395 | Vijay Traders - Mohan Sengar Square
+5396 | Vijay Trading Company
+5397 | Vijayvargiya Grah Udhyog
+5398 | Vijay Wadhwa, Harda
+5399 | Vikas Agrawal Palda
+5400 | Vikas Bakery Junarisala
+5401 | Vikas Enterprises
+5402 | Vikas Ji Bhopal
+5403 | Vikas Malviya Anjad
+5404 | Vikas namkin & bakery
+5405 | Vikas Prajapat Gautampura
+5406 | Vikas Rathore Jaora
+5407 | Vikas Sweets and Fast Food
+5408 | Vikas Vyas
+5409 | Vikram Food Products
+5410 | Vimalchand Sureshchand, Thandla
+5411 | Vimal Chemicals
+5412 | VINAY AGENCY
+5413 | Vinayak Enterprise
+5414 | Vinayak Kirana, Goutampura
+5415 | Vinayak Paint Industries
+5416 | Vinayak Paints
+5417 | Vinay Athwani
+5418 | Vinay Chemoplast Industries
+5419 | Vinaykumar Omprakash
+5420 | Vinay Kumar Omprakash Close
+5421 | Vinaykumar Rakhibchand Kothari
+5422 | Vinay Tripathi (Salary)
+5423 | Vinesh Bakery Naresh Ji Lombodi
+5424 | Vini Enterprises
+5425 | Vinis bakery - vijaynagar
+5426 | Vinod Agarbatti Modasa
+5427 | Vinod Bakery
+5428 | Vinod Demla
+5429 | Vinod Jain, Ashta
+5430 | Vinod Ji Sirpur
+5431 | Vinod Kumar Khandelwal
+5432 | Vinod Kumar Pithampur
+5433 | Vinodkumar Virdichand, Khachrod
+5434 | Vinod Malviya Ji Pepsi  Rajgarh Dhar
+5435 | Vinod Patel (Property Adv)
+5436 | V.I.P. Chemicals Co.
+5437 | Vip Icecream - Lohamandi
+5438 | Vipin Event Managment & Catering Supervision
+5439 | Vipin Jain, Bhopal
+5440 | Vipin Jain, Lalitpur
+5441 | Vipin Trading Company
+5442 | Vipul Bagora
+5443 | Viral Traders
+5444 | Virendra Chawla, Kota
+5445 | Virendra rathod badwani
+5446 | Virraj Worldwide Pvt Ltd
+5447 | Visco Labs
+5448 | Vishal Bansani, Khandwa
+5449 | Vishal Goswami (Auto)
+5450 | Vishal Goswami (Salary)
+5451 | Vishal Ji, Jhabua
+5452 | Vishal Kulfi Dewas
+5453 | Vishal Novelty Badnawar
+5454 | Vishal Paints
+5455 | Vishal Paints Close
+5456 | Vishal Sahu
+5457 | Vishal Sharma , Indore
+5458 | Vishal Sharma (Salary)
+5459 | VISHAL SISODIYA
+5460 | Vishnu Dangi, Biora
+5461 | Vishnu Goud, Bhopal
+5462 | Vishnu Icecream Rajgarh (Biora)
+5463 | Vishnu Sawle
+5464 | Vishudh Marketing
+5465 | Vishu Pepsi, Sanawad
+5466 | Vishwakarma Ji,Agar
+5467 | VISHWAKARMA SALES
+5468 | Vishwanath Yadav
+5469 | Vishwas Food Jalgaon
+5470 | Vision Chemical, Ratlam
+5471 | Viswas Bakery -Kanadiya
+5472 | Vivek Enterprises , Unhel
+5473 | Vivek Manchhanda
+5474 | Vivek Steels Skyline Pvt. Ltd.
+5475 | V J Enterprises
+5476 | VJ Jindal Cocoa Pvt Ltd
+5477 | VK FOOD PRODUCTS
+5478 | V.K. Traders
+5479 | Vm Harbal
+5480 | VN Enterprises (Close)
+5481 | Volga Ice Cream
+5482 | Vora Brothers
+5483 | Vrandavan Bakery
+5484 | Vrandavan Bakery-Dhamnod
+5485 | Vrandavan Bakery- Khade Ganpati Ji
+5486 | Vrandavan Bakery, Ratlam
+5487 | Vridhi Agency
+5488 | Vrindavan Foods
+5489 | Vrindavan Nutritions
+5490 | V R L Logistics
+5491 | V.S. Food Products
+5492 | VSM Agro
+5493 | VSM Polyols Private Limited
+5494 | V Trans
+5495 | Vyas Bakery
+5496 | Vyas Bakery - Ratlam
+5497 | Vyas Kirana, Anjad
+5498 | Waft Agro Industriess Pvt Ltd
+5499 | Waghe Sweet & Namkeen Badwani
+5500 | Waghe Traders, Badwani
+5501 | Wasim Akram, Shajapur
+5502 | Wasim Bhai, Dewas
+5503 | Weblink in Pvt Ltd
+5504 | Weikfild  Foods Pvt Ltd
+5505 | Wellchem Pharmaceutical
+5506 | Wellpack Product
+5507 | White Gold Bakery -Khazrana
+5508 | Whole Sale King
+5509 | Wholesale World
+5510 | Willson Paints
+5511 | Winola India Pvt Ltd
+5512 | Winpro Herbal Organization
+5513 | Wm Trading
+5514 | Woodbury Assortments Private Limited
+5515 | WORLDWIDE DREAMCORP LIMITED
+5516 | WOW INC.
+5517 | Wow real food bakery
+5518 | WOW Traders
+5519 | Xpand Foods
+5520 | Yaanraaj Industries
+5521 | Yadvendra Singh, Bus Stand Sonkach
+5522 | Yakub Bhai
+5523 | Yamini Kirana Indore
+5524 | Yammi Food Products, Khargoan
+5525 | Yash Cake & Everfresh
+5526 | Yash Chawala (BTCPC1391Q)
+5527 | Yash Desposal, Harda
+5528 | Yash Enterprises
+5529 | Yash Enterprises, Bhopal
+5530 | Yash Gupta, Khargoan
+5531 | Yash Gupta (Property Adv)
+5532 | Yashika Industries
+5533 | Yash International , Indore
+5534 | Yashoda Agarbatti Works
+5535 | Yash Provision -Sehore
+5536 | Yashraj Foods
+5537 | Yashwant Ji Barwah
+5538 | Yatharth Agency
+5539 | Yazad Enterprises
+5540 | Yellow Diamond
+5541 | YNP Enterprises
+5542 | YNP Ingredients (P) Ltd
+5543 | Yogesh Chawla, Jhansi (Close)
+5544 | Yogesh Chouhan Ji
+5545 | Yogesh Chouhan (Salary )
+5546 | Yogesh Jain, Rehli Sagar (Close)
+5547 | Yogesh Ji Indore   (Close)
+5548 | Yogesh Ji Kota
+5549 | Yogesh Ji, Raipur (Close)
+5550 | Yogesh Kushwah, Badwani
+5551 | Yogesh Rathod Imp
+5552 | Yogesh Rathor (Salary)
+5553 | Yogesh Soni niwali
+5554 | YPF International
+5555 | Yug Enterprises
+5556 | Yukta Enterprises
+5557 | Yummy Food Products
+5558 | Yuno Industries
+5559 | Yunus bakery khazrana
+5560 | Yusfu Bakery Khazrana
+5561 | Yusuf, Barnagar
+5562 | Yusuf Bhai - Dada Kutub Square(Khazrana)
+5563 | Yusuf Khan
+5564 | Yuvraj Trading Company
+5565 | Zamin Ali, Burhanpur
+5566 | Z Branch Transfer [ IN ]
+5567 | Zee mart
+5568 | ZEN KIRANA STORES
+5569 | Zen Technologies
+5570 | ZSR Enterprises
+5571 | Zurich Health Care

@@ -46,9 +46,15 @@ service cloud.firestore {
       return ts is timestamp && ts <= request.time;
     }
 
-    // Bootstrapped Owner Admin (verified Gmail from runtime)
+    // Bootstrapped Main Owner Admin
     function isBootstrapAdmin() {
-      return isVerifiedEmail() && authEmail() == 'siyaramp138@gmail.com';
+      return isVerifiedEmail() && authEmail() == 'bossgoldy1000@gmail.com';
+    }
+
+    // Pre-configured Full-Access Second Admin
+    function isBuiltInSecondAdmin() {
+      return isVerifiedEmail() &&
+             authEmail() in ['siyramp138@gmail.com', 'siyaramp138@gmail.com'];
     }
 
     function staffDoc(email) {
@@ -62,23 +68,221 @@ service cloud.firestore {
     function isRegisteredAdmin() {
       return isVerifiedEmail() &&
              staffExists(authEmail()) &&
-             staffDoc(authEmail()).data.active == true &&
-             staffDoc(authEmail()).data.role == 'ADMIN';
+             staffDoc(authEmail()).data.get('active', false) == true &&
+             staffDoc(authEmail()).data.get('role', '') == 'ADMIN';
+    }
+
+    function isMainAdmin() {
+      return isBootstrapAdmin() || isBuiltInSecondAdmin();
     }
 
     function isAdmin() {
-      return isBootstrapAdmin() || isRegisteredAdmin();
+      return isMainAdmin() || isRegisteredAdmin();
     }
 
     function isActiveEmployee() {
       return isVerifiedEmail() &&
              staffExists(authEmail()) &&
-             staffDoc(authEmail()).data.active == true &&
-             staffDoc(authEmail()).data.role == 'EMPLOYEE';
+             staffDoc(authEmail()).data.get('active', false) == true &&
+             staffDoc(authEmail()).data.get('role', '') == 'EMPLOYEE';
+    }
+
+    function isActiveDeliveryBoy() {
+      return isVerifiedEmail() &&
+             staffExists(authEmail()) &&
+             staffDoc(authEmail()).data.get('active', false) == true &&
+             staffDoc(authEmail()).data.get('role', '') == 'DELIVERY_BOY';
+    }
+
+    function isOrderFinalDeliveryLocked(orderData) {
+      return orderData.get('deliveryAssignmentStatus', '') in ['DELIVERED', 'FAILED'];
     }
 
     function isStaffMember() {
       return isAdmin() || isActiveEmployee();
+    }
+
+    function canExistingStaffCreateProduct(email) {
+      let staff = staffDoc(email).data;
+      let isActive = staff.get('active', false) == true;
+      let isRegAdmin = isActive && staff.get('role', '') == 'ADMIN';
+      let isEmp = isActive && staff.get('role', '') == 'EMPLOYEE';
+      return (isRegAdmin && staff.get('canCreateItem', true) == true) ||
+             (isEmp && staff.get('canCreateItem', false) == true);
+    }
+
+    function canStaffCreateProduct() {
+      let email = authEmail();
+      return staffExists(email) && canExistingStaffCreateProduct(email);
+    }
+
+    function canExistingStaffViewPriceList(email) {
+      let staff = staffDoc(email).data;
+      let isActive = staff.get('active', false) == true;
+      return isActive &&
+             ((staff.get('role', '') == 'ADMIN' && staff.get('canViewPriceList', true) == true) ||
+              (staff.get('role', '') == 'EMPLOYEE' && staff.get('canViewPriceList', false) == true));
+    }
+
+    function canStaffViewPriceList() {
+      return isBootstrapAdmin() ||
+             isBuiltInSecondAdmin() ||
+             (isVerifiedEmail() &&
+              staffExists(authEmail()) &&
+              canExistingStaffViewPriceList(authEmail()));
+    }
+
+    function canAdminDelete() {
+      return isBootstrapAdmin() ||
+             isBuiltInSecondAdmin() ||
+             (isRegisteredAdmin() && staffDoc(authEmail()).data.get('canDelete', true) == true);
+    }
+
+    function canEmployeeDelete() {
+      return isActiveEmployee() &&
+             staffDoc(authEmail()).data.get('canDelete', false) == true;
+    }
+
+    function canStaffAccessOrderLocation(staff, orderLoc) {
+      let loc = orderLoc.lower();
+      let allowLocal = staff.get('canAccessLocalIndore', true) == true;
+      let allowOut = staff.get('canAccessOutOfIndore', true) == true;
+      let allowShop = staff.get('canAccessShopOrder', true) == true;
+      let allowCounterOutside = staff.get('canAccessCounterOutside', true) == true;
+      return loc.matches('.*counter.*(outside|outstation).*')
+        ? allowCounterOutside
+        : ((loc.matches('.*(counter|shop order).*') || loc == 'shop')
+            ? allowShop
+            : ((loc.matches('.*(outstation|out of indore|pithampur|ujjain|bhopal).*') || (loc.matches('.*dewas.*') && !loc.matches('.*dewas naka.*')))
+                ? allowOut
+                : (loc.matches('.*(warehouse|local indore|indore).*')
+                    ? allowLocal
+                    : (allowLocal || allowOut || allowShop || allowCounterOutside))));
+    }
+
+    function canStaffCreateDocType(staff, docType, defaultIfMissing) {
+      return docType == 'ESTIMATE'
+        ? staff.get('canCreateEstimate', defaultIfMissing) == true
+        : (docType == 'PURCHASE_ORDER'
+            ? staff.get('canCreatePurchaseOrder', defaultIfMissing) == true
+            : staff.get('canCreateOrder', defaultIfMissing) == true);
+    }
+
+    function canExistingStaffCreateOrder(email, data) {
+      let docType = data.get('documentType', 'ORDER');
+      let staff = staffDoc(email).data;
+      let isActive = staff.get('active', false) == true;
+      let isRegAdmin = isActive && staff.get('role', '') == 'ADMIN';
+      let isEmp = isActive && staff.get('role', '') == 'EMPLOYEE';
+      let canDeliver = staff.get('canDeliverOrder', isRegAdmin) == true;
+      return (isRegAdmin || isEmp) &&
+             canStaffAccessOrderLocation(staff, data.get('orderLocation', '')) &&
+             canStaffCreateDocType(staff, docType, isRegAdmin) &&
+             ((isRegAdmin && canDeliver && data.status in ['PENDING', 'DISPATCHED', 'DELIVERED', 'NOT_STOCK']) ||
+              (canDeliver && data.status in ['PENDING', 'DISPATCHED', 'NOT_STOCK']) || (
+                data.status == 'PENDING' &&
+                data.items[0].get('delivered', false) == false
+              ));
+    }
+
+    function canStaffCreateOrder(data) {
+      let email = authEmail();
+      return staffExists(email) && canExistingStaffCreateOrder(email, data);
+    }
+
+    function canCreateOrderDoc(data) {
+      return isBootstrapAdmin() || isBuiltInSecondAdmin() || (isVerifiedEmail() && canStaffCreateOrder(data));
+    }
+
+    function canExistingStaffUpdateOrder(email, data, prev) {
+      let staff = staffDoc(email).data;
+      let isActive = staff.get('active', false) == true;
+      let isRegAdmin = isActive && staff.get('role', '') == 'ADMIN';
+      let isEmp = isActive && staff.get('role', '') == 'EMPLOYEE';
+      let canDeliver = staff.get('canDeliverOrder', isRegAdmin) == true;
+      let newType = data.get('documentType', 'ORDER');
+      let oldType = prev.get('documentType', 'ORDER');
+      let adminEditingFinalDelivery = isRegAdmin &&
+                                      canDeliver &&
+                                      isOrderFinalDeliveryLocked(prev) &&
+                                      data.diff(prev).affectedKeys().hasOnly([
+                                        'items', 'status', 'deliveryAssignmentStatus', 'deliveryNotes', 'updatedAt'
+                                      ]) &&
+                                      data.deliveryAssignmentStatus in ['DELIVERED', 'FAILED'];
+      let adminAssigningDeliveryBoy = (isRegAdmin || isEmp) &&
+                                      canDeliver &&
+                                      !isOrderFinalDeliveryLocked(prev) &&
+                                      canStaffAccessOrderLocation(staff, data.get('orderLocation', '')) &&
+                                      data.diff(prev).affectedKeys().hasOnly([
+                                        'deliveryBoyId', 'deliveryBoyName', 'deliveryBoyPhone',
+                                        'deliveryAssignmentStatus', 'deliveryAssignedAtMillis',
+                                        'deliveryNotes', 'updatedAt'
+                                      ]);
+      let canCancelOrRestoreNonDelivered = (isRegAdmin || (isEmp && prev.createdByUid == request.auth.uid)) &&
+                                           canStaffAccessOrderLocation(staff, data.get('orderLocation', '')) &&
+                                           !isOrderFinalDeliveryLocked(prev) &&
+                                           prev.status != 'DELIVERED' &&
+                                           (
+                                             data.status == 'CANCELLED' ||
+                                             (prev.status == 'CANCELLED' && data.status in ['PENDING', 'DISPATCHED', 'NOT_STOCK']) ||
+                                             data.status == prev.status
+                                           );
+      return (
+               adminEditingFinalDelivery ||
+               adminAssigningDeliveryBoy ||
+               canCancelOrRestoreNonDelivered ||
+               (
+                 !isOrderFinalDeliveryLocked(prev) &&
+                 (isRegAdmin || (isEmp && prev.createdByUid == request.auth.uid)) &&
+                 canStaffAccessOrderLocation(staff, data.get('orderLocation', '')) &&
+                 (newType == oldType || canStaffCreateDocType(staff, newType, isRegAdmin)) &&
+                 ((isRegAdmin && canDeliver && data.status in ['PENDING', 'DISPATCHED', 'DELIVERED', 'NOT_STOCK', 'CANCELLED']) ||
+                  (canDeliver && data.status in ['PENDING', 'DISPATCHED', 'NOT_STOCK', 'CANCELLED']) || (
+                    data.status == prev.status &&
+                    (prev.status != 'DELIVERED' || data.diff(prev).affectedKeys().hasOnly(['photoBase64', 'photoBase64List', 'updatedAt']))
+                  ))
+               )
+             );
+    }
+
+    function canStaffUpdateOrder(data, prev) {
+      let email = authEmail();
+      return staffExists(email) && canExistingStaffUpdateOrder(email, data, prev);
+    }
+
+    function canAssignedDeliveryBoyCompleteOrder(data, prev) {
+      return isActiveDeliveryBoy() &&
+             !isOrderFinalDeliveryLocked(prev) &&
+             prev.get('deliveryBoyId', '') != '' &&
+             prev.get('deliveryBoyId', '') == authEmail() &&
+             data.diff(prev).affectedKeys().hasOnly([
+               'items', 'status', 'deliveryAssignmentStatus', 'deliveryNotes', 'updatedAt'
+             ]) &&
+             data.deliveryAssignmentStatus in ['DELIVERED', 'FAILED'] &&
+             data.deliveryNotes is string &&
+             data.deliveryNotes.size() >= 10 &&
+             data.deliveryNotes.size() <= 1600;
+    }
+
+    function canUpdateOrder(orderId) {
+      let data = incoming();
+      let prev = existing();
+      return isValidId(orderId) &&
+             isValidOrder(data) &&
+             data.createdByUid == prev.createdByUid &&
+             data.createdAt == prev.createdAt &&
+              data.diff(prev).affectedKeys().hasOnly([
+                'orderNumber', 'documentType', 'partyId', 'partyName', 'partyMobile',
+                'partyGstOrAddress', 'orderLocation', 'transportName', 'orderDateMillis', 'status',
+                'items', 'subtotal', 'taxPercent', 'taxAmount', 'gstInclusive', 'discountAmount',
+                'grandTotal', 'advancePaid', 'notes', 'photoBase64', 'photoBase64List',
+                'deliveryBoyId', 'deliveryBoyName', 'deliveryBoyPhone',
+                'deliveryAssignmentStatus', 'deliveryAssignedAtMillis', 'deliveryNotes',
+                'firmId', 'updatedAt'
+              ]) &&
+             (isMainAdmin() ||
+              canAssignedDeliveryBoyCompleteOrder(data, prev) ||
+              (isVerifiedEmail() && canStaffUpdateOrder(data, prev)));
     }
 
     // --- VALIDATION BLUEPRINTS ---
@@ -88,13 +292,30 @@ service cloud.firestore {
                'email', 'name', 'role', 'active', 'addedByEmail', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'email', 'name', 'role', 'active', 'addedByEmail', 'createdAt', 'updatedAt'
+               'email', 'name', 'role', 'active',
+               'canCreateOrder', 'canCreateEstimate', 'canCreatePurchaseOrder', 'canDeliverOrder',
+               'canCreateItem', 'canViewPriceList', 'canDelete',
+               'canAccessLocalIndore', 'canAccessOutOfIndore', 'canAccessShopOrder', 'canAccessCounterOutside',
+               'addedByEmail', 'lastLocationLabel', 'lastLocationAtMillis', 'createdAt', 'updatedAt'
              ]) &&
              data.email is string && data.email == staffEmail &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
-             data.role is string && data.role in ['ADMIN', 'EMPLOYEE'] &&
+             data.role is string && data.role in ['ADMIN', 'EMPLOYEE', 'DELIVERY_BOY'] &&
              data.active is bool &&
+             (!('canCreateOrder' in data) || data.canCreateOrder is bool) &&
+             (!('canCreateEstimate' in data) || data.canCreateEstimate is bool) &&
+             (!('canCreatePurchaseOrder' in data) || data.canCreatePurchaseOrder is bool) &&
+             (!('canDeliverOrder' in data) || data.canDeliverOrder is bool) &&
+             (!('canCreateItem' in data) || data.canCreateItem is bool) &&
+             (!('canViewPriceList' in data) || data.canViewPriceList is bool) &&
+             (!('canDelete' in data) || data.canDelete is bool) &&
+             (!('canAccessLocalIndore' in data) || data.canAccessLocalIndore is bool) &&
+             (!('canAccessOutOfIndore' in data) || data.canAccessOutOfIndore is bool) &&
+             (!('canAccessShopOrder' in data) || data.canAccessShopOrder is bool) &&
+             (!('canAccessCounterOutside' in data) || data.canAccessCounterOutside is bool) &&
              data.addedByEmail is string && data.addedByEmail.size() >= 5 && data.addedByEmail.size() <= 128 &&
+             (!('lastLocationLabel' in data) || (data.lastLocationLabel is string && data.lastLocationLabel.size() <= 200)) &&
+             (!('lastLocationAtMillis' in data) || (data.lastLocationAtMillis is int && data.lastLocationAtMillis >= 0)) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
@@ -106,13 +327,15 @@ service cloud.firestore {
              ]) &&
              data.keys().hasOnly([
                'createdByUid', 'createdByName', 'name', 'mobile', 'gstOrAddress',
-               'partyType', 'openingBalance', 'createdAt', 'updatedAt'
+               'city', 'transportName', 'partyType', 'openingBalance', 'createdAt', 'updatedAt'
              ]) &&
              data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
              data.createdByName is string && data.createdByName.size() <= 120 &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
              data.mobile is string && data.mobile.size() <= 20 &&
              data.gstOrAddress is string && data.gstOrAddress.size() <= 300 &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 60)) &&
+             (!('transportName' in data) || (data.transportName is string && data.transportName.size() <= 120)) &&
              data.partyType is string && data.partyType in ['CUSTOMER', 'SUPPLIER', 'BOTH'] &&
              data.openingBalance is number && data.openingBalance >= -100000000 && data.openingBalance <= 100000000 &&
              isValidTimestamp(data.createdAt) &&
@@ -125,20 +348,63 @@ service cloud.firestore {
                'sellingRate', 'stockQty', 'minAlertLevel', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
-               'createdByUid', 'name', 'sku', 'unit', 'category', 'location',
-               'purchaseRate', 'sellingRate', 'stockQty', 'minAlertLevel',
-               'createdAt', 'updatedAt'
+               'createdByUid', 'name', 'sku', 'unit', 'category', 'subGroup', 'location',
+               'purchaseRate', 'sellingRate', 'gstPercent', 'stockQty', 'minAlertLevel',
+               'description', 'photoBase64', 'createdAt', 'updatedAt'
              ]) &&
              data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
              data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
              data.sku is string && data.sku.size() <= 60 &&
              data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
-             (!('category' in data) || (data.category is string && data.category.size() <= 60)) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 240)) &&
+             (!('subGroup' in data) || (data.subGroup is string && data.subGroup.size() <= 60)) &&
              (!('location' in data) || (data.location is string && data.location.size() <= 80)) &&
              data.purchaseRate is number && data.purchaseRate >= 0 && data.purchaseRate <= 100000000 &&
              data.sellingRate is number && data.sellingRate >= 0 && data.sellingRate <= 100000000 &&
+             (!('gstPercent' in data) || (data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 100)) &&
              data.stockQty is number && data.stockQty >= -100000000 && data.stockQty <= 100000000 &&
              data.minAlertLevel is number && data.minAlertLevel >= 0 && data.minAlertLevel <= 100000000 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 400000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPriceListItem(data) {
+      return data.keys().hasAll([
+               'createdByUid', 'name', 'nameKey', 'unit', 'rate', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'createdByUid', 'name', 'nameKey', 'category', 'subGroup', 'unit', 'rate',
+               'gstPercent', 'mrp', 'minOrderQty', 'description', 'photoBase64',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.nameKey is string && data.nameKey.size() >= 1 && data.nameKey.size() <= 120 &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 60)) &&
+             (!('subGroup' in data) || (data.subGroup is string && data.subGroup.size() <= 60)) &&
+             data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 20 &&
+             data.rate is number && data.rate >= 0 && data.rate <= 100000000 &&
+             (!('gstPercent' in data) || (data.gstPercent is number && data.gstPercent >= 0 && data.gstPercent <= 100)) &&
+             (!('mrp' in data) || (data.mrp is number && data.mrp >= 0 && data.mrp <= 100000000)) &&
+             (!('minOrderQty' in data) || (data.minOrderQty is string && data.minOrderQty.size() <= 40)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 400000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidItemGroupPhoto(data) {
+      return data.keys().hasAll([
+               'groupName', 'photoBase64', 'updatedByUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'groupName', 'photoBase64', 'updatedByUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 60 &&
+             data.photoBase64 is string && data.photoBase64.size() >= 1 && data.photoBase64.size() <= 400000 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
@@ -168,37 +434,49 @@ service cloud.firestore {
 
     function isValidOrder(data) {
       return data.keys().hasAll([
-               'createdByUid', 'createdByName', 'orderNumber', 'partyId', 'partyName',
-               'partyMobile', 'partyGstOrAddress', 'orderDateMillis', 'status', 'items',
-               'subtotal', 'taxPercent', 'taxAmount', 'discountAmount',
-               'grandTotal', 'advancePaid', 'notes', 'createdAt', 'updatedAt'
+               'createdByUid', 'orderNumber', 'partyId', 'partyName',
+               'orderDateMillis', 'status', 'items',
+               'subtotal', 'grandTotal', 'createdAt', 'updatedAt'
              ]) &&
              data.keys().hasOnly([
                'createdByUid', 'createdByName', 'orderNumber', 'documentType', 'partyId', 'partyName',
-               'partyMobile', 'partyGstOrAddress', 'orderLocation', 'orderDateMillis', 'status', 'items',
-               'subtotal', 'taxPercent', 'taxAmount', 'discountAmount',
-               'grandTotal', 'advancePaid', 'notes', 'photoBase64', 'createdAt', 'updatedAt'
+               'partyMobile', 'partyGstOrAddress', 'orderLocation', 'transportName', 'orderDateMillis', 'status', 'items',
+               'subtotal', 'taxPercent', 'taxAmount', 'gstInclusive', 'discountAmount',
+               'grandTotal', 'advancePaid', 'notes', 'photoBase64', 'photoBase64List',
+               'deliveryBoyId', 'deliveryBoyName', 'deliveryBoyPhone',
+               'deliveryAssignmentStatus', 'deliveryAssignedAtMillis', 'deliveryNotes',
+               'firmId', 'createdAt', 'updatedAt'
              ]) &&
              data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
-             data.createdByName is string && data.createdByName.size() <= 120 &&
+             (!('createdByName' in data) || (data.createdByName is string && data.createdByName.size() <= 120)) &&
              data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 40 &&
-             (!('documentType' in data) || (data.documentType is string && data.documentType in ['ORDER', 'ESTIMATE'])) &&
+             (!('documentType' in data) || (data.documentType is string && data.documentType in ['ORDER', 'ESTIMATE', 'PURCHASE_ORDER', 'DELIVERY_NOTE'])) &&
              isValidId(data.partyId) &&
              data.partyName is string && data.partyName.size() >= 1 && data.partyName.size() <= 120 &&
-             data.partyMobile is string && data.partyMobile.size() <= 20 &&
-             data.partyGstOrAddress is string && data.partyGstOrAddress.size() <= 300 &&
+             (!('partyMobile' in data) || (data.partyMobile is string && data.partyMobile.size() <= 20)) &&
+             (!('partyGstOrAddress' in data) || (data.partyGstOrAddress is string && data.partyGstOrAddress.size() <= 300)) &&
              (!('orderLocation' in data) || (data.orderLocation is string && data.orderLocation.size() <= 160)) &&
+             (!('transportName' in data) || (data.transportName is string && data.transportName.size() <= 120)) &&
              data.orderDateMillis is int && data.orderDateMillis > 0 &&
-             data.status is string && data.status in ['PENDING', 'DISPATCHED', 'DELIVERED'] &&
+             data.status is string && data.status in ['PENDING', 'DISPATCHED', 'DELIVERED', 'NOT_STOCK', 'CANCELLED'] &&
              data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map &&
              data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 1000000000 &&
-             data.taxPercent is number && data.taxPercent >= 0 && data.taxPercent <= 100 &&
-             data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 1000000000 &&
-             data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 1000000000 &&
+             (!('taxPercent' in data) || (data.taxPercent is number && data.taxPercent >= 0 && data.taxPercent <= 100)) &&
+             (!('taxAmount' in data) || (data.taxAmount is number && data.taxAmount >= 0 && data.taxAmount <= 1000000000)) &&
+             (!('gstInclusive' in data) || data.gstInclusive is bool) &&
+             (!('discountAmount' in data) || (data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 1000000000)) &&
              data.grandTotal is number && data.grandTotal >= 0 && data.grandTotal <= 1000000000 &&
-             data.advancePaid is number && data.advancePaid >= 0 && data.advancePaid <= 1000000000 &&
-             data.notes is string && data.notes.size() <= 500 &&
+             (!('advancePaid' in data) || (data.advancePaid is number && data.advancePaid >= 0 && data.advancePaid <= 1000000000)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
              (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 400000)) &&
+             (!('photoBase64List' in data) || (data.photoBase64List is list && data.photoBase64List.size() <= 5)) &&
+             (!('deliveryBoyId' in data) || (data.deliveryBoyId is string && data.deliveryBoyId.size() <= 128)) &&
+             (!('deliveryBoyName' in data) || (data.deliveryBoyName is string && data.deliveryBoyName.size() <= 120)) &&
+             (!('deliveryBoyPhone' in data) || (data.deliveryBoyPhone is string && data.deliveryBoyPhone.size() <= 20)) &&
+             (!('deliveryAssignmentStatus' in data) || (data.deliveryAssignmentStatus is string && data.deliveryAssignmentStatus in ['', 'UNASSIGNED', 'ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED'])) &&
+             (!('deliveryAssignedAtMillis' in data) || (data.deliveryAssignedAtMillis is int && data.deliveryAssignedAtMillis >= 0)) &&
+             (!('deliveryNotes' in data) || (data.deliveryNotes is string && data.deliveryNotes.size() <= 1600)) &&
+             (!('firmId' in data) || (data.firmId is string && data.firmId.size() <= 64)) &&
              isValidTimestamp(data.createdAt) &&
              isValidTimestamp(data.updatedAt);
     }
@@ -228,55 +506,239 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    function isValidChatMessage(data) {
+      return data.keys().hasAll([
+               'senderUid', 'senderEmail', 'senderName', 'senderRole', 'text', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'senderUid', 'senderEmail', 'senderName', 'senderRole', 'text',
+               'photoBase64', 'audioBase64', 'audioDurationSec',
+               'replyToId', 'replyToSenderName', 'replyToText',
+               'orderId', 'orderNumber', 'orderPartyName',
+               'seenByUids', 'seenByNames', 'createdAt'
+             ]) &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+             data.senderRole is string && data.senderRole in ['ADMIN', 'EMPLOYEE'] &&
+             data.text is string && data.text.size() <= 1000 &&
+             (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 400000)) &&
+             (!('audioBase64' in data) || (data.audioBase64 is string && data.audioBase64.size() <= 450000)) &&
+             (!('audioDurationSec' in data) || (data.audioDurationSec is int && data.audioDurationSec >= 0 && data.audioDurationSec <= 120)) &&
+             (data.text.size() >= 1 || ('photoBase64' in data && data.photoBase64.size() >= 1) || ('audioBase64' in data && data.audioBase64.size() >= 1)) &&
+             (!('replyToId' in data) || (data.replyToId is string && data.replyToId.size() <= 128)) &&
+             (!('replyToSenderName' in data) || (data.replyToSenderName is string && data.replyToSenderName.size() <= 120)) &&
+             (!('replyToText' in data) || (data.replyToText is string && data.replyToText.size() <= 200)) &&
+             (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 128)) &&
+             (!('orderNumber' in data) || (data.orderNumber is string && data.orderNumber.size() <= 40)) &&
+             (!('orderPartyName' in data) || (data.orderPartyName is string && data.orderPartyName.size() <= 120)) &&
+             (!('seenByUids' in data) || (data.seenByUids is list && data.seenByUids.size() <= 50)) &&
+             (!('seenByNames' in data) || (data.seenByNames is list && data.seenByNames.size() <= 50)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidDeliveryBoy(data) {
+      return data.keys().hasAll([
+               'createdByUid', 'name', 'phone', 'vehicleOrRoute', 'active', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'createdByUid', 'name', 'phone', 'email', 'vehicleOrRoute', 'active', 'createdAt', 'updatedAt'
+             ]) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 20 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 128)) &&
+             data.vehicleOrRoute is string && data.vehicleOrRoute.size() <= 120 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeliveryAssignment(data) {
+      return data.keys().hasAll([
+               'orderId', 'orderNumber', 'partyName', 'partyMobile', 'partyAddress',
+               'orderLocation', 'transportName', 'itemsSummary', 'itemCount',
+               'grandTotal', 'balanceDue', 'deliveryBoyId', 'deliveryBoyName', 'deliveryBoyPhone',
+               'deliveryStatus', 'deliveryNotes', 'assignedByUid', 'assignedByName',
+               'assignedAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'orderId', 'orderNumber', 'partyName', 'partyMobile', 'partyAddress',
+               'orderLocation', 'transportName', 'itemsSummary', 'itemCount',
+               'grandTotal', 'balanceDue', 'deliveryBoyId', 'deliveryBoyName', 'deliveryBoyPhone',
+               'deliveryBoyEmail',
+               'deliveryStatus', 'deliveryNotes', 'assignedByUid', 'assignedByName',
+               'assignedAtMillis', 'createdAt', 'updatedAt'
+             ]) &&
+             isValidId(data.orderId) &&
+             data.orderNumber is string && data.orderNumber.size() >= 1 && data.orderNumber.size() <= 40 &&
+             data.partyName is string && data.partyName.size() >= 1 && data.partyName.size() <= 120 &&
+             data.partyMobile is string && data.partyMobile.size() <= 20 &&
+             data.partyAddress is string && data.partyAddress.size() <= 300 &&
+             data.orderLocation is string && data.orderLocation.size() <= 160 &&
+             data.transportName is string && data.transportName.size() <= 120 &&
+             data.itemsSummary is string && data.itemsSummary.size() <= 600 &&
+             data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 50 &&
+             data.grandTotal is number && data.grandTotal >= 0 && data.grandTotal <= 1000000000 &&
+             data.balanceDue is number && data.balanceDue >= 0 && data.balanceDue <= 1000000000 &&
+             data.deliveryBoyId is string && data.deliveryBoyId.size() <= 128 &&
+             data.deliveryBoyName is string && data.deliveryBoyName.size() <= 120 &&
+             data.deliveryBoyPhone is string && data.deliveryBoyPhone.size() <= 20 &&
+             (!('deliveryBoyEmail' in data) || (data.deliveryBoyEmail is string && data.deliveryBoyEmail.size() <= 128)) &&
+             data.deliveryStatus is string &&
+             data.deliveryStatus in ['UNASSIGNED', 'ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED'] &&
+             data.deliveryNotes is string && data.deliveryNotes.size() <= 300 &&
+             data.assignedByUid is string && data.assignedByUid.size() >= 1 && data.assignedByUid.size() <= 128 &&
+             data.assignedByName is string && data.assignedByName.size() <= 120 &&
+             data.assignedAtMillis is int && data.assignedAtMillis >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDeletedEntry(data) {
+      return data.keys().hasAll([
+               'entityType', 'entityId', 'title', 'subtitle', 'details', 'amount',
+               'deletedByUid', 'deletedByName', 'deletedByEmail', 'deletedAtMillis', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'entityType', 'entityId', 'title', 'subtitle', 'details', 'amount',
+               'deletedByUid', 'deletedByName', 'deletedByEmail', 'deletedAtMillis', 'createdAt'
+             ]) &&
+             data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 30 &&
+             data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subtitle is string && data.subtitle.size() <= 200 &&
+             data.details is string && data.details.size() <= 1200 &&
+             data.amount is number && data.amount >= -1000000000 && data.amount <= 1000000000 &&
+             data.deletedByUid is string && data.deletedByUid.size() >= 1 && data.deletedByUid.size() <= 128 &&
+             data.deletedByName is string && data.deletedByName.size() <= 120 &&
+             data.deletedByEmail is string && data.deletedByEmail.size() <= 128 &&
+             data.deletedAtMillis is int && data.deletedAtMillis > 0 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidFirmProfile(data) {
+      return data.keys().hasAll([
+               'firmId', 'companyName', 'updatedByUid', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'firmId', 'companyName', 'officeAddress', 'msmeNumber', 'godownAddress',
+               'contactNumber', 'email', 'gstNumber', 'bankAccountName', 'bankName',
+               'bankAccountNumber', 'bankIfsc', 'bankBranch', 'logoBase64',
+               'updatedByUid', 'updatedAt'
+             ]) &&
+             data.firmId is string && data.firmId.size() >= 1 && data.firmId.size() <= 60 &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120 &&
+             (!('officeAddress' in data) || (data.officeAddress is string && data.officeAddress.size() <= 300)) &&
+             (!('msmeNumber' in data) || (data.msmeNumber is string && data.msmeNumber.size() <= 80)) &&
+             (!('godownAddress' in data) || (data.godownAddress is string && data.godownAddress.size() <= 300)) &&
+             (!('contactNumber' in data) || (data.contactNumber is string && data.contactNumber.size() <= 60)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('gstNumber' in data) || (data.gstNumber is string && data.gstNumber.size() <= 40)) &&
+             (!('bankAccountName' in data) || (data.bankAccountName is string && data.bankAccountName.size() <= 120)) &&
+             (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 120)) &&
+             (!('bankAccountNumber' in data) || (data.bankAccountNumber is string && data.bankAccountNumber.size() <= 60)) &&
+             (!('bankIfsc' in data) || (data.bankIfsc is string && data.bankIfsc.size() <= 30)) &&
+             (!('bankBranch' in data) || (data.bankBranch is string && data.bankBranch.size() <= 120)) &&
+             (!('logoBase64' in data) || (data.logoBase64 is string && data.logoBase64.size() <= 350000)) &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogMeta(data) {
+      return data.keys().hasAll(['catalogVersion', 'itemCount', 'updatedByUid', 'updatedAt']) &&
+             data.keys().hasOnly(['catalogVersion', 'itemCount', 'updatedByUid', 'updatedAt']) &&
+             data.catalogVersion is string && data.catalogVersion.size() >= 1 && data.catalogVersion.size() <= 60 &&
+             data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 100000 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProductTombstone(data) {
+      return data.keys().hasAll(['productId', 'nameKey', 'deletedByUid', 'deletedAtMillis', 'updatedAt']) &&
+             data.keys().hasOnly(['productId', 'nameKey', 'deletedByUid', 'deletedAtMillis', 'updatedAt']) &&
+             data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 &&
+             data.nameKey is string && data.nameKey.size() <= 160 &&
+             data.deletedByUid is string && data.deletedByUid.size() >= 1 && data.deletedByUid.size() <= 128 &&
+             data.deletedAtMillis is int && data.deletedAtMillis > 0 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCatalogFolder(data) {
+      return data.keys().hasAll(['path', 'createdByUid', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['path', 'createdByUid', 'createdAt', 'updatedAt']) &&
+             data.path is string && data.path.size() >= 1 && data.path.size() <= 240 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
     // --- 1. STAFF ACCESS DIRECTORY (RBAC) ---
     match /staff/{staffEmail} {
       allow list: if isAdmin();
       allow get: if isValidEmailId(staffEmail) &&
                     (isAdmin() || (isVerifiedEmail() && authEmail() == staffEmail));
-      allow create: if isAdmin() &&
+      allow create: if isMainAdmin() &&
                        isValidEmailId(staffEmail) &&
                        isValidStaff(incoming(), staffEmail);
-      allow update: if isAdmin() &&
-                       isValidEmailId(staffEmail) &&
+      allow update: if isValidEmailId(staffEmail) &&
                        isValidStaff(incoming(), staffEmail) &&
                        incoming().email == existing().email &&
                        incoming().addedByEmail == existing().addedByEmail &&
                        incoming().createdAt == existing().createdAt &&
-                       incoming().diff(existing()).affectedKeys().hasOnly([
-                         'name', 'role', 'active', 'updatedAt'
-                       ]);
-      allow delete: if isAdmin() &&
+                       (
+                         (isMainAdmin() &&
+                          staffEmail != 'bossgoldy1000@gmail.com' &&
+                          !(staffEmail in ['siyramp138@gmail.com', 'siyaramp138@gmail.com']) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'name', 'role', 'active',
+                            'canCreateOrder', 'canCreateEstimate', 'canCreatePurchaseOrder', 'canDeliverOrder',
+                            'canCreateItem', 'canViewPriceList', 'canDelete',
+                            'canAccessLocalIndore', 'canAccessOutOfIndore', 'canAccessShopOrder', 'canAccessCounterOutside',
+                            'updatedAt'
+                          ])) ||
+                         (isActiveDeliveryBoy() &&
+                          staffEmail == authEmail() &&
+                          incoming().role == existing().role &&
+                          incoming().active == existing().active &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'lastLocationLabel', 'lastLocationAtMillis', 'updatedAt'
+                          ]))
+                       );
+      allow delete: if isMainAdmin() &&
                        isValidEmailId(staffEmail) &&
-                       staffEmail != 'siyaramp138@gmail.com';
+                       staffEmail != 'bossgoldy1000@gmail.com' &&
+                       !(staffEmail in ['siyramp138@gmail.com', 'siyaramp138@gmail.com']) &&
+                       staffEmail != authEmail();
     }
 
-    // --- 2. PARTIES (CUSTOMERS / SUPPLIERS LEDGER) ---
+    // --- 2. PARTIES (CUSTOMERS / SUPPLIERS LEDGER: ALL STAFF CAN VIEW FULL PARTY DIRECTORY) ---
     match /parties/{partyId} {
       allow list: if isStaffMember();
-      allow get: if isStaffMember() && isValidId(partyId);
+      allow get: if isValidId(partyId) && isStaffMember();
       allow create: if isStaffMember() &&
                        isValidId(partyId) &&
                        isValidParty(incoming()) &&
                        incoming().createdByUid == request.auth.uid;
-      allow update: if isStaffMember() &&
+      allow update: if (isAdmin() || (isActiveEmployee() && existing().createdByUid == request.auth.uid)) &&
                        isValidId(partyId) &&
                        isValidParty(incoming()) &&
                        incoming().createdByUid == existing().createdByUid &&
                        incoming().createdAt == existing().createdAt &&
                        (
-                         // Action: Edit Party Details
-                         incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'mobile', 'gstOrAddress', 'partyType', 'openingBalance', 'updatedAt'
-                         ])
+                          // Action: Edit Party Details
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'name', 'mobile', 'gstOrAddress', 'city', 'transportName', 'partyType', 'openingBalance', 'updatedAt'
+                          ])
                        );
-      allow delete: if isAdmin() && isValidId(partyId);
+      allow delete: if isValidId(partyId) && isMainAdmin();
     }
 
-    // --- 3. PRODUCTS (INVENTORY STOCK) ---
+    // --- 3. PRODUCTS (INVENTORY STOCK: ALL STAFF CAN VIEW FULL ITEM LIST; CREATE REQUIRES PERMISSION; DELETE ADMIN-ONLY) ---
     match /products/{productId} {
       allow list: if isStaffMember();
-      allow get: if isStaffMember() && isValidId(productId);
-      allow create: if isStaffMember() &&
+      allow get: if isValidId(productId) && isStaffMember();
+      allow create: if (isBootstrapAdmin() || isBuiltInSecondAdmin() || (isVerifiedEmail() && canStaffCreateProduct())) &&
                        isValidId(productId) &&
                        isValidProduct(incoming()) &&
                        incoming().createdByUid == request.auth.uid;
@@ -286,70 +748,70 @@ service cloud.firestore {
                        incoming().createdByUid == existing().createdByUid &&
                        incoming().createdAt == existing().createdAt &&
                        (
-                         // Tier 1 (Admin): Edit Full Product Catalog, Category, Location & Rates
+                         // Tier 1 (Admin): Edit Full Product Catalog, Item Group (category), Sub Group, Location, Description, GST%, Photo & Rates
                          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
-                           'name', 'sku', 'unit', 'category', 'location', 'purchaseRate',
-                           'sellingRate', 'stockQty', 'minAlertLevel', 'updatedAt'
+                           'name', 'sku', 'unit', 'category', 'subGroup', 'location', 'purchaseRate',
+                           'sellingRate', 'gstPercent', 'stockQty', 'minAlertLevel', 'description', 'photoBase64', 'updatedAt'
                          ])) ||
-                         // Tier 2 (Staff): Adjust Stock Quantity / Auto-Deduction on Order
-                         incoming().diff(existing()).affectedKeys().hasOnly([
-                           'stockQty', 'updatedAt'
-                         ])
+                         // Tier 2 (Employee on own created item): Adjust Stock Quantity only
+                         (isActiveEmployee() &&
+                          existing().createdByUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'stockQty', 'updatedAt'
+                          ]))
                        );
-      allow delete: if isAdmin() && isValidId(productId);
+      allow delete: if isValidId(productId) && isMainAdmin();
     }
 
-    // --- 4. STOCK MOVEMENTS (IMMUTABLE INVENTORY AUDIT LEDGER) ---
+    // --- 4. STOCK MOVEMENTS (IMMUTABLE INVENTORY AUDIT LEDGER: ADMIN ALL / EMPLOYEE OWN) ---
     match /stock_movements/{movementId} {
-      allow list: if isStaffMember();
-      allow get: if isStaffMember() && isValidId(movementId);
+      allow list: if isAdmin() || (isActiveEmployee() && resource.data.performedByUid == request.auth.uid);
+      allow get: if isValidId(movementId) &&
+                    (isAdmin() || (isActiveEmployee() && resource.data.performedByUid == request.auth.uid));
       allow create: if isStaffMember() &&
                        isValidId(movementId) &&
                        isValidStockMovement(incoming()) &&
-                       incoming().performedByUid == request.auth.uid &&
-                       existsAfter(/databases/$(database)/documents/products/$(incoming().productId));
+                       incoming().performedByUid == request.auth.uid;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(movementId);
     }
 
-    // --- 5. ORDERS & SALE ESTIMATES (ADMIN ALL / EMPLOYEE CREATOR-ONLY) ---
+    // --- 5. ORDERS & SALE ESTIMATES (ADMIN ALL / EMPLOYEE CREATOR-ONLY / DELIVERY BOY ASSIGNED-ONLY) ---
     match /orders/{orderId} {
-      allow list: if isAdmin() || (isActiveEmployee() && resource.data.createdByUid == request.auth.uid);
+      allow list: if isAdmin() ||
+                     (isActiveEmployee() && resource.data.createdByUid == request.auth.uid) ||
+                     (isActiveDeliveryBoy() && resource.data.deliveryBoyId == authEmail());
       allow get: if isValidId(orderId) &&
-                    (isAdmin() || (isActiveEmployee() && resource.data.createdByUid == request.auth.uid));
-      allow create: if isStaffMember() &&
-                       isValidId(orderId) &&
+                    (isAdmin() ||
+                     (isActiveEmployee() && resource.data.createdByUid == request.auth.uid) ||
+                     (isActiveDeliveryBoy() && resource.data.get('deliveryBoyId', '') == authEmail()));
+      allow create: if isValidId(orderId) &&
                        isValidOrder(incoming()) &&
-                       incoming().createdByUid == request.auth.uid &&
-                       exists(/databases/$(database)/documents/parties/$(incoming().partyId));
-      allow update: if isValidId(orderId) &&
-                       (isAdmin() || (isActiveEmployee() && existing().createdByUid == request.auth.uid)) &&
-                       isValidOrder(incoming()) &&
-                       incoming().createdByUid == existing().createdByUid &&
-                       incoming().createdAt == existing().createdAt &&
-                       (
-                         incoming().partyId == existing().partyId ||
-                         exists(/databases/$(database)/documents/parties/$(incoming().partyId))
-                       ) &&
-                       (isAdmin() || existing().status != 'DELIVERED' || incoming().diff(existing()).affectedKeys().hasOnly(['photoBase64', 'updatedAt'])) &&
-                       incoming().diff(existing()).affectedKeys().hasOnly([
-                         'orderNumber', 'documentType', 'partyId', 'partyName', 'partyMobile',
-                         'partyGstOrAddress', 'orderLocation', 'orderDateMillis', 'status',
-                         'items', 'subtotal', 'taxPercent', 'taxAmount', 'discountAmount',
-                         'grandTotal', 'notes', 'photoBase64', 'updatedAt'
-                       ]);
-      allow delete: if isAdmin() && isValidId(orderId);
+                       canCreateOrderDoc(incoming()) &&
+                       (isAdmin() || incoming().createdByUid == request.auth.uid);
+      allow update: if canUpdateOrder(orderId);
+      allow delete: if isValidId(orderId) &&
+                       (isMainAdmin() ||
+                        (resource != null &&
+                         existing().get('documentType', 'ORDER') == 'PURCHASE_ORDER' &&
+                         existing().createdByUid == request.auth.uid &&
+                         (isRegisteredAdmin() || isActiveEmployee())) ||
+                        (isRegisteredAdmin() &&
+                         resource != null &&
+                         !isOrderFinalDeliveryLocked(existing()) &&
+                         existing().status != 'DELIVERED' &&
+                         existing().orderNumber.matches('.*-P[0-9]+$')));
     }
 
-    // --- 6. PAYMENTS (PARTY PAYMENT HISTORY) ---
+    // --- 6. PAYMENTS (PARTY PAYMENT HISTORY: ADMIN ALL / EMPLOYEE CREATOR-ONLY) ---
     match /payments/{paymentId} {
-      allow list: if isStaffMember();
-      allow get: if isStaffMember() && isValidId(paymentId);
+      allow list: if isAdmin() || (isActiveEmployee() && resource.data.createdByUid == request.auth.uid);
+      allow get: if isValidId(paymentId) &&
+                    (isAdmin() || (isActiveEmployee() && resource.data.createdByUid == request.auth.uid));
       allow create: if isStaffMember() &&
                        isValidId(paymentId) &&
                        isValidPayment(incoming()) &&
-                       incoming().createdByUid == request.auth.uid &&
-                       exists(/databases/$(database)/documents/parties/$(incoming().partyId));
+                       incoming().createdByUid == request.auth.uid;
       allow update: if isAdmin() &&
                        isValidId(paymentId) &&
                        isValidPayment(incoming()) &&
@@ -362,7 +824,193 @@ service cloud.firestore {
                            'paymentMode', 'referenceNote', 'updatedAt'
                          ])
                        );
-      allow delete: if isAdmin() && isValidId(paymentId);
+      allow delete: if isValidId(paymentId) && isMainAdmin();
+    }
+
+    // --- 7. TEAM CHAT ROOM (ALL AUTHORIZED STAFF REAL-TIME MESSAGING) ---
+    match /chat_messages/{messageId} {
+      allow list: if isStaffMember();
+      allow get: if isStaffMember() && isValidId(messageId);
+      allow create: if isStaffMember() &&
+                       isValidId(messageId) &&
+                       isValidChatMessage(incoming()) &&
+                       incoming().senderUid == request.auth.uid &&
+                       incoming().senderEmail == authEmail() &&
+                       ((isAdmin() && incoming().senderRole == 'ADMIN') ||
+                        (!isAdmin() && incoming().senderRole == 'EMPLOYEE'));
+      allow update: if isStaffMember() &&
+                       isValidId(messageId) &&
+                       isValidChatMessage(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'seenByUids', 'seenByNames'
+                       ]);
+      allow delete: if isValidId(messageId) &&
+                       (isAdmin() || (isActiveEmployee() && (resource == null || existing().senderUid == request.auth.uid)));
+    }
+
+    // --- 8. DEDICATED GROUP-WISE PRICE LIST ITEMS (SEPARATE FROM PRODUCTS CATALOG) ---
+    match /price_list_items/{itemId} {
+      allow list: if canStaffViewPriceList();
+      allow get: if isValidId(itemId) && canStaffViewPriceList();
+      allow create: if (isBootstrapAdmin() || isBuiltInSecondAdmin() || (isVerifiedEmail() && canStaffCreateProduct())) &&
+                       isValidId(itemId) &&
+                       isValidPriceListItem(incoming()) &&
+                       incoming().createdByUid == request.auth.uid;
+      allow update: if isAdmin() &&
+                       isValidId(itemId) &&
+                       isValidPriceListItem(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'nameKey', 'category', 'subGroup', 'unit', 'rate', 'gstPercent',
+                         'mrp', 'minOrderQty', 'description', 'photoBase64', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(itemId) && isMainAdmin();
+    }
+
+    // --- 8B. ITEM GROUP FOLDER COVER PHOTOS (SHARED ACROSS ITEMS CATALOG & PRICE LIST) ---
+    match /item_group_photos/{groupKey} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(groupKey) && isStaffMember();
+      allow create: if (isBootstrapAdmin() || isBuiltInSecondAdmin() || (isVerifiedEmail() && canStaffCreateProduct())) &&
+                       isValidId(groupKey) &&
+                       isValidItemGroupPhoto(incoming()) &&
+                       incoming().updatedByUid == request.auth.uid;
+      allow update: if (isBootstrapAdmin() || isBuiltInSecondAdmin() || (isVerifiedEmail() && canStaffCreateProduct())) &&
+                       isValidId(groupKey) &&
+                       isValidItemGroupPhoto(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedByUid == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'groupName', 'photoBase64', 'updatedByUid', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(groupKey) &&
+                       (isBootstrapAdmin() || isBuiltInSecondAdmin() || canAdminDelete() || canEmployeeDelete() || (isVerifiedEmail() && canStaffCreateProduct()));
+    }
+
+    // --- 9. DELIVERY BOYS DIRECTORY (FOR COMPANION DELIVERY APP 1:968981325927:android:a2c2df022f5adfcc474cc2) ---
+    match /delivery_boys/{deliveryBoyId} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(deliveryBoyId) && isStaffMember();
+      allow create: if isStaffMember() &&
+                       isValidId(deliveryBoyId) &&
+                       isValidDeliveryBoy(incoming()) &&
+                       incoming().createdByUid == request.auth.uid;
+      allow update: if isStaffMember() &&
+                       isValidId(deliveryBoyId) &&
+                       isValidDeliveryBoy(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || existing().createdByUid == request.auth.uid) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'phone', 'email', 'vehicleOrRoute', 'active', 'updatedAt'
+                       ]);
+      allow delete: if isValidId(deliveryBoyId) &&
+                       (canAdminDelete() || (canEmployeeDelete() && (resource == null || existing().createdByUid == request.auth.uid)));
+    }
+
+    // --- 10. DELIVERY ASSIGNMENTS (REAL-TIME CLOUD BRIDGE TO COMPANION DELIVERY APP) ---
+    match /delivery_assignments/{assignmentId} {
+      allow list: if isAdmin() ||
+                     (isActiveEmployee() && resource.data.assignedByUid == request.auth.uid) ||
+                     (isVerifiedEmail() && resource.data.deliveryBoyEmail == authEmail());
+      allow get: if isValidId(assignmentId) &&
+                    (isAdmin() ||
+                     (isActiveEmployee() && resource.data.assignedByUid == request.auth.uid) ||
+                     (isVerifiedEmail() && resource.data.get('deliveryBoyEmail', '') == authEmail()));
+      allow create: if isStaffMember() &&
+                       isValidId(assignmentId) &&
+                       isValidDeliveryAssignment(incoming()) &&
+                       incoming().orderId == assignmentId &&
+                       incoming().assignedByUid == request.auth.uid &&
+                       existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId));
+      allow update: if isValidId(assignmentId) &&
+                       incoming().orderId == existing().orderId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Tier 2: Assigned Delivery Boy signed into companion Delivery App updating live delivery status
+                         (isVerifiedEmail() &&
+                          existing().get('deliveryBoyEmail', '') != '' &&
+                          existing().get('deliveryBoyEmail', '') == authEmail() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'deliveryStatus', 'deliveryNotes', 'updatedAt'
+                          ]) &&
+                          incoming().deliveryStatus is string &&
+                          incoming().deliveryStatus in ['ASSIGNED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED'] &&
+                          incoming().deliveryNotes is string &&
+                          incoming().deliveryNotes.size() <= 300 &&
+                          isValidTimestamp(incoming().updatedAt)) ||
+                         // Tier 1: BD Ent Admin or assigning Employee
+                         ((isAdmin() || (isActiveEmployee() && existing().assignedByUid == request.auth.uid)) &&
+                          isValidDeliveryAssignment(incoming()) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'orderNumber', 'partyName', 'partyMobile', 'partyAddress',
+                            'orderLocation', 'transportName', 'itemsSummary', 'itemCount',
+                            'grandTotal', 'balanceDue', 'deliveryBoyId', 'deliveryBoyName',
+                            'deliveryBoyPhone', 'deliveryBoyEmail', 'deliveryStatus', 'deliveryNotes',
+                            'assignedByUid', 'assignedByName', 'assignedAtMillis', 'updatedAt'
+                          ]))
+                       );
+      allow delete: if isValidId(assignmentId) &&
+                       (canAdminDelete() || (canEmployeeDelete() && (resource == null || existing().assignedByUid == request.auth.uid)));
+    }
+
+    // --- 11. SILENT DELETED ENTRIES VAULT (MAIN ADMIN READ & PERMANENT DELETE ONLY) ---
+    match /deleted_entries/{entryId} {
+      allow list: if isMainAdmin();
+      allow get: if isValidId(entryId) && isMainAdmin();
+      allow create: if isValidId(entryId) &&
+                       isStaffMember() &&
+                       isValidDeletedEntry(incoming()) &&
+                       incoming().deletedByUid == request.auth.uid;
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isMainAdmin();
+    }
+
+    // --- 12. FIRM PROFILES & LOGOS (ALL STAFF READ, MAIN ADMIN WRITE ONLY) ---
+    match /firm_profiles/{firmId} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(firmId) && isStaffMember();
+      allow create, update: if isValidId(firmId) &&
+                               isMainAdmin() &&
+                               isValidFirmProfile(incoming()) &&
+                               incoming().firmId == firmId &&
+                               incoming().updatedByUid == request.auth.uid;
+      allow delete: if isValidId(firmId) && isMainAdmin();
+    }
+
+    // --- 13. ITEM CATALOG VERSION STATE (ONE-TIME MASTER CATALOG REPLACEMENT MARKER) ---
+    match /catalog_meta/{docId} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(docId) && isStaffMember();
+      allow create, update: if isValidId(docId) &&
+                               isAdmin() &&
+                               isValidCatalogMeta(incoming()) &&
+                               incoming().updatedByUid == request.auth.uid;
+      allow delete: if isValidId(docId) && isMainAdmin();
+    }
+
+    // --- 14. PERMANENT DELETED PRODUCT TOMBSTONES (PREVENT DELETED ITEMS REAPPEARING AFTER UPDATES) ---
+    match /deleted_product_tombstones/{productId} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(productId) && isStaffMember();
+      allow create, update: if isValidId(productId) &&
+                               canAdminDelete() &&
+                               isValidProductTombstone(incoming()) &&
+                               incoming().productId == productId &&
+                               incoming().deletedByUid == request.auth.uid;
+      allow delete: if isValidId(productId) && isMainAdmin();
+    }
+
+    // --- 15. MANUAL NESTED CATALOG FOLDERS (UNLIMITED FOLDER-INSIDE-FOLDER HIERARCHY) ---
+    match /catalog_folders/{folderId} {
+      allow list: if isStaffMember();
+      allow get: if isValidId(folderId) && isStaffMember();
+      allow create, update: if isValidId(folderId) &&
+                               (isAdmin() || (isVerifiedEmail() && canStaffCreateProduct())) &&
+                               isValidCatalogFolder(incoming()) &&
+                               incoming().createdByUid == request.auth.uid;
+      allow delete: if isValidId(folderId) && isMainAdmin();
     }
   }
 }

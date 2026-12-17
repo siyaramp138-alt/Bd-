@@ -27,6 +27,8 @@ import java.util.UUID
  */
 object OrderPhotoHelper {
 
+    const val MAX_ORDER_PHOTOS = 5
+    const val MULTI_PHOTO_TARGET_BASE64_CHARS = 135_000
     const val TARGET_PHOTO_BASE64_CHARS = 180_000
     const val MAX_PHOTO_BASE64_CHARS = 380_000
 
@@ -77,6 +79,33 @@ object OrderPhotoHelper {
     fun deleteDraftPhotoCache(path: String) {
         if (path.isBlank()) return
         runCatching { File(path).delete() }
+    }
+
+    suspend fun saveDraftPhotosToCache(context: Context, photos: List<String>): String =
+        withContext(Dispatchers.IO) {
+            val clean = photos.filter { it.isNotBlank() }.take(MAX_ORDER_PHOTOS)
+            if (clean.isEmpty()) return@withContext ""
+            clean.map { b64 -> saveDraftPhotoToCache(context, b64) }
+                .filter { it.isNotBlank() }
+                .joinToString("\n")
+        }
+
+    suspend fun loadDraftPhotosFromCache(pathsSerialized: String): List<String> =
+        withContext(Dispatchers.IO) {
+            if (pathsSerialized.isBlank()) return@withContext emptyList()
+            pathsSerialized.lines()
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .mapNotNull { path -> loadDraftPhotoFromCache(path).takeIf { it.isNotBlank() } }
+                .take(MAX_ORDER_PHOTOS)
+        }
+
+    fun deleteDraftPhotosCache(pathsSerialized: String) {
+        if (pathsSerialized.isBlank()) return
+        pathsSerialized.lines()
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .forEach { deleteDraftPhotoCache(it) }
     }
 
     suspend fun encodeFileToCompressedBase64(

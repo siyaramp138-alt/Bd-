@@ -21,113 +21,164 @@ data class BdEntSemanticColors(
     val warningContainer: Color,
     val danger: Color,
     val dangerContainer: Color,
+    val estimate: Color,
+    val estimateContainer: Color,
+    val purchase: Color,
+    val purchaseContainer: Color,
+    val deliveryNote: Color,
+    val deliveryNoteContainer: Color,
     val whatsApp: Color,
     val whatsAppContainer: Color,
     val heroStart: Color,
-    val heroEnd: Color
+    val heroEnd: Color,
+    val glassFill: Color,
+    val glassFillStrong: Color,
+    val glassBorderTop: Color,
+    val glassBorderBottom: Color,
+    val glassShadow: Color,
+    val isDark: Boolean
 )
 
-private val LightSemanticColors = BdEntSemanticColors(
-    success = BdSuccess,
-    successContainer = BdSuccessContainer,
-    warning = BdWarning,
-    warningContainer = BdWarningContainer,
-    danger = BdDanger,
-    dangerContainer = BdDangerContainer,
-    whatsApp = BdWhatsAppGreen,
-    whatsAppContainer = BdWhatsAppContainer,
-    heroStart = BdDeepNavy,
-    heroEnd = BdCobalt
-)
+private fun buildLightSemanticColors(preset: AppThemePreset): BdEntSemanticColors {
+    val isPearl = preset == AppThemePreset.SOFT_PEARL
+    return BdEntSemanticColors(
+        success = Color(0xFF1B8A3D),
+        successContainer = Color(0xFFC4F0D2),
+        warning = Color(0xFFEA580C),
+        warningContainer = Color(0xFFFFDFB8),
+        danger = Color(0xFFDC2626),
+        dangerContainer = Color(0xFFFFCDD2),
+        estimate = Color(0xFF1565C0),
+        estimateContainer = Color(0xFFBFDBFE),
+        purchase = Color(0xFF7C3AED),
+        purchaseContainer = Color(0xFFDDD6FE),
+        deliveryNote = Color(0xFF0F766E),
+        deliveryNoteContainer = Color(0xFFA7F3D0),
+        whatsApp = Color(0xFF16A34A),
+        whatsAppContainer = Color(0xFFC4F0D2),
+        heroStart = preset.lightHeroStart,
+        heroEnd = preset.lightHeroEnd,
+        glassFill = Color.White,
+        glassFillStrong = Color.White,
+        glassBorderTop = Color(0xFFE6ECF4),
+        glassBorderBottom = Color(0xFFD5DFEC),
+        glassShadow = Color(0x2E475569),
+        isDark = false
+    )
+}
 
-private val DarkSemanticColors = BdEntSemanticColors(
+private fun buildDarkSemanticColors(preset: AppThemePreset) = BdEntSemanticColors(
     success = BdSuccessDark,
     successContainer = BdSuccessContainerDark,
     warning = BdWarningDark,
     warningContainer = BdWarningContainerDark,
     danger = BdDangerDark,
     dangerContainer = BdDangerContainerDark,
+    estimate = BdEstimateBlueDark,
+    estimateContainer = BdEstimateBlueContainerDark,
+    purchase = BdPurchasePurpleDark,
+    purchaseContainer = BdPurchasePurpleContainerDark,
+    deliveryNote = BdDeliveryTealDark,
+    deliveryNoteContainer = BdDeliveryTealContainerDark,
     whatsApp = BdWhatsAppDark,
     whatsAppContainer = BdWhatsAppContainerDark,
-    heroStart = Color(0xFF0A1B3D),
-    heroEnd = Color(0xFF173B87)
+    heroStart = preset.darkHeroStart,
+    heroEnd = preset.darkHeroEnd,
+    glassFill = preset.darkSurface.copy(alpha = 0.78f),
+    glassFillStrong = preset.darkSurfaceVariant.copy(alpha = 0.90f),
+    glassBorderTop = GlassBorderTopDark,
+    glassBorderBottom = preset.darkPrimary.copy(alpha = 0.24f),
+    glassShadow = GlassShadowDark,
+    isDark = true
 )
 
-val LocalBdEntColors = staticCompositionLocalOf { LightSemanticColors }
+val LocalBdEntColors = staticCompositionLocalOf { buildLightSemanticColors(AppThemePreset.SOFT_PEARL) }
 
-private val BdLightColorScheme = lightColorScheme(
-    primary = BdRoyalBlue,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFDBEAFE),
-    onPrimaryContainer = BdDeepNavy,
-    secondary = BdSkyAccent,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE0F2FE),
-    onSecondaryContainer = Color(0xFF0C4A6E),
-    tertiary = BdCobalt,
-    onTertiary = Color.White,
-    background = BdCanvasLight,
-    onBackground = BdInkPrimaryLight,
-    surface = BdSurfaceLight,
-    onSurface = BdInkPrimaryLight,
-    surfaceVariant = BdSurfaceVariantLight,
-    onSurfaceVariant = BdInkSecondaryLight,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF8FAFC),
-    surfaceContainer = Color(0xFFF1F5F9),
-    surfaceContainerHigh = Color(0xFFE7EEF8),
-    outline = BdOutlineLight,
-    outlineVariant = BdOutlineSubtleLight,
-    error = BdDanger,
-    onError = Color.White,
-    errorContainer = BdDangerContainer,
-    onErrorContainer = Color(0xFF7F1D1D)
-)
+private fun buildLightColorScheme(preset: AppThemePreset): androidx.compose.material3.ColorScheme {
+    val isPearl = preset == AppThemePreset.SOFT_PEARL
+    return lightColorScheme(
+        primary = preset.primary,
+        onPrimary = Color.White,
+        primaryContainer = preset.softAccent.copy(alpha = if (isPearl) 1f else 0.90f),
+        onPrimaryContainer = preset.lightInk,
+        secondary = preset.midAccent,
+        onSecondary = Color.White,
+        secondaryContainer = if (isPearl) Color(0xFFCCE0FB) else preset.softAccent.copy(alpha = 0.65f),
+        onSecondaryContainer = if (isPearl) Color(0xFF1E3A8A) else preset.primaryDeep,
+        tertiary = preset.primaryDeep,
+        onTertiary = Color.White,
+        tertiaryContainer = preset.lightSheetBottom,
+        onTertiaryContainer = preset.lightInk,
+        background = Color.White,
+        onBackground = preset.lightInk,
+        surface = Color.White,
+        onSurface = preset.lightInk,
+        surfaceVariant = Color(0xFFF4F6FA),
+        onSurfaceVariant = preset.lightSubInk,
+        surfaceContainerLowest = Color.White,
+        surfaceContainerLow = Color(0xFFFAFAFC),
+        surfaceContainer = Color(0xFFF6F8FB),
+        surfaceContainerHigh = Color(0xFFF0F3F8),
+        surfaceContainerHighest = Color(0xFFE8EDF5),
+        outline = preset.lightOutline,
+        outlineVariant = preset.lightCardBorder,
+        error = Color(0xFFDC2626),
+        onError = Color.White,
+        errorContainer = Color(0xFFFFCDD2),
+        onErrorContainer = Color(0xFF8E1414)
+    )
+}
 
-private val BdDarkColorScheme = darkColorScheme(
-    primary = BdBlueLightDark,
-    onPrimary = Color(0xFF0A1D44),
-    primaryContainer = BdBlueContainerDark,
-    onPrimaryContainer = Color(0xFFDBEAFE),
-    secondary = BdSkyLightDark,
-    onSecondary = Color(0xFF082F49),
-    secondaryContainer = Color(0xFF0C4A6E),
-    onSecondaryContainer = Color(0xFFE0F2FE),
-    tertiary = Color(0xFF60A5FA),
-    onTertiary = Color(0xFF0A1D44),
-    background = BdCanvasDark,
-    onBackground = BdInkPrimaryDark,
-    surface = BdSurfaceDark,
-    onSurface = BdInkPrimaryDark,
-    surfaceVariant = BdSurfaceVariantDark,
-    onSurfaceVariant = BdInkSecondaryDark,
-    surfaceContainerLowest = Color(0xFF0D1628),
-    surfaceContainerLow = Color(0xFF111C31),
-    surfaceContainer = Color(0xFF16243E),
-    surfaceContainerHigh = Color(0xFF1D2E4F),
-    outline = BdOutlineDark,
-    outlineVariant = Color(0xFF24344D),
+private fun buildDarkColorScheme(preset: AppThemePreset) = darkColorScheme(
+    primary = preset.darkPrimary,
+    onPrimary = preset.darkOnPrimary,
+    primaryContainer = preset.darkPrimaryContainer,
+    onPrimaryContainer = preset.darkInk,
+    secondary = preset.darkSoftAccent,
+    onSecondary = preset.darkOnPrimary,
+    secondaryContainer = preset.darkHeroMid.copy(alpha = 0.82f),
+    onSecondaryContainer = preset.darkInk,
+    tertiary = preset.darkPrimary,
+    onTertiary = preset.darkOnPrimary,
+    tertiaryContainer = preset.darkHeroEnd.copy(alpha = 0.78f),
+    onTertiaryContainer = preset.darkInk,
+    background = preset.darkCanvas,
+    onBackground = preset.darkInk,
+    surface = preset.darkSurface.copy(alpha = 0.84f),
+    onSurface = preset.darkInk,
+    surfaceVariant = preset.darkSurfaceVariant.copy(alpha = 0.86f),
+    onSurfaceVariant = preset.darkSubInk,
+    surfaceContainerLowest = preset.darkSheetBottom.copy(alpha = 0.82f),
+    surfaceContainerLow = preset.darkSheetTop.copy(alpha = 0.82f),
+    surfaceContainer = preset.darkSurface.copy(alpha = 0.84f),
+    surfaceContainerHigh = preset.darkSurfaceVariant.copy(alpha = 0.88f),
+    surfaceContainerHighest = preset.darkHeroMid.copy(alpha = 0.88f),
+    outline = preset.darkCardBorder,
+    outlineVariant = preset.darkPrimary.copy(alpha = 0.28f),
     error = BdDangerDark,
     onError = Color(0xFF450A0A),
     errorContainer = BdDangerContainerDark,
-    onErrorContainer = Color(0xFFFECACA)
+    onErrorContainer = Color(0xFFFFD8D6)
 )
 
 private val BdShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp)
 )
 
 @Composable
 fun BdEntTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
+    themePreset: AppThemePreset = AppThemePreset.SOFT_PEARL,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) BdDarkColorScheme else BdLightColorScheme
-    val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
+    // Full app canvas is permanently crisp white without altering any accent/status colors.
+    val effectivePreset = AppThemePreset.SOFT_PEARL
+    val colorScheme = buildLightColorScheme(effectivePreset)
+    val semanticColors = buildLightSemanticColors(effectivePreset)
 
     CompositionLocalProvider(LocalBdEntColors provides semanticColors) {
         MaterialTheme(

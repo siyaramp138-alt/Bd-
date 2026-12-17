@@ -4,6 +4,12 @@
         name="exports"
         path="exports/" />
     <cache-path
+        name="bd_ent_exports"
+        path="bd_ent_exports/" />
+    <cache-path
         name="camera_photos"
         path="camera_photos/" />
+    <external-files-path
+        name="external_downloads"
+        path="Download/" />
 </paths>

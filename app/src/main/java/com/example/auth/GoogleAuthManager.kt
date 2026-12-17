@@ -3,6 +3,7 @@ package com.example.auth
 import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
+import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.LockClock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -54,8 +56,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +73,10 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.example.data.StaffRole
+import com.example.data.bi
+import com.example.ui.LanguageSwitcherPill
+import com.example.data.CompanyDetailsStore
+import com.example.ui.FirmLogoAvatar
 import com.example.ui.theme.LocalBdEntColors
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
@@ -240,9 +248,9 @@ fun AuthScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        semantic.heroStart,
-                        semantic.heroEnd,
-                        MaterialTheme.colorScheme.background
+                        semantic.heroStart.copy(alpha = 0.92f),
+                        semantic.heroEnd.copy(alpha = 0.78f),
+                        Color.Transparent
                     )
                 )
             )
@@ -258,6 +266,14 @@ fun AuthScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            // Language Switcher (EN | हिं) at top-end
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                LanguageSwitcherPill(onDarkBackground = true)
+            }
+
             // Clean BD Ent brand header
             Column(
                 modifier = Modifier
@@ -266,22 +282,22 @@ fun AuthScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(Color.White.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center
+                val activeCompany = remember(context) { CompanyDetailsStore.load(context) }
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.White.copy(alpha = 0.95f),
+                    border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.90f)),
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.size(88.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.VerifiedUser,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(34.dp)
+                    FirmLogoAvatar(
+                        firm = activeCompany.resolvedFirm(),
+                        logoBase64 = activeCompany.logoBase64,
+                        size = 88.dp
                     )
                 }
                 Text(
-                    text = stringResource(R.string.app_name),
+                    text = "B D ENTERPRISES",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -290,19 +306,28 @@ fun AuthScreen(
                 Text(
                     text = stringResource(R.string.auth_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.88f),
+                    color = Color.White.copy(alpha = 0.90f),
                     textAlign = TextAlign.Center
                 )
             }
 
             Spacer(Modifier.height(18.dp))
 
-            // Login Card with Admin / Employee Portal Selector
+            // Frosted Liquid Glass Login Card with Admin / Employee Portal Selector
             Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 6.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                shape = RoundedCornerShape(28.dp),
+                color = semantic.glassFillStrong,
+                shadowElevation = 12.dp,
+                border = BorderStroke(
+                    width = 1.2.dp,
+                    brush = Brush.linearGradient(
+                        listOf(
+                            semantic.glassBorderTop,
+                            semantic.glassBorderTop.copy(alpha = 0.45f),
+                            semantic.glassBorderBottom
+                        )
+                    )
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -319,25 +344,28 @@ fun AuthScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Choose your login portal and sign in securely with your Gmail account.",
+                            text = bi(
+                                "Choose your login portal and sign in securely with your Gmail account.",
+                                "अपना लॉगिन पोर्टल चुनें और अपने Gmail खाते से सुरक्षित साइन इन करें।"
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    // Admin / Employee Role Selector Toggle
+                    // Admin / Employee / Delivery Boy Role Selector Toggle
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                             .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         RoleTabButton(
                             selected = selectedPortal == StaffRole.ADMIN,
                             icon = Icons.Filled.AdminPanelSettings,
-                            label = "Admin Login",
+                            label = bi("Admin", "एडमिन"),
                             onClick = {
                                 selectedPortal = StaffRole.ADMIN
                                 errorMessage = null
@@ -349,7 +377,7 @@ fun AuthScreen(
                         RoleTabButton(
                             selected = selectedPortal == StaffRole.EMPLOYEE,
                             icon = Icons.Filled.Badge,
-                            label = "Employee Login",
+                            label = bi("Employee", "कर्मचारी"),
                             onClick = {
                                 selectedPortal = StaffRole.EMPLOYEE
                                 errorMessage = null
@@ -357,6 +385,18 @@ fun AuthScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("portal_employee_tab")
+                        )
+                        RoleTabButton(
+                            selected = selectedPortal == StaffRole.DELIVERY_BOY,
+                            icon = Icons.Filled.LocalShipping,
+                            label = bi("Delivery", "डिलीवरी"),
+                            onClick = {
+                                selectedPortal = StaffRole.DELIVERY_BOY
+                                errorMessage = null
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("portal_delivery_boy_tab")
                         )
                     }
 
@@ -375,37 +415,68 @@ fun AuthScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (selectedPortal == StaffRole.ADMIN) {
-                                        Icons.Filled.VerifiedUser
-                                    } else {
-                                        Icons.Filled.CloudDone
+                                    imageVector = when (selectedPortal) {
+                                        StaffRole.ADMIN -> Icons.Filled.VerifiedUser
+                                        StaffRole.DELIVERY_BOY -> Icons.Filled.LocalShipping
+                                        StaffRole.EMPLOYEE -> Icons.Filled.CloudDone
                                     },
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = if (selectedPortal == StaffRole.ADMIN) {
-                                        "Admin Portal Capabilities"
-                                    } else {
-                                        "Employee Portal Capabilities"
+                                    text = when (selectedPortal) {
+                                        StaffRole.ADMIN -> bi("Admin Portal Capabilities", "एडमिन पोर्टल सुविधाएँ")
+                                        StaffRole.DELIVERY_BOY -> bi("Delivery Boy Portal", "डिलीवरी बॉय पोर्टल")
+                                        StaffRole.EMPLOYEE -> bi("Employee Portal Capabilities", "कर्मचारी पोर्टल सुविधाएँ")
                                     },
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
                                 )
                             }
-                            val bullets = if (selectedPortal == StaffRole.ADMIN) {
-                                listOf(
-                                    "Add / suspend Employee & Admin Gmail accounts",
-                                    "Edit stock purchase/selling rates & delete records",
-                                    "Full Cloud Sync, CSV Exports & JSON Backup Restore"
+                            val bullets = when (selectedPortal) {
+                                StaffRole.ADMIN -> listOf(
+                                    bi(
+                                        "Add / suspend Admin, Employee & Delivery Boy Gmail accounts",
+                                        "एडमिन, कर्मचारी और डिलीवरी बॉय के Gmail खाते जोड़ें"
+                                    ),
+                                    bi(
+                                        "Manage Orders, Assign Delivery Boys & Rates",
+                                        "ऑर्डर, डिलीवरी बॉय असाइनमेंट और रेट मैनेज करें"
+                                    ),
+                                    bi(
+                                        "Full Cloud Sync, Reports, CSV & JSON Backup",
+                                        "क्लाउड सिंक, मासिक/दैनिक रिपोर्ट, CSV और JSON बैकअप"
+                                    )
                                 )
-                            } else {
-                                listOf(
-                                    "Create Orders, Print Invoices & update Dispatch status",
-                                    "Add Parties, Receive Payments & send WhatsApp reminders",
-                                    "Add Stock & Adjust Stock quantities in real time"
+                                StaffRole.DELIVERY_BOY -> listOf(
+                                    bi(
+                                        "View ONLY assigned deliveries (Party Name, Items & Quantity — No Prices)",
+                                        "केवल असाइन की गई डिलीवरी देखें (पार्टी नाम, आइटम व मात्रा — कोई रेट नहीं)"
+                                    ),
+                                    bi(
+                                        "Mark Item-wise Delivered or Return with Cash / Bill Sign + GPS Location",
+                                        "आइटम अनुसार डिलीवर या रिटर्न करें (कैश / बिल साइन + GPS लोकेशन अनिवार्य)"
+                                    ),
+                                    bi(
+                                        "Final Delivery automatically locks order as View-Only",
+                                        "फाइनल डिलीवरी के बाद ऑर्डर स्वतः View-Only लॉक हो जाता है"
+                                    )
+                                )
+                                StaffRole.EMPLOYEE -> listOf(
+                                    bi(
+                                        "Create Orders, Estimates & Download / Share PDFs",
+                                        "ऑर्डर, एस्टीमेट बनाएँ और PDF डाउनलोड / शेयर करें"
+                                    ),
+                                    bi(
+                                        "Add Parties, Items & update Delivery status",
+                                        "पार्टी और आइटम जोड़ें व डिलीवरी स्थिति अपडेट करें"
+                                    ),
+                                    bi(
+                                        "Track Pending Items & Day / Month Reports",
+                                        "पेंडिंग आइटम और दैनिक / मासिक रिपोर्ट देखें"
+                                    )
                                 )
                             }
                             bullets.forEach { item ->
@@ -479,7 +550,7 @@ fun AuthScreen(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = "Signing in with Google...",
+                                text = bi("Signing in with Google...", "Google से साइन इन हो रहा है..."),
                                 style = MaterialTheme.typography.titleSmall
                             )
                         } else {
@@ -499,10 +570,10 @@ fun AuthScreen(
                             }
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                text = if (selectedPortal == StaffRole.ADMIN) {
-                                    "Sign in with Gmail (Admin)"
-                                } else {
-                                    "Sign in with Gmail (Employee)"
+                                text = when (selectedPortal) {
+                                    StaffRole.ADMIN -> bi("Sign in with Gmail (Admin)", "Gmail से साइन इन (एडमिन)")
+                                    StaffRole.DELIVERY_BOY -> bi("Sign in with Gmail (Delivery Boy)", "Gmail से साइन इन (डिलीवरी बॉय)")
+                                    StaffRole.EMPLOYEE -> bi("Sign in with Gmail (Employee)", "Gmail से साइन इन (कर्मचारी)")
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
@@ -511,7 +582,10 @@ fun AuthScreen(
                     }
 
                     Text(
-                        text = "Your Admin or Employee role is automatically verified from BD Enterprises Indore's secure staff directory.",
+                        text = bi(
+                            "Your Admin, Employee, or Delivery Boy role is automatically verified from BD Enterprises Indore's secure staff directory.",
+                            "आपकी एडमिन, कर्मचारी या डिलीवरी बॉय भूमिका BD Enterprises इंदौर की सुरक्षित स्टाफ डायरेक्टरी से स्वतः सत्यापित होती है।"
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -580,12 +654,19 @@ fun AccessPendingScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                LanguageSwitcherPill(onDarkBackground = false)
+            }
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -614,7 +695,7 @@ fun AccessPendingScreen(
                         )
                     }
                     Text(
-                        text = "Staff Access Required",
+                        text = bi("Staff Access Required", "स्टाफ एक्सेस आवश्यक है"),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center
@@ -654,11 +735,11 @@ fun AccessPendingScreen(
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text("Checking Access...")
+                            Text(bi("Checking Access...", "एक्सेस जाँच रहे हैं..."))
                         } else {
                             Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Refresh Access")
+                            Text(bi("Refresh Access", "एक्सेस रिफ्रेश करें"))
                         }
                     }
                     OutlinedButton(
@@ -673,7 +754,7 @@ fun AccessPendingScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Switch Gmail / Sign Out")
+                        Text(bi("Switch Gmail / Sign Out", "Gmail बदलें / साइन आउट"))
                     }
                 }
             }
