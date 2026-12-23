@@ -64,6 +64,7 @@ import com.example.data.LocalAppLanguage
 import com.example.data.Order
 import com.example.data.bi
 import com.example.data.localizedLabel
+import com.example.data.sourcePiNumber
 import com.example.ui.theme.LocalAppThemePreset
 import com.example.ui.theme.LocalBdEntColors
 import com.example.ui.theme.MonoCodeSmall
@@ -99,6 +100,15 @@ fun PiOrdersScreen(
     val allPis = remember(state.orders, activeFirm) {
         state.orders.filter { it.isPurchaseOrder() && it.resolvedFirm(context) == activeFirm }
     }
+    val linkedOrdersByPi = remember(state.orders, activeFirm) {
+        state.orders
+            .filter { !it.isPurchaseOrder() && !it.isEstimate() && it.resolvedFirm(context) == activeFirm }
+            .mapNotNull { ord ->
+                val piNum = ord.sourcePiNumber().uppercase(Locale.ROOT)
+                if (piNum.isBlank()) null else piNum to ord
+            }
+            .groupBy({ it.first }, { it.second })
+    }
     val totalPiValue = remember(allPis) {
         allPis.sumOf { it.grandTotal }
     }
@@ -124,8 +134,8 @@ fun PiOrdersScreen(
             text = {
                 Text(
                     bi(
-                        "Convert ${target.orderNumber} (${target.partyName}) into a confirmed Sale Order?",
-                        "क्या ${target.orderNumber} (${target.partyName}) को कन्फर्म सेल ऑर्डर में बदलना है?"
+                        "Create a new Sale Order from ${target.orderNumber} (${target.partyName})? The PI stays separate and can be permanently deleted anytime without deleting the order.",
+                        "क्या ${target.orderNumber} (${target.partyName}) से नया सेल ऑर्डर बनाना है? PI अलग से रहेगा और बाद में ऑर्डर हटाए बिना केवल PI हमेशा के लिए डिलीट किया जा सकेगा।"
                     )
                 )
             },
@@ -151,12 +161,12 @@ fun PiOrdersScreen(
     piToDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { piToDelete = null },
-            title = { Text(bi("Delete PI?", "PI हटाएँ?")) },
+            title = { Text(bi("Permanently Delete PI?", "PI हमेशा के लिए हटाएँ?")) },
             text = {
                 Text(
                     bi(
-                        "Delete ${target.orderNumber} (${target.partyName})? This cannot be undone.",
-                        "क्या ${target.orderNumber} (${target.partyName}) को हटाना है? इसे वापस नहीं लाया जा सकता।"
+                        "Permanently delete ${target.orderNumber} (${target.partyName})? Only this PI will be deleted — any Sale Order created from it will NOT be deleted.",
+                        "क्या ${target.orderNumber} (${target.partyName}) को हमेशा के लिए हटाना है? केवल यही PI हटेगा — इससे बना हुआ ऑर्डर डिलीट नहीं होगा।"
                     )
                 )
             },
@@ -399,6 +409,23 @@ fun PiOrdersScreen(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    val linkedOrders = linkedOrdersByPi[pi.orderNumber.trim().uppercase(Locale.ROOT)].orEmpty()
+                                    if (linkedOrders.isNotEmpty()) {
+                                        val latestOrderNo = linkedOrders.last().orderNumber
+                                        Spacer(Modifier.height(4.dp))
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = semantic.successContainer
+                                        ) {
+                                            Text(
+                                                text = bi("Order Placed: $latestOrderNo", "ऑर्डर बन गया: $latestOrderNo"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = semantic.success,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
                                     val locLabel = pi.resolvedLocationGroup()?.localizedLabel(lang)
                                         ?: pi.orderLocation.takeIf { it.isNotBlank() }
                                     if (!locLabel.isNullOrBlank()) {

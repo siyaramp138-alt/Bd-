@@ -1105,7 +1105,7 @@ private fun StaffOrderMiniRow(
             }
             val metaParts = buildList {
                 if (!order.isEstimate() && !order.isPurchaseOrder()) {
-                    add("Status: ${order.resolvedStatus().label}")
+                    add("Status: ${order.effectiveOrderStatus().label}")
                 }
                 if (showOrderBy && order.createdByName.isNotBlank()) {
                     add("Order By: ${order.createdByName}")

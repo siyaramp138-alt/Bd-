@@ -417,8 +417,8 @@ fun BackupScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = bi(
-                            "This will merge and restore the following records into your BD Enterprises cloud ledger:",
-                            "यह निम्नलिखित रिकॉर्ड्स को आपके BD Enterprises क्लाउड खाते में मर्ज और रीस्टोर करेगा:"
+                            "This will merge and restore the following records into your BD Enterprises ledger:",
+                            "यह निम्नलिखित रिकॉर्ड्स को आपके BD Enterprises खाते में मर्ज और रीस्टोर करेगा:"
                         ),
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -961,25 +961,14 @@ fun BackupScreen(
                         )
                     }
                     if (access.isMainAdmin) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                Icons.Filled.CloudDone,
-                                contentDescription = null,
-                                tint = semantic.success,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = bi(
-                                    "Cloud Synced • ${state.parties.size} Parties • ${state.products.size} Items • ${state.orders.size} Orders",
-                                    "क्लाउड सिंक • ${state.parties.size} पार्टियाँ • ${state.products.size} आइटम • ${state.orders.size} ऑर्डर"
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                        Text(
+                            text = bi(
+                                "${state.parties.size} Parties • ${state.products.size} Items • ${state.orders.size} Orders",
+                                "${state.parties.size} पार्टियाँ • ${state.products.size} आइटम • ${state.orders.size} ऑर्डर"
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     if (!access.isMainAdmin) {
                         FlowRow(
@@ -1046,22 +1035,7 @@ fun BackupScreen(
             }
         }
 
-        // MAIN ADMIN ONLY: Supabase PostgreSQL & MySQL Cloud Sync & Backup Cards
-        if (access.isMainAdmin) {
-            item(key = "supabase_cloud_card_item") {
-                SupabaseCloudCard(
-                    state = state,
-                    onPulledBackup = { payload -> pendingRestorePreview = payload },
-                    onSnackbarMessage = onSnackbarMessage
-                )
-            }
-            item(key = "mysql_cloud_card_item") {
-                MysqlCloudCard(
-                    onPulledBackup = { payload -> pendingRestorePreview = payload },
-                    onSnackbarMessage = onSnackbarMessage
-                )
-            }
-        }
+        // Firebase, Appwrite & Google Drive sync run silently in the background (no UI cards shown).
 
         // ADMIN ONLY: Team & Staff Access Management (Second Admin / Employee Login Control)
         if (isAdmin) {

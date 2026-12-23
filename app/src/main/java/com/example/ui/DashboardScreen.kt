@@ -227,25 +227,25 @@ fun DashboardScreen(
     val pendingOrdersCount = remember(confirmedOrders, dashboardSplitFamilyMap, isAdmin) {
         confirmedOrders.count { order ->
             val fam = if (!isAdmin) dashboardSplitFamilyMap[order.splitFamilyKey()] else null
-            order.resolvedStatus() == OrderStatus.PENDING ||
+            order.effectiveOrderStatus() == OrderStatus.PENDING ||
                 order.strictPendingItemCount() > 0 ||
-                (fam != null && fam.splitOrders.any { it.resolvedStatus() == OrderStatus.PENDING || it.strictPendingItemCount() > 0 })
+                (fam != null && fam.splitOrders.any { it.effectiveOrderStatus() == OrderStatus.PENDING || it.strictPendingItemCount() > 0 })
         }
     }
     val dispatchedOrdersCount = remember(confirmedOrders, dashboardSplitFamilyMap, isAdmin) {
         confirmedOrders.count { order ->
             val fam = if (!isAdmin) dashboardSplitFamilyMap[order.splitFamilyKey()] else null
-            order.resolvedStatus() == OrderStatus.DISPATCHED ||
+            order.effectiveOrderStatus() == OrderStatus.DISPATCHED ||
                 order.dispatchedItemCount() > 0 ||
-                (fam != null && fam.splitOrders.any { it.resolvedStatus() == OrderStatus.DISPATCHED || it.dispatchedItemCount() > 0 })
+                (fam != null && fam.splitOrders.any { it.effectiveOrderStatus() == OrderStatus.DISPATCHED || it.dispatchedItemCount() > 0 })
         }
     }
     val notStockOrdersCount = remember(confirmedOrders, dashboardSplitFamilyMap, isAdmin) {
         confirmedOrders.count { order ->
             val fam = if (!isAdmin) dashboardSplitFamilyMap[order.splitFamilyKey()] else null
-            order.resolvedStatus() == OrderStatus.NOT_STOCK ||
+            order.effectiveOrderStatus() == OrderStatus.NOT_STOCK ||
                 order.notStockItemCount() > 0 ||
-                (fam != null && fam.splitOrders.any { it.resolvedStatus() == OrderStatus.NOT_STOCK || it.notStockItemCount() > 0 })
+                (fam != null && fam.splitOrders.any { it.effectiveOrderStatus() == OrderStatus.NOT_STOCK || it.notStockItemCount() > 0 })
         }
     }
 
@@ -902,7 +902,7 @@ fun DashboardScreen(
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
-                                            text = "${order.orderNumber} • ${order.orderLocation.ifBlank { order.resolvedStatus().localizedLabel(lang) }}",
+                                            text = "${order.orderNumber} • ${order.orderLocation.ifBlank { order.effectiveOrderStatus().localizedLabel(lang) }}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = secondaryInk,
                                             maxLines = 1,

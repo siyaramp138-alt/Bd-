@@ -259,7 +259,10 @@ internal fun SplitEntryMergeActionSection(
 
 /**
  * Compact, shortform-only "Party All Orders" card placed at the very bottom of the Order screen.
- * Each row shows ONLY: Date | Warehouse/Counter | Pending/Dispatch/Delivered | Order By (Staff).
+ * Automatically rolls over calendar history:
+ * - Current month: Date rows directly (Date | WH/Ctr | Status | Order By)
+ * - Completed months of current year: expandable Month folders
+ * - Completed previous years: expandable Year folders -> Month folders -> Date rows
  */
 @Composable
 internal fun PartyAllOrdersShortCard(
@@ -272,10 +275,175 @@ internal fun PartyAllOrdersShortCard(
     if (partyOrders.isEmpty()) return
 
     var expanded by remember(currentOrderId) { mutableStateOf(true) }
-    var showAllRows by remember(currentOrderId) { mutableStateOf(false) }
+    var clockMillis by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            clockMillis = System.currentTimeMillis()
+        }
+    }
+
+    val expandedMonthKeys = remember(currentOrderId) { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+    val expandedYearKeys = remember(currentOrderId) { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
+
+    val timeline = remember(partyOrders, clockMillis) {
+        buildAutoRolloverTimeline(partyOrders, clockMillis)
+    }
     val dateFmt = remember { SimpleDateFormat("dd MMM", Locale.ENGLISH) }
-    val visibleOrders = remember(partyOrders, showAllRows) {
-        if (showAllRows) partyOrders else partyOrders.take(12)
+
+    @Composable
+    fun CompactOrderRow(rowOrder: Order) {
+        val isCurrent = rowOrder.id == currentOrderId
+        val ts = if (rowOrder.orderDateMillis > 0L) {
+            rowOrder.orderDateMillis
+        } else {
+            rowOrder.createdAt?.toDate()?.time ?: 0L
+        }
+        val shortDate = if (ts > 0L) dateFmt.format(Date(ts)) else "--"
+        val shortOrigin = shortWarehouseOrCounterLabel(rowOrder)
+        val (statusText, statusBg, statusFg) = shortStatusBadge(rowOrder)
+        val shortStaff = rowOrder.createdByName.trim().ifBlank { "Staff" }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    if (isCurrent) Color(0xFFEFF6FF) else Color.Transparent,
+                    RoundedCornerShape(6.dp)
+                )
+                .clickable(enabled = !isCurrent) { onOpenOrder(rowOrder) }
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = shortDate,
+                fontSize = 11.sp,
+                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
+                color = ShortSlateDark,
+                maxLines = 1,
+                modifier = Modifier.width(50.dp)
+            )
+            Text(
+                text = shortOrigin,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = ShortSlateDark,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1.1f)
+                    .padding(end = 4.dp)
+            )
+            Box(modifier = Modifier.width(68.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = statusBg
+                ) {
+                    Text(
+                        text = statusText,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = statusFg,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+            Text(
+                text = shortStaff,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = ShortSlateMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp)
+            )
+        }
+    }
+
+    @Composable
+    fun ColumnLegendRow() {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFF8FAFC), RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Date", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ShortSlateMuted, modifier = Modifier.width(50.dp))
+            Text("WH / Ctr", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ShortSlateMuted, modifier = Modifier.weight(1.1f))
+            Text("Status", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ShortSlateMuted, modifier = Modifier.width(68.dp))
+            Text("Order By", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = ShortSlateMuted, modifier = Modifier.weight(1f))
+        }
+    }
+
+    @Composable
+    fun MonthFolderBlock(monthBucket: RolloverMonthBucket) {
+        val isMonthOpen = expandedMonthKeys[monthBucket.key] == true
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = Color(0xFFF8FAFC),
+            border = BorderStroke(1.dp, Color(0xFFDBEAFE)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 6.dp)
+                .testTag("party_history_month_${monthBucket.key}")
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { expandedMonthKeys[monthBucket.key] = !isMonthOpen }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = monthBucket.monthLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF1D4ED8)
+                        )
+                        Text(
+                            text = bi(
+                                "${monthBucket.orderCount} order${if (monthBucket.orderCount == 1) "" else "s"} • ${monthBucket.dayCount} day${if (monthBucket.dayCount == 1) "" else "s"}",
+                                "${monthBucket.orderCount} ऑर्डर • ${monthBucket.dayCount} दिन"
+                            ),
+                            fontSize = 10.sp,
+                            color = ShortSlateMuted
+                        )
+                    }
+                    Icon(
+                        imageVector = if (isMonthOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = null,
+                        tint = Color(0xFF1D4ED8),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                AnimatedVisibility(visible = isMonthOpen) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.White)
+                            .padding(horizontal = 4.dp, vertical = 4.dp)
+                    ) {
+                        ColumnLegendRow()
+                        val monthOrders = monthBucket.dateBuckets.flatMap { it.orders }.map { it.order }
+                        monthOrders.forEachIndexed { idx, rowOrder ->
+                            CompactOrderRow(rowOrder)
+                            if (idx < monthOrders.lastIndex) {
+                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Surface(
@@ -296,6 +464,7 @@ internal fun PartyAllOrdersShortCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(min = 48.dp)
                     .clickable { expanded = !expanded }
                     .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -340,139 +509,110 @@ internal fun PartyAllOrdersShortCard(
             }
 
             AnimatedVisibility(visible = expanded) {
-                Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                    // Compact column legend
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(Color(0xFFF8FAFC), RoundedCornerShape(8.dp))
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    // 1. Current Month (Daily Date entries)
+                    if (timeline.currentMonthDates.isNotEmpty()) {
                         Text(
-                            text = "Date",
+                            text = bi(
+                                "${timeline.currentMonthLabel} (Date-wise)",
+                                "${timeline.currentMonthLabel} (तारीख अनुसार)"
+                            ),
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = ShortSlateMuted,
-                            modifier = Modifier.width(50.dp)
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                         )
-                        Text(
-                            text = "WH / Ctr",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ShortSlateMuted,
-                            modifier = Modifier.weight(1.1f)
-                        )
-                        Text(
-                            text = "Status",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ShortSlateMuted,
-                            modifier = Modifier.width(68.dp)
-                        )
-                        Text(
-                            text = "Order By",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = ShortSlateMuted,
-                            modifier = Modifier.weight(1f)
-                        )
+                        ColumnLegendRow()
+                        val currentMonthOrders = timeline.currentMonthDates.flatMap { it.orders }.map { it.order }
+                        currentMonthOrders.forEachIndexed { idx, rowOrder ->
+                            CompactOrderRow(rowOrder)
+                            if (idx < currentMonthOrders.lastIndex) {
+                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                            }
+                        }
                     }
 
-                    visibleOrders.forEachIndexed { idx, rowOrder ->
-                        val isCurrent = rowOrder.id == currentOrderId
-                        val ts = if (rowOrder.orderDateMillis > 0L) {
-                            rowOrder.orderDateMillis
-                        } else {
-                            rowOrder.createdAt?.toDate()?.time ?: 0L
+                    // 2. Completed Months of Current Year (Auto-rolled into Month folders)
+                    if (timeline.completedMonthsCurrentYear.isNotEmpty()) {
+                        Text(
+                            text = bi("Completed Months (${timeline.currentYear})", "पिछले महीने (${timeline.currentYear})"),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ShortSlateMuted,
+                            modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                        )
+                        timeline.completedMonthsCurrentYear.forEach { monthBucket ->
+                            MonthFolderBlock(monthBucket)
                         }
-                        val shortDate = if (ts > 0L) dateFmt.format(Date(ts)) else "--"
-                        val shortOrigin = shortWarehouseOrCounterLabel(rowOrder)
-                        val (statusText, statusBg, statusFg) = shortStatusBadge(rowOrder)
-                        val shortStaff = rowOrder.createdByName.trim().ifBlank { "Staff" }
+                    }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    if (isCurrent) Color(0xFFEFF6FF) else Color.Transparent,
-                                    RoundedCornerShape(6.dp)
-                                )
-                                .clickable(enabled = !isCurrent) { onOpenOrder(rowOrder) }
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = shortDate,
-                                fontSize = 11.sp,
-                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
-                                color = ShortSlateDark,
-                                maxLines = 1,
-                                modifier = Modifier.width(50.dp)
-                            )
-                            Text(
-                                text = shortOrigin,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = ShortSlateDark,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                    // 3. Completed Previous Years (Auto-rolled into Year folders -> Month folders)
+                    if (timeline.completedYears.isNotEmpty()) {
+                        Text(
+                            text = bi("Previous Years", "पिछले साल"),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ShortSlateMuted,
+                            modifier = Modifier.padding(start = 4.dp, top = 6.dp)
+                        )
+                        timeline.completedYears.forEach { yearBucket ->
+                            val isYearOpen = expandedYearKeys[yearBucket.key] == true
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = Color(0xFFFEF3C7).copy(alpha = 0.45f),
+                                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f)),
                                 modifier = Modifier
-                                    .weight(1.1f)
-                                    .padding(end = 4.dp)
-                            )
-                            Box(modifier = Modifier.width(68.dp)) {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = statusBg
-                                ) {
-                                    Text(
-                                        text = statusText,
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = statusFg,
-                                        maxLines = 1,
-                                        softWrap = false
-                                    )
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp)
+                                    .testTag("party_history_year_${yearBucket.key}")
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .clickable { expandedYearKeys[yearBucket.key] = !isYearOpen }
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "${yearBucket.year}",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = Color(0xFFB45309)
+                                            )
+                                            Text(
+                                                text = bi(
+                                                    "${yearBucket.orderCount} orders • ${yearBucket.monthCount} months",
+                                                    "${yearBucket.orderCount} ऑर्डर • ${yearBucket.monthCount} महीने"
+                                                ),
+                                                fontSize = 10.sp,
+                                                color = ShortSlateMuted
+                                            )
+                                        }
+                                        Icon(
+                                            imageVector = if (isYearOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                            contentDescription = null,
+                                            tint = Color(0xFFB45309),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    AnimatedVisibility(visible = isYearOpen) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .background(Color.White)
+                                                .padding(horizontal = 6.dp, vertical = 4.dp)
+                                        ) {
+                                            yearBucket.monthBuckets.forEach { mb ->
+                                                MonthFolderBlock(mb)
+                                            }
+                                        }
+                                    }
                                 }
                             }
-                            Text(
-                                text = shortStaff,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = ShortSlateMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 4.dp)
-                            )
-                        }
-                        if (idx < visibleOrders.lastIndex) {
-                            HorizontalDivider(color = Color(0xFFF1F5F9))
-                        }
-                    }
-
-                    if (partyOrders.size > 12) {
-                        TextButton(
-                            onClick = { showAllRows = !showAllRows },
-                            contentPadding = PaddingValues(vertical = 2.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = if (showAllRows) {
-                                    bi("Show Less", "कम दिखाएं")
-                                } else {
-                                    bi(
-                                        "Show All ${partyOrders.size} Orders",
-                                        "सभी ${partyOrders.size} ऑर्डर देखें"
-                                    )
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2563EB)
-                            )
                         }
                     }
                 }
@@ -500,12 +640,14 @@ private fun shortWarehouseOrCounterLabel(order: Order): String {
 }
 
 private fun shortStatusBadge(order: Order): Triple<String, Color, Color> {
+    val effStatus = order.effectiveOrderStatus()
     return when {
-        order.isCancelled() -> Triple("Cancelled", Color(0xFFE2E8F0), Color(0xFF475569))
-        order.isDeliveredOrderRecord() -> Triple("Delivered", Color(0xFFDCFCE7), Color(0xFF15803D))
-        order.resolvedStatus() == OrderStatus.DISPATCHED || order.dispatchedItemCount() > 0 ->
+        effStatus == OrderStatus.CANCELLED -> Triple("Cancelled", Color(0xFFE2E8F0), Color(0xFF475569))
+        effStatus == OrderStatus.DELIVERED || order.isDeliveredOrderRecord() ->
+            Triple("Delivered", Color(0xFFDCFCE7), Color(0xFF15803D))
+        effStatus == OrderStatus.DISPATCHED || order.dispatchedItemCount() > 0 ->
             Triple("Dispatch", Color(0xFFFEF3C7), Color(0xFFB45309))
-        order.resolvedStatus() == OrderStatus.NOT_STOCK ->
+        effStatus == OrderStatus.NOT_STOCK ->
             Triple("Not Stock", Color(0xFFF3E8FF), Color(0xFF7C3AED))
         else -> Triple("Pending", Color(0xFFFEE2E2), Color(0xFFDC2626))
     }

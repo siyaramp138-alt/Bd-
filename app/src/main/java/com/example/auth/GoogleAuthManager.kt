@@ -446,8 +446,8 @@ fun AuthScreen(
                                         "ऑर्डर, डिलीवरी बॉय असाइनमेंट और रेट मैनेज करें"
                                     ),
                                     bi(
-                                        "Full Cloud Sync, Reports, CSV & JSON Backup",
-                                        "क्लाउड सिंक, मासिक/दैनिक रिपोर्ट, CSV और JSON बैकअप"
+                                        "Reports, CSV & JSON Backup",
+                                        "मासिक/दैनिक रिपोर्ट, CSV और JSON बैकअप"
                                     )
                                 )
                                 StaffRole.DELIVERY_BOY -> listOf(

@@ -713,11 +713,7 @@ fun CreateOrderScreen(
                 }
             } else if (initialProducts.isNotEmpty()) {
                 initialProducts.forEachIndexed { index, prod ->
-                    val defaultRate = if (initialDocType == OrderDocumentType.PURCHASE_ORDER && prod.purchaseRate > 0.0) {
-                        prod.purchaseRate
-                    } else {
-                        prod.sellingRate
-                    }
+                    val defaultRate = prod.sellingRate
                     add(
                         DraftLineItem(
                             uid = (index + 1).toLong(),
@@ -965,11 +961,7 @@ fun CreateOrderScreen(
                     val newQty = existing.qty + 1.0
                     draftItems[existingIdx] = existing.copy(quantityText = BdEntFormatter.formatQty(newQty))
                 } else {
-                    val autoRate = if (isPurchaseOrder && product.purchaseRate > 0.0) {
-                        product.purchaseRate
-                    } else {
-                        product.sellingRate
-                    }
+                    val autoRate = product.sellingRate
                     val autoGstText = when {
                         gstBillingMode == CreateOrderGstMode.NO_GST -> ""
                         selectedOrderGstSlab != null -> selectedOrderGstSlab?.takeIf { it > 0 }?.toString() ?: ""
@@ -1296,8 +1288,8 @@ fun CreateOrderScreen(
                         ) {
                             Text(
                                 text = bi(
-                                    "PI mode — Create supplier PI with GST, transport & pending items tracking.",
-                                    "PI मोड — GST, ट्रांसपोर्ट और पेंडिंग आइटम ट्रैकिंग के साथ सप्लायर PI बनाएं।"
+                                    "PI mode — Share Proforma Invoice first and convert to a Sale Order anytime.",
+                                    "PI मोड — पहले प्रोफॉर्मा इनवॉइस (PI) शेयर करें और कभी भी सेल ऑर्डर में बदलें।"
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = semantic.purchase,
@@ -1372,13 +1364,7 @@ fun CreateOrderScreen(
                                     onValueChange = {},
                                     readOnly = true,
                                     label = {
-                                        Text(
-                                            if (isPurchaseOrder) {
-                                                bi("Party Name / Supplier *", "पार्टी का नाम / सप्लायर *")
-                                            } else {
-                                                bi("Party Name *", "पार्टी का नाम *")
-                                            }
-                                        )
+                                        Text(bi("Party Name *", "पार्टी का नाम *"))
                                     },
                                     placeholder = {
                                         Text(bi("Tap to search & select party", "पार्टी खोजें और चुनें"))
@@ -1450,9 +1436,9 @@ fun CreateOrderScreen(
                             }
                         }
 
-                        // Location Group (Hidden for Sale Estimates — warehouse is assigned item-wise after creating the estimate)
+                        // Location Group (Hidden for Sale Estimates & PI — warehouse is assigned after creating/converting)
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (!isEstimate) {
+                            if (!isEstimate && !isPurchaseOrder) {
                                 Text(
                                     text = bi("Location Group *", "लोकेशन ग्रुप *"),
                                     style = MaterialTheme.typography.labelMedium,
@@ -2091,11 +2077,7 @@ fun CreateOrderScreen(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = if (isPurchaseOrder) {
-                                    bi("Item purchase rate auto-fills when selected.", "चुनने पर आइटम की खरीद दर अपने-आप भर जाएगी।")
-                                } else {
-                                    bi("Item selling rate auto-fills when selected.", "चुनने पर आइटम की बिक्री दर अपने-आप भर जाएगी।")
-                                },
+                                text = bi("Item selling rate auto-fills when selected.", "चुनने पर आइटम की बिक्री दर अपने-आप भर जाएगी।"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
@@ -2269,7 +2251,7 @@ fun CreateOrderScreen(
                             }
 
                             // Preserve Edit-mode item delivery status & Sent Qty controls when editing an active order
-                            if (isEditing && !isEstimate && canDeliverOrder) {
+                            if (isEditing && !isEstimate && !isPurchaseOrder && canDeliverOrder) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -2684,11 +2666,7 @@ fun CreateOrderScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = if (isPurchaseOrder) {
-                                        bi("Item purchase rate auto-fills when selected.", "चुनने पर आइटम की खरीद दर अपने-आप भर जाएगी।")
-                                    } else {
-                                        bi("Item selling rate auto-fills when selected.", "चुनने पर आइटम की बिक्री दर अपने-आप भर जाएगी।")
-                                    },
+                                    text = bi("Item selling rate auto-fills when selected.", "चुनने पर आइटम की बिक्री दर अपने-आप भर जाएगी।"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -3051,7 +3029,7 @@ fun CreateOrderScreen(
                                 Text(
                                     when (documentType) {
                                         OrderDocumentType.ESTIMATE -> bi("Estimate Terms / Notes (Optional)", "एस्टीमेट शर्तें / नोट्स (वैकल्पिक)")
-                                        OrderDocumentType.PURCHASE_ORDER -> bi("PI / Supplier Notes (Optional)", "PI / सप्लायर नोट्स (वैकल्पिक)")
+                                        OrderDocumentType.PURCHASE_ORDER -> bi("PI Terms / Notes (Optional)", "PI शर्तें / नोट्स (वैकल्पिक)")
                                         OrderDocumentType.DELIVERY_NOTE -> bi("Delivery / Receiver Notes (Optional)", "डिलीवरी / रिसीवर नोट्स (वैकल्पिक)")
                                         OrderDocumentType.ORDER -> bi("Order / Delivery Notes (Optional)", "ऑर्डर / डिलीवरी नोट्स (वैकल्पिक)")
                                     }
@@ -3170,7 +3148,7 @@ fun CreateOrderScreen(
                             validationError = biText(lang, "Every line item must have quantity greater than 0.", "हर आइटम की मात्रा 0 से अधिक होनी चाहिए।")
                             return@Button
                         }
-                        if (!isEstimate && !isBootstrapOwner && selectedLocationGroup !in availableLocationGroups) {
+                        if (!isEstimate && !isPurchaseOrder && !isBootstrapOwner && selectedLocationGroup !in availableLocationGroups) {
                             validationError = biText(
                                 lang,
                                 "You do not have permission for this location group. Contact your Admin.",
@@ -3179,7 +3157,7 @@ fun CreateOrderScreen(
                             return@Button
                         }
                         // Keep Warehouse strictly separate from Party Address
-                        val formattedLocation = if (isEstimate) {
+                        val formattedLocation = if (isEstimate || isPurchaseOrder) {
                             ""
                         } else {
                             selectedLocationGroup.label
@@ -3193,13 +3171,13 @@ fun CreateOrderScreen(
                         )
                         OrderPhotoHelper.deleteDraftPhotosCache(draftPhotoCachePaths)
                         val returningOrder = isReturningOrderToEstimate || isReturningOrderToPi
-                        val submittedItems = if (returningOrder || isEstimate) {
+                        val submittedItems = if (returningOrder || isEstimate || isPurchaseOrder) {
                             validLineItems.map { it.copy(delivered = false, deliveredQty = 0.0, dispatched = false, notStock = false) }
                         } else {
                             validLineItems
                         }
                         val submittedStatus = when {
-                            isEstimate || returningOrder || !canDeliverOrder -> OrderStatus.PENDING
+                            isEstimate || isPurchaseOrder || returningOrder || !canDeliverOrder -> OrderStatus.PENDING
                             submittedItems.all { it.delivered } -> OrderStatus.DELIVERED
                             submittedItems.all { !it.delivered && it.notStock } -> OrderStatus.NOT_STOCK
                             submittedItems.all { it.delivered || it.dispatched } -> OrderStatus.DISPATCHED

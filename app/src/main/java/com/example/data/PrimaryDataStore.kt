@@ -34,50 +34,38 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Dual Real-Time Data Engine for BD Enterprises Indore (Firebase Firestore + Supabase PostgreSQL).
+ * Primary Real-Time Data Engine for BD Enterprises Indore (Firebase Firestore + Google Drive Backup).
  *
- * - Runs **BOTH Firebase Firestore AND Supabase PostgreSQL simultaneously in real time**:
- *   - Real-time Firebase Firestore snapshot listeners via [FirestoreDualBridge] (named DB `R.string.firestore_database_id`).
- *   - Real-time Supabase Postgres Changes WebSocket via [SupabaseRealtimeClient] + automatic fallback polling via [SupabaseClient].
- *   - Atomic on-device JSON cache (`bd_ent_primary_store.json`) for instant startup & offline durability.
- * - Every write & delete updates the UI immediately and mirrors concurrently to BOTH Firebase & Supabase.
- * - Conflict-safe merging by record timestamp with short-lived deletion tombstones prevents data loss or resurrection.
- * - Quota-resilient: if Firebase hits `RESOURCE_EXHAUSTED`, Supabase + local store keep running live without errors;
- *   if Supabase is unconfigured or offline, Firebase Firestore keeps running live.
+ * - Real-time Firebase Firestore snapshot listeners via [FirestoreDualBridge] (named DB `R.string.firestore_database_id`).
+ * - Atomic on-device JSON cache (`bd_ent_primary_store.json`) for instant startup & offline durability.
+ * - Optional Google Drive backup sync via [GoogleDriveSyncManager] (`drive.file` least-privilege scope).
+ * - Every write & delete updates the UI immediately and mirrors to Firebase.
+ * - Conflict-safe merging by record timestamp with deletion tombstones prevents data loss or resurrection.
+ * - Quota-resilient: if Firebase hits `RESOURCE_EXHAUSTED`, local cache stays active without crashing.
  */
 object PrimaryDataStore {
     private const val TAG = "PrimaryDataStore"
     private const val STORE_FILE_NAME = "bd_ent_primary_store.json"
-    private const val FAST_POLL_INTERVAL_MS = 12_000L
     private const val DELETE_RETRY_INTERVAL_MS = 12_000L
-    private const val FULL_POLL_EVERY_N_TICKS = 5
     private const val MAX_TOMBSTONES = 20_000
     private const val STALE_PURGE_COOLDOWN_MS = 30_000L
     private const val LOCAL_UPSERT_GRACE_MS = 60_000L
 
     data class DualDeleteResult(
         val firebaseOk: Boolean,
-        val supabaseOk: Boolean,
-        val firebaseError: String? = null,
-        val supabaseError: String? = null,
-        val mysqlOk: Boolean = true,
-        val mysqlError: String? = null
+        val firebaseError: String? = null
     ) {
-        val bothOk: Boolean get() = firebaseOk && supabaseOk && mysqlOk
+        val bothOk: Boolean get() = firebaseOk
     }
 
     private data class PendingCloudDelete(
         val collection: String,
         val id: String,
-        val needsFirebase: Boolean,
-        val needsSupabase: Boolean,
-        val needsMysql: Boolean = false
+        val needsFirebase: Boolean
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val persistMutex = Mutex()
-    private val syncMutex = Mutex()
-    private val mysqlSyncMutex = Mutex()
     private val deletionTombstones = ConcurrentHashMap<String, Long>()
     private val permanentDeletedProductIds = ConcurrentHashMap.newKeySet<String>()
     private val permanentDeletedProductNameKeys = ConcurrentHashMap.newKeySet<String>()
@@ -85,9 +73,8 @@ object PrimaryDataStore {
     private val lastStalePurgeAttempt = ConcurrentHashMap<String, Long>()
     private val recentLocalUpserts = ConcurrentHashMap<String, Long>()
     private val pendingFirebaseOrderIds = ConcurrentHashMap.newKeySet<String>()
+    private val pendingFirebaseAssignmentIds = ConcurrentHashMap.newKeySet<String>()
     private val firebaseServerIds = ConcurrentHashMap<String, Set<String>>()
-    private val supabaseServerIds = ConcurrentHashMap<String, Set<String>>()
-    private val mysqlServerIds = ConcurrentHashMap<String, Set<String>>()
 
     @Volatile
     private var lastOrderServerRefreshMs: Long = 0L
@@ -152,32 +139,21 @@ object PrimaryDataStore {
     private val _deletedEntries = MutableStateFlow<List<DeletedEntry>>(emptyList())
     val deletedEntries: StateFlow<List<DeletedEntry>> = _deletedEntries.asStateFlow()
 
-    // --- DUAL ENGINE LIVE STATUS FLOWS ---
+    // --- CLOUD ENGINE LIVE STATUS FLOWS ---
 
     val firebaseLive: StateFlow<Boolean> = FirestoreDualBridge.firebaseLive
     val firebaseStatus: StateFlow<CloudSyncStatus> = FirestoreDualBridge.firebaseStatus
     val firebaseQuotaExceeded: StateFlow<Boolean> = FirestoreDualBridge.firebaseQuotaExceeded
     val lastFirebaseError: StateFlow<String?> = FirestoreDualBridge.lastFirebaseError
-    val supabaseRealtimeConnected: StateFlow<Boolean> = SupabaseRealtimeClient.isConnected
-
-    private val _supabaseLive = MutableStateFlow(false)
-    val supabaseLive: StateFlow<Boolean> = _supabaseLive.asStateFlow()
-
-    private val _supabaseStatus = MutableStateFlow(
-        if (SupabaseConfig.isConfigured) CloudSyncStatus.CONNECTING else CloudSyncStatus.OFFLINE_CACHE
-    )
-    val supabaseStatus: StateFlow<CloudSyncStatus> = _supabaseStatus.asStateFlow()
-
-    private val _lastSupabaseError = MutableStateFlow<String?>(null)
-    val lastSupabaseError: StateFlow<String?> = _lastSupabaseError.asStateFlow()
-
-    private val _mysqlLive = MutableStateFlow(false)
-    val mysqlLive: StateFlow<Boolean> = _mysqlLive.asStateFlow()
-
-    private val _mysqlStatus = MutableStateFlow(
-        if (MysqlConfig.isConfigured) CloudSyncStatus.CONNECTING else CloudSyncStatus.OFFLINE_CACHE
-    )
-    val mysqlStatus: StateFlow<CloudSyncStatus> = _mysqlStatus.asStateFlow()
+    val driveLive: StateFlow<Boolean> = GoogleDriveSyncManager.driveLive
+    val driveNeedsReconnect: StateFlow<Boolean> = GoogleDriveSyncManager.needsReconnect
+    val supabaseConfigured: StateFlow<Boolean> = SupabaseSyncBridge.supabaseConfigured
+    val supabaseLive: StateFlow<Boolean> = SupabaseSyncBridge.supabaseLive
+    val supabaseStatus: StateFlow<CloudSyncStatus> = SupabaseSyncBridge.supabaseStatus
+    val lastSupabaseError: StateFlow<String?> = SupabaseSyncBridge.lastSupabaseError
+    val appwriteLive: StateFlow<Boolean> = AppwriteSyncBridge.appwriteLive
+    val appwriteStatus: StateFlow<CloudSyncStatus> = AppwriteSyncBridge.appwriteStatus
+    val lastAppwriteError: StateFlow<String?> = AppwriteSyncBridge.lastAppwriteError
 
     private val _syncStatus = MutableStateFlow(CloudSyncStatus.CONNECTING)
     val syncStatus: StateFlow<CloudSyncStatus> = _syncStatus.asStateFlow()
@@ -185,7 +161,7 @@ object PrimaryDataStore {
     private val _hasPendingLocalWrites = MutableStateFlow(false)
     val hasPendingLocalWrites: StateFlow<Boolean> = _hasPendingLocalWrites.asStateFlow()
 
-    private val _hasPendingMysqlWrites = MutableStateFlow(false)
+    private val _hasPendingFirebaseWrites = MutableStateFlow(false)
 
     private val _lastCloudSyncMillis = MutableStateFlow(0L)
     val lastCloudSyncMillis: StateFlow<Long> = _lastCloudSyncMillis.asStateFlow()
@@ -204,8 +180,8 @@ object PrimaryDataStore {
         if (appContext == null) {
             appContext = ctx
         }
-        SupabaseConfig.init(ctx)
         FirestoreDualBridge.initContext(ctx)
+        GoogleDriveSyncManager.loadMetadata(ctx)
         if (initJob != null) return
         synchronized(this) {
             if (initJob != null) return
@@ -214,20 +190,6 @@ object PrimaryDataStore {
                 _initialized.value = true
                 startDeleteRetryMonitor()
                 refreshCombinedStatus()
-                // Kick off initial cloud pulls in a detached coroutine so awaitInitialized()
-                // returns immediately after local cache loads and never blocks app startup.
-                scope.launch {
-                    if (SupabaseConfig.isConfigured) {
-                        syncWithSupabase(forceFullPull = true)
-                    }
-                    if (MysqlConfig.isConfigured) {
-                        syncWithMysql(forceFullPull = true)
-                    }
-                    if (SupabaseConfig.isConfigured || MysqlConfig.isConfigured) {
-                        startBackgroundPolling()
-                    }
-                    refreshCombinedStatus()
-                }
             }
         }
     }
@@ -238,8 +200,7 @@ object PrimaryDataStore {
     }
 
     /**
-     * Starts real-time streams on BOTH Firebase Firestore and Supabase PostgreSQL
-     * for the signed-in user session.
+     * Starts real-time streams on Firebase Firestore for the signed-in user session.
      */
     fun startRealtimeSession(
         context: Context,
@@ -268,6 +229,50 @@ object PrimaryDataStore {
             }
         }
         startDeleteRetryMonitor()
+        // Start standalone Google Drive realtime loop immediately (works even without Firebase)
+        GoogleDriveSyncManager.startRealtimeLoop(context.applicationContext)
+        // Start Supabase real-time mirror (gracefully skips if SUPABASE_ANON_KEY is not configured yet)
+        try {
+            SupabaseSyncBridge.startRealtimeSession(
+                uid = uid,
+                email = Firebase.auth.currentUser?.email.orEmpty(),
+                role = role,
+                canViewPriceList = canViewPriceList,
+                onSnapshot = { snap ->
+                    mergeCloudSnapshot(snap, isAuthoritativeServer = false)
+                    schedulePersist(notifyDrive = false)
+                    refreshCombinedStatus()
+                },
+                onStatusChanged = {
+                    refreshCombinedStatus()
+                }
+            )
+        } catch (ex: Exception) {
+            Log.w(TAG, "Supabase mirror start failed: ${ex.message}")
+        } catch (err: LinkageError) {
+            Log.w(TAG, "Supabase mirror linkage error: ${err.message}")
+        }
+        // Start Appwrite Databases real-time mirror (endpoint & project ID configured in AppwriteSyncBridge)
+        try {
+            AppwriteSyncBridge.startRealtimeSession(
+                uid = uid,
+                email = Firebase.auth.currentUser?.email.orEmpty(),
+                role = role,
+                canViewPriceList = canViewPriceList,
+                onSnapshot = { snap ->
+                    mergeCloudSnapshot(snap, isAuthoritativeServer = false)
+                    schedulePersist(notifyDrive = false)
+                    refreshCombinedStatus()
+                },
+                onStatusChanged = {
+                    refreshCombinedStatus()
+                }
+            )
+        } catch (ex: Exception) {
+            Log.w(TAG, "Appwrite mirror start failed: ${ex.message}")
+        } catch (err: LinkageError) {
+            Log.w(TAG, "Appwrite mirror linkage error: ${err.message}")
+        }
         // 1. Start Firebase Firestore real-time listeners (role-scoped per firestore.rules)
         FirestoreDualBridge.startListeners(
             context = context.applicationContext,
@@ -414,6 +419,9 @@ object PrimaryDataStore {
                         firebaseServerIds["orders"] = items.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
                         reconcileMissingFromBothClouds("orders")
                     }
+                    if (!isDeliveryBoySession && !fromCache && !quotaExceeded && pendingFirebaseOrderIds.isNotEmpty()) {
+                        scope.launch { retryPendingFirebaseOrders() }
+                    }
                     if (!isDeliveryBoySession && !fromCache && !quotaExceeded && pendingCloudDeletes.values.any { it.needsFirebase }) {
                         scope.launch { flushPendingDeletes() }
                     }
@@ -559,26 +567,6 @@ object PrimaryDataStore {
             }
         )
 
-        // 2. Start Supabase Realtime WebSocket + polling fallback when configured
-        if (SupabaseConfig.isConfigured) {
-            SupabaseRealtimeClient.start { change ->
-                scope.launch {
-                    applySupabaseRealtimeEvent(change)
-                }
-            }
-            scope.launch {
-                syncWithSupabase(forceFullPull = true)
-            }
-        }
-        // 3. Start MySQL live sync when configured
-        if (MysqlConfig.isConfigured) {
-            scope.launch {
-                syncWithMysql(forceFullPull = true)
-            }
-        }
-        if (SupabaseConfig.isConfigured || MysqlConfig.isConfigured) {
-            startBackgroundPolling()
-        }
         refreshCombinedStatus()
     }
 
@@ -588,6 +576,12 @@ object PrimaryDataStore {
      * instead of re-downloading the entire historical orders collection on every resume.
      */
     fun refreshOrdersFromServerAsync(force: Boolean = false) {
+        val ctx = appContext
+        if (ctx != null) {
+            GoogleDriveSyncManager.triggerImmediateSyncCheck(ctx)
+        }
+        SupabaseSyncBridge.triggerImmediatePull(fullPull = force)
+        AppwriteSyncBridge.triggerImmediatePull()
         val now = System.currentTimeMillis()
         if (!force && now - lastOrderServerRefreshMs < 30_000L) return
         if (FirestoreDualBridge.firebaseQuotaExceeded.value) return
@@ -595,11 +589,16 @@ object PrimaryDataStore {
         val role = activeSessionRole ?: return
         lastOrderServerRefreshMs = now
         val maxKnownUpdatedMs = if (role == StaffRole.ADMIN && _orders.value.size >= 15) {
-            _orders.value.maxOfOrNull { tsMillis(it.updatedAt, it.createdAt) } ?: 0L
+            val settledOrders = _orders.value.filterNot { it.id in pendingFirebaseOrderIds }
+            val rawMax = settledOrders.maxOfOrNull { tsMillis(it.updatedAt, it.createdAt) } ?: 0L
+            minOf(rawMax, now)
         } else {
             0L
         }
         scope.launch(Dispatchers.IO) {
+            if (pendingFirebaseOrderIds.isNotEmpty()) {
+                runCatching { retryPendingFirebaseOrders() }
+            }
             FirestoreDualBridge.pullServerOrdersOnly(
                 uid = uid,
                 role = role,
@@ -609,7 +608,16 @@ object PrimaryDataStore {
                     mergeOrders(serverOrders, isAuthoritativeServer = true)
                     schedulePersist()
                 }
-                if (role == StaffRole.ADMIN && maxKnownUpdatedMs <= 0L) {
+                if (role == StaffRole.DELIVERY_BOY) {
+                    val liveIds = serverOrders.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
+                    var prunedAny = false
+                    _orders.value.map { it.id }.forEach { localId ->
+                        if (localId.isNotBlank() && localId !in liveIds && !isWithinLocalUpsertGrace("orders", localId)) {
+                            if (removeFromLocalState("orders", localId)) prunedAny = true
+                        }
+                    }
+                    if (prunedAny) schedulePersist()
+                } else if (role == StaffRole.ADMIN && maxKnownUpdatedMs <= 0L) {
                     firebaseServerIds["orders"] = serverOrders.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
                 }
                 refreshCombinedStatus()
@@ -619,7 +627,9 @@ object PrimaryDataStore {
 
     fun stopRealtimeSession() {
         FirestoreDualBridge.stopListeners()
-        SupabaseRealtimeClient.stop()
+        GoogleDriveSyncManager.stopRealtimeLoop()
+        SupabaseSyncBridge.stopRealtimeSession()
+        AppwriteSyncBridge.stopRealtimeSession()
         pollJob?.cancel()
         pollJob = null
         deleteRetryJob?.cancel()
@@ -627,36 +637,42 @@ object PrimaryDataStore {
         reconnectFlushJob?.cancel()
         reconnectFlushJob = null
         firebaseServerIds.clear()
-        supabaseServerIds.clear()
-        mysqlServerIds.clear()
         activeSessionRole = null
         activeSessionIsMainAdmin = false
         _deletedEntries.value = emptyList()
         refreshCombinedStatus()
     }
 
+    fun onDriveStatusChanged() {
+        refreshCombinedStatus()
+    }
+
     private fun refreshCombinedStatus() {
         val fbLive = FirestoreDualBridge.firebaseLive.value
-        val sbLive = _supabaseLive.value || SupabaseRealtimeClient.isConnected.value
-        val myLive = _mysqlLive.value
-        if (SupabaseRealtimeClient.isConnected.value && !_supabaseLive.value) {
-            _supabaseLive.value = true
-            _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-        }
-        val anyLive = fbLive || sbLive || myLive
-        val pending = _hasPendingLocalWrites.value || _hasPendingMysqlWrites.value
+        val driveLiveNow = GoogleDriveSyncManager.driveLive.value
+        val supabaseLiveNow = SupabaseSyncBridge.supabaseLive.value
+        val appwriteLiveNow = AppwriteSyncBridge.appwriteLive.value
+        val anyLive = fbLive || driveLiveNow || supabaseLiveNow || appwriteLiveNow
+        val fbQuota = FirestoreDualBridge.firebaseQuotaExceeded.value
+        val fbPending = (!fbQuota || !(driveLiveNow || supabaseLiveNow || appwriteLiveNow)) && (_hasPendingFirebaseWrites.value || pendingFirebaseOrderIds.isNotEmpty())
+        val drivePending = GoogleDriveSyncManager.hasPendingDriveWrites.value
+        val anyPending = if ((driveLiveNow || supabaseLiveNow || appwriteLiveNow) && !fbLive) drivePending else (fbPending || drivePending)
+        _hasPendingLocalWrites.value = anyPending
         _isUsingLocalCache.value = !anyLive
         _syncStatus.value = when {
-            pending -> CloudSyncStatus.SYNCING_CHANGES
+            anyPending -> CloudSyncStatus.SYNCING_CHANGES
             anyLive -> CloudSyncStatus.LIVE_SYNCED
             FirestoreDualBridge.firebaseStatus.value == CloudSyncStatus.CONNECTING ||
-                (SupabaseConfig.isConfigured && _supabaseStatus.value == CloudSyncStatus.CONNECTING) ||
-                (MysqlConfig.isConfigured && _mysqlStatus.value == CloudSyncStatus.CONNECTING) -> CloudSyncStatus.CONNECTING
+                SupabaseSyncBridge.supabaseStatus.value == CloudSyncStatus.CONNECTING ||
+                AppwriteSyncBridge.appwriteStatus.value == CloudSyncStatus.CONNECTING -> CloudSyncStatus.CONNECTING
             else -> CloudSyncStatus.OFFLINE_CACHE
         }
         val latest = maxOf(
             _lastCloudSyncMillis.value,
-            FirestoreDualBridge.lastFirebaseSyncMillis.value
+            FirestoreDualBridge.lastFirebaseSyncMillis.value,
+            GoogleDriveSyncManager.lastSyncMillis.value,
+            SupabaseSyncBridge.lastSupabaseSyncMillis.value,
+            AppwriteSyncBridge.lastAppwriteSyncMillis.value
         )
         if (latest > _lastCloudSyncMillis.value) {
             _lastCloudSyncMillis.value = latest
@@ -675,6 +691,14 @@ object PrimaryDataStore {
         staff = _staff.value.filterNot { isRecentlyDeleted("staff", it.email.trim().lowercase(Locale.ROOT)) },
         chatMessages = _chatMessages.value.filterNot { isRecentlyDeleted("chat_messages", it.id) }
     )
+
+    fun currentCatalogFolders(): List<CatalogFolder> =
+        _catalogFolders.value.filterNot { isRecentlyDeleted("catalog_folders", it.effectiveId()) }
+
+    fun currentDeletionTombstonesForDrive(): Map<String, Long> =
+        deletionTombstones.entries
+            .filterNot { it.key.startsWith("orders:") }
+            .associate { it.key to it.value }
 
     // --- PERMANENT DELETION TOMBSTONES & CLOUD DELETE QUEUE ---
 
@@ -839,73 +863,23 @@ object PrimaryDataStore {
         }
         markDeleted(collection, id)
         removeFromLocalState(collection, id)
-        if (SupabaseConfig.isConfigured || MysqlConfig.isConfigured) {
-            val key = "$collection:$id"
-            val existing = pendingCloudDeletes[key]
-            pendingCloudDeletes[key] = PendingCloudDelete(
-                collection = collection,
-                id = id,
-                needsFirebase = existing?.needsFirebase ?: false,
-                needsSupabase = SupabaseConfig.isConfigured,
-                needsMysql = MysqlConfig.isConfigured
-            )
-            scope.launch { performCloudDelete(collection, id) }
-        }
         schedulePersist()
-    }
-
-    private fun handleRemoteSupabaseDeletion(collection: String, rawId: String) {
-        if (collection == "item_group_photos") return
-        val id = normalizeEntityId(collection, rawId)
-        if (id.isBlank()) return
-        if (isWithinLocalUpsertGrace(collection, id)) {
-            Log.w(TAG, "Ignoring remote Supabase deletion for $collection/$id during local upsert grace window")
-            return
-        }
-        markDeleted(collection, id)
-        removeFromLocalState(collection, id)
-        val key = "$collection:$id"
-        val existing = pendingCloudDeletes[key]
-        pendingCloudDeletes[key] = PendingCloudDelete(
-            collection = collection,
-            id = id,
-            needsFirebase = true,
-            needsSupabase = existing?.needsSupabase ?: false,
-            needsMysql = MysqlConfig.isConfigured
-        )
-        schedulePersist()
-        scope.launch { performCloudDelete(collection, id) }
     }
 
     /**
-     * Reconciles cross-device permanent deletions:
-     * - When BOTH Firebase and Supabase report full authoritative snapshots, any local record
-     *   absent from BOTH clouds (and not created locally in the last 60s) was permanently deleted
-     *   elsewhere, so prune it locally and tombstone it.
-     * - When Supabase is not configured (Firebase-only mode), prune local records absent from
-     *   Firebase's full server snapshot (excluding 60s local upsert grace window).
+     * Reconciles cross-device permanent deletions against Firebase Firestore's full authoritative snapshot.
+     * Respects the Order Protection Law (orders are never auto-pruned by reconciliation).
      */
     private fun reconcileMissingFromBothClouds(collection: String) {
         // LAW: Orders and Delivered Orders must NEVER be auto-pruned or auto-deleted by cloud sync
         // reconciliation (protects against offline delays, partial snapshots, or backend glitches).
         if (collection == "orders") return
         if (collection == "item_group_photos" || collection == "chat_messages" || collection == "stock_movements") return
-        if (_hasPendingLocalWrites.value) return
+        if (_hasPendingFirebaseWrites.value || pendingFirebaseOrderIds.isNotEmpty()) return
         if (FirestoreDualBridge.firebaseQuotaExceeded.value) return
         if (pendingCloudDeletes.values.any { it.collection == collection }) return
 
-        val fbIds = firebaseServerIds[collection] ?: return
-        val sbIds = supabaseServerIds[collection]
-        val liveCloudIds: Set<String> = when {
-            // Firebase Firestore is authoritative for the products catalog so stale Supabase rows
-            // or stale device caches can never resurrect deleted/replaced old catalog items.
-            collection == "products" -> fbIds
-            SupabaseConfig.isConfigured -> {
-                if (sbIds == null) return
-                fbIds + sbIds
-            }
-            else -> fbIds
-        }
+        val liveCloudIds: Set<String> = firebaseServerIds[collection] ?: return
 
         val localIds: List<String> = when (collection) {
             "parties" -> _parties.value.map { it.id }
@@ -926,9 +900,6 @@ object PrimaryDataStore {
                 markDeleted(collection, id)
                 if (collection == "products") {
                     permanentDeletedProductIds.add(id)
-                    if (SupabaseConfig.isConfigured || MysqlConfig.isConfigured) {
-                        scheduleStaleCloudPurge("products", id)
-                    }
                 }
                 if (removeFromLocalState(collection, id)) {
                     prunedAny = true
@@ -953,9 +924,7 @@ object PrimaryDataStore {
         pendingCloudDeletes[key] = PendingCloudDelete(
             collection = collection,
             id = id,
-            needsFirebase = true,
-            needsSupabase = SupabaseConfig.isConfigured,
-            needsMysql = MysqlConfig.isConfigured
+            needsFirebase = true
         )
         scope.launch {
             performCloudDelete(collection, id)
@@ -981,193 +950,77 @@ object PrimaryDataStore {
             Result.failure(ex)
         }
 
-    private suspend fun performSupabaseDelete(collection: String, id: String): Result<Unit> {
-        if (!SupabaseConfig.isConfigured) return Result.success(Unit)
-        val (table, col) = when (collection) {
-            "parties" -> "bd_parties" to "id"
-            "products" -> "bd_products" to "id"
-            "price_list_items" -> "bd_price_list_items" to "id"
-            "item_group_photos" -> "bd_item_group_photos" to "id"
-            "orders" -> "bd_orders" to "id"
-            "payments" -> "bd_payments" to "id"
-            "staff" -> "bd_staff" to "email"
-            "chat_messages" -> "bd_chat_messages" to "id"
-            else -> return Result.success(Unit)
-        }
-        return try {
-            SupabaseClient.deleteRow(table, col, id)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (ex: Exception) {
-            Result.failure(ex)
-        }
-    }
-
-    private suspend fun performMysqlDelete(collection: String, id: String): Result<Unit> {
-        if (!MysqlConfig.isConfigured) return Result.success(Unit)
-        val table = when (collection) {
-            "parties" -> "bd_parties"
-            "products" -> "bd_products"
-            "price_list_items" -> "bd_price_list_items"
-            "orders" -> "bd_orders"
-            "payments" -> "bd_payments"
-            "staff" -> "bd_staff"
-            "chat_messages" -> "bd_chat_messages"
-            else -> return Result.success(Unit)
-        }
-        return try {
-            MysqlClient.deleteRow(table, id)
-        } catch (ce: CancellationException) {
-            throw ce
-        } catch (ex: Exception) {
-            Result.failure(ex)
-        }
-    }
-
     private suspend fun performCloudDelete(collection: String, rawId: String): DualDeleteResult = coroutineScope {
         val id = normalizeEntityId(collection, rawId)
         val key = "$collection:$id"
         val current = pendingCloudDeletes[key] ?: PendingCloudDelete(
             collection = collection,
             id = id,
-            needsFirebase = true,
-            needsSupabase = SupabaseConfig.isConfigured,
-            needsMysql = MysqlConfig.isConfigured
+            needsFirebase = true
         )
-        val fbJob = if (current.needsFirebase) {
-            async(Dispatchers.IO) {
-                val first = performFirebaseDelete(collection, id)
-                if (first.isSuccess || FirestoreDualBridge.firebaseQuotaExceeded.value) {
-                    first
-                } else {
-                    delay(450L)
-                    performFirebaseDelete(collection, id)
-                }
+        val fbRes = if (current.needsFirebase) {
+            val first = performFirebaseDelete(collection, id)
+            if (first.isSuccess || FirestoreDualBridge.firebaseQuotaExceeded.value) {
+                first
+            } else {
+                delay(450L)
+                performFirebaseDelete(collection, id)
             }
         } else {
-            null
+            Result.success(Unit)
         }
-        val sbJob = if (current.needsSupabase && SupabaseConfig.isConfigured) {
-            async(Dispatchers.IO) {
-                val first = performSupabaseDelete(collection, id)
-                if (first.isSuccess) {
-                    first
-                } else {
-                    delay(450L)
-                    performSupabaseDelete(collection, id)
-                }
-            }
-        } else {
-            null
-        }
-        val myJob = if (current.needsMysql && MysqlConfig.isConfigured) {
-            async(Dispatchers.IO) {
-                val first = performMysqlDelete(collection, id)
-                if (first.isSuccess) {
-                    first
-                } else {
-                    delay(450L)
-                    performMysqlDelete(collection, id)
-                }
-            }
-        } else {
-            null
-        }
-
-        val fbRes = fbJob?.await()
-        val sbRes = sbJob?.await()
-        val myRes = myJob?.await()
-        val fbOk = fbRes?.isSuccess ?: true
-        val sbOk = sbRes?.isSuccess ?: true
-        val myOk = myRes?.isSuccess ?: true
-
+        val fbOk = fbRes.isSuccess
         val stillNeedsFb = current.needsFirebase && !fbOk
-        val stillNeedsSb = current.needsSupabase && SupabaseConfig.isConfigured && !sbOk
-        val stillNeedsMy = current.needsMysql && MysqlConfig.isConfigured && !myOk
 
-        if (!stillNeedsFb && !stillNeedsSb && !stillNeedsMy) {
+        if (!stillNeedsFb) {
             pendingCloudDeletes.remove(key)
         } else {
-            pendingCloudDeletes[key] = current.copy(
-                needsFirebase = stillNeedsFb,
-                needsSupabase = stillNeedsSb,
-                needsMysql = stillNeedsMy
-            )
-            if (stillNeedsSb) {
-                _hasPendingLocalWrites.value = true
-            }
-            if (stillNeedsMy) {
-                _hasPendingMysqlWrites.value = true
-            }
-            Log.w(
-                TAG,
-                "Queued retry for permanent delete $key (fbPending=$stillNeedsFb, sbPending=$stillNeedsSb, myPending=$stillNeedsMy)"
-            )
+            pendingCloudDeletes[key] = current.copy(needsFirebase = true)
+            Log.w(TAG, "Queued retry for permanent Firebase delete $key")
         }
 
-        if (SupabaseConfig.isConfigured && current.needsSupabase) {
-            if (sbOk) {
-                _supabaseLive.value = true
-                _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-            } else {
-                _supabaseLive.value = false
-                _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            }
-        }
-        if (MysqlConfig.isConfigured && current.needsMysql) {
-            if (myOk) {
-                _mysqlLive.value = true
-                _mysqlStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-            } else {
-                _mysqlLive.value = false
-                _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            }
-        }
         if (current.needsFirebase && fbOk) {
             _lastCloudSyncMillis.value = System.currentTimeMillis()
+        }
+        if (collection != "deleted_entries" && collection != "catalog_folders" && SupabaseSyncBridge.isConfigured()) {
+            scope.launch(Dispatchers.IO) {
+                SupabaseSyncBridge.deleteRow(collection, id)
+            }
+        }
+        if (collection != "deleted_entries" && collection != "catalog_folders") {
+            scope.launch(Dispatchers.IO) {
+                AppwriteSyncBridge.deleteDocument(collection, id)
+            }
         }
         schedulePersist()
         refreshCombinedStatus()
         DualDeleteResult(
             firebaseOk = fbOk,
-            supabaseOk = sbOk,
-            firebaseError = fbRes?.exceptionOrNull()?.message,
-            supabaseError = sbRes?.exceptionOrNull()?.message,
-            mysqlOk = myOk,
-            mysqlError = myRes?.exceptionOrNull()?.message
+            firebaseError = fbRes.exceptionOrNull()?.message
         )
     }
 
     private suspend fun executePermanentDelete(collection: String, rawId: String): DualDeleteResult {
         val id = normalizeEntityId(collection, rawId)
-        if (id.isBlank()) return DualDeleteResult(firebaseOk = true, supabaseOk = true, mysqlOk = true)
+        if (id.isBlank()) return DualDeleteResult(firebaseOk = true)
         val key = "$collection:$id"
         markDeleted(collection, id)
         firebaseServerIds[collection] = firebaseServerIds[collection].orEmpty() - id
-        supabaseServerIds[collection] = supabaseServerIds[collection].orEmpty() - id
-        mysqlServerIds[collection] = mysqlServerIds[collection].orEmpty() - id
         // Evict immediately from Firestore local cache observers so deleted record never flickers back
         FirestoreSyncProvider.notifyLocalDeletion(collection, id)
         pendingCloudDeletes[key] = PendingCloudDelete(
             collection = collection,
             id = id,
-            needsFirebase = true,
-            needsSupabase = SupabaseConfig.isConfigured,
-            needsMysql = MysqlConfig.isConfigured
+            needsFirebase = true
         )
         persistNow()
+        GoogleDriveSyncManager.notifyLocalMutation(appContext)
         val deleteDeferred = scope.async(Dispatchers.IO) {
             performCloudDelete(collection, id)
         }
         return withTimeoutOrNull(6_000L) {
             deleteDeferred.await()
-        } ?: DualDeleteResult(
-            firebaseOk = true,
-            supabaseOk = true,
-            mysqlOk = true
-        )
+        } ?: DualDeleteResult(firebaseOk = true)
     }
 
     suspend fun flushPendingDeletes() {
@@ -1178,11 +1031,56 @@ object PrimaryDataStore {
         }
     }
 
+    private suspend fun retryPendingFirebaseOrders() {
+        val pendingIds = pendingFirebaseOrderIds.toSet()
+        if (pendingIds.isEmpty()) {
+            if (_hasPendingFirebaseWrites.value) {
+                _hasPendingFirebaseWrites.value = false
+                refreshCombinedStatus()
+            }
+            return
+        }
+        if (FirestoreDualBridge.firebaseQuotaExceeded.value || Firebase.auth.currentUser == null) return
+        val currentById = _orders.value.associateBy { it.id }
+        var anyFailed = false
+        for (orderId in pendingIds) {
+            val order = currentById[orderId]
+            if (order == null || isRecentlyDeleted("orders", orderId)) {
+                pendingFirebaseOrderIds.remove(orderId)
+                pendingFirebaseAssignmentIds.remove(orderId)
+                continue
+            }
+            val res = if (orderId in pendingFirebaseAssignmentIds) {
+                FirestoreDualBridge.assignDeliveryBoyOnly(order, clearDeliveryNotes = false)
+            } else {
+                FirestoreDualBridge.upsertOrder(order, isUpdate = true)
+            }
+            if (res.isSuccess) {
+                pendingFirebaseOrderIds.remove(orderId)
+                pendingFirebaseAssignmentIds.remove(orderId)
+            } else {
+                anyFailed = true
+                if (FirestoreDualBridge.firebaseQuotaExceeded.value) break
+            }
+        }
+        _hasPendingFirebaseWrites.value = anyFailed || pendingFirebaseOrderIds.isNotEmpty()
+        refreshCombinedStatus()
+    }
+
     private fun startDeleteRetryMonitor() {
         if (deleteRetryJob?.isActive != true) {
             deleteRetryJob = scope.launch {
                 while (isActive) {
                     delay(DELETE_RETRY_INTERVAL_MS)
+                    if (pendingFirebaseOrderIds.isNotEmpty()) {
+                        try {
+                            retryPendingFirebaseOrders()
+                        } catch (ce: CancellationException) {
+                            throw ce
+                        } catch (ex: Exception) {
+                            Log.d(TAG, "Pending Firebase order retry tick skipped: ${ex.message}")
+                        }
+                    }
                     if (pendingCloudDeletes.isNotEmpty()) {
                         try {
                             flushPendingDeletes()
@@ -1199,15 +1097,13 @@ object PrimaryDataStore {
             reconnectFlushJob = scope.launch {
                 launch {
                     FirestoreDualBridge.firebaseLive.collect { isLive ->
-                        if (isLive && pendingCloudDeletes.values.any { it.needsFirebase }) {
-                            flushPendingDeletes()
-                        }
-                    }
-                }
-                launch {
-                    SupabaseRealtimeClient.isConnected.collect { isConnected ->
-                        if (isConnected && pendingCloudDeletes.values.any { it.needsSupabase }) {
-                            flushPendingDeletes()
+                        if (isLive) {
+                            if (pendingFirebaseOrderIds.isNotEmpty()) {
+                                retryPendingFirebaseOrders()
+                            }
+                            if (pendingCloudDeletes.values.any { it.needsFirebase }) {
+                                flushPendingDeletes()
+                            }
                         }
                     }
                 }
@@ -1504,277 +1400,13 @@ object PrimaryDataStore {
         }
     }
 
-    // --- SUPABASE REALTIME EVENT HANDLER (<1s LATENCY) ---
-
-    private fun applySupabaseRealtimeEvent(change: SupabaseTableChange) {
-        val isDelete = change.eventType == "DELETE"
-        val rec = change.record
-        val oldRec = change.oldRecord
-        val idKey = if (change.table == "bd_staff") "email" else "id"
-        val deletedId = oldRec?.optString(idKey, "").orEmpty()
-            .ifBlank { rec?.optString(idKey, "").orEmpty() }
-            .trim()
-
-        when (change.table) {
-            "bd_parties" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("parties", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToParty(rec)?.let { mergeParties(listOf(it)) }
-                }
-            }
-            "bd_products" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("products", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToProduct(rec)?.let { mergeProducts(listOf(it)) }
-                }
-            }
-            "bd_price_list_items" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("price_list_items", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToPriceListItem(rec)?.let { mergePriceListItems(listOf(it)) }
-                }
-            }
-            "bd_item_group_photos" -> {
-                // Saved group photos are protected and cannot be deleted
-                if (!isDelete && rec != null) {
-                    SupabaseClient.jsonToGroupPhoto(rec)?.let { mergeItemGroupPhotos(listOf(it)) }
-                }
-            }
-            "bd_stock_movements" -> {
-                if (rec != null) {
-                    SupabaseClient.jsonToStockMovement(rec)?.let { mergeStockMovements(listOf(it)) }
-                }
-            }
-            "bd_orders" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    if (activeSessionRole == StaffRole.DELIVERY_BOY) {
-                        removeFromLocalState("orders", deletedId)
-                    } else {
-                        handleRemoteSupabaseDeletion("orders", deletedId)
-                    }
-                } else if (rec != null) {
-                    SupabaseClient.jsonToOrder(rec)?.let { mergeOrders(listOf(it)) }
-                }
-            }
-            "bd_payments" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("payments", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToPayment(rec)?.let { mergePayments(listOf(it)) }
-                }
-            }
-            "bd_staff" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("staff", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToStaff(rec)?.let { mergeStaff(listOf(it)) }
-                }
-            }
-            "bd_chat_messages" -> {
-                if (isDelete && deletedId.isNotBlank()) {
-                    handleRemoteSupabaseDeletion("chat_messages", deletedId)
-                } else if (rec != null) {
-                    SupabaseClient.jsonToChatMessage(rec)?.let { mergeChatMessages(listOf(it)) }
-                }
-            }
-        }
-        _supabaseLive.value = true
-        _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-        _lastCloudSyncMillis.value = System.currentTimeMillis()
-        schedulePersist()
-        refreshCombinedStatus()
-    }
-
-    // --- SUPABASE BACKGROUND POLLING FALLBACK + TWO-WAY DUAL SYNC ---
-
-    private fun startBackgroundPolling() {
-        if (pollJob?.isActive == true) return
-        pollJob = scope.launch {
-            var tick = 0
-            while (isActive && (SupabaseConfig.isConfigured || MysqlConfig.isConfigured)) {
-                delay(FAST_POLL_INTERVAL_MS)
-                tick++
-                try {
-                    if (pendingCloudDeletes.isNotEmpty()) {
-                        flushPendingDeletes()
-                    }
-                    if (SupabaseConfig.isConfigured) {
-                        if (_hasPendingLocalWrites.value) {
-                            flushPendingToSupabase()
-                        } else if (tick % FULL_POLL_EVERY_N_TICKS == 0) {
-                            syncWithSupabase(forceFullPull = true)
-                        } else if (!SupabaseRealtimeClient.isConnected.value) {
-                            // When Realtime WebSocket isn't active yet, poll orders & chat fast
-                            refreshRecentOrdersAndChat()
-                        }
-                    }
-                    if (MysqlConfig.isConfigured) {
-                        if (_hasPendingMysqlWrites.value) {
-                            flushPendingToMysql()
-                        } else if (tick % FULL_POLL_EVERY_N_TICKS == 0) {
-                            syncWithMysql(forceFullPull = true)
-                        } else {
-                            refreshRecentOrdersAndChatFromMysql()
-                        }
-                    }
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (ex: Exception) {
-                    Log.d(TAG, "Cloud poll tick skipped: ${ex.message}")
-                }
-            }
-        }
-    }
-
-    private fun recordTimestampMillis(
-        updatedAt: Timestamp?,
-        createdAt: Timestamp?,
-        fallbackMillis: Long = 0L
-    ): Long = updatedAt?.toDate()?.time?.takeIf { it > 0L }
-        ?: createdAt?.toDate()?.time?.takeIf { it > 0L }
-        ?: fallbackMillis
-
     /**
-     * Computes records in [local] (which includes merged Firebase + local offline writes)
-     * that are missing from or strictly newer than [remote] so two-way Firebase <-> Supabase
-     * sync pushes all missing/updated records instead of skipping non-empty databases.
-     */
-    private fun buildSupabaseDeltaSnapshot(
-        local: FullDatabaseSnapshot,
-        remote: FullDatabaseSnapshot
-    ): FullDatabaseSnapshot {
-        val toleranceMs = 2_000L
-
-        val remoteParties = remote.parties.associateBy { it.id }
-        val deltaParties = local.parties.filter { p ->
-            p.id.isNotBlank() && p.name.isNotBlank() && (
-                remoteParties[p.id] == null ||
-                    recordTimestampMillis(p.updatedAt, p.createdAt) >
-                    recordTimestampMillis(remoteParties[p.id]?.updatedAt, remoteParties[p.id]?.createdAt) + toleranceMs
-                )
-        }
-
-        val remoteProducts = remote.products.associateBy { it.id }
-        val deltaProducts = local.products.filter { p ->
-            p.id.isNotBlank() && p.name.isNotBlank() &&
-                !isPermanentlyDeletedProduct(p.id, normalizePriceListKey(p.name)) && (
-                remoteProducts[p.id] == null ||
-                    recordTimestampMillis(p.updatedAt, p.createdAt) >
-                    recordTimestampMillis(remoteProducts[p.id]?.updatedAt, remoteProducts[p.id]?.createdAt) + toleranceMs
-                )
-        }
-
-        val remotePriceList = remote.priceListItems.associateBy { it.id }
-        val deltaPriceList = local.priceListItems.filter { item ->
-            item.id.isNotBlank() && item.name.isNotBlank() && (
-                remotePriceList[item.id] == null ||
-                    recordTimestampMillis(item.updatedAt, item.createdAt) >
-                    recordTimestampMillis(remotePriceList[item.id]?.updatedAt, remotePriceList[item.id]?.createdAt) + toleranceMs
-                )
-        }
-
-        val remotePhotos = remote.itemGroupPhotos.associateBy { it.effectiveKey() }
-        val deltaPhotos = local.itemGroupPhotos.filter { photo ->
-            photo.hasPhoto() && (
-                remotePhotos[photo.effectiveKey()] == null ||
-                    recordTimestampMillis(photo.updatedAt, photo.createdAt) >
-                    recordTimestampMillis(remotePhotos[photo.effectiveKey()]?.updatedAt, remotePhotos[photo.effectiveKey()]?.createdAt) + toleranceMs
-                )
-        }
-
-        val remoteOrders = remote.orders.associateBy { it.id }
-        val deltaOrders = local.orders.filter { o ->
-            o.id.isNotBlank() && o.orderNumber.isNotBlank() && (
-                remoteOrders[o.id] == null ||
-                    recordTimestampMillis(o.updatedAt, o.createdAt, o.orderDateMillis) >
-                    recordTimestampMillis(
-                        remoteOrders[o.id]?.updatedAt,
-                        remoteOrders[o.id]?.createdAt,
-                        remoteOrders[o.id]?.orderDateMillis ?: 0L
-                    ) + toleranceMs
-                )
-        }
-
-        val remotePayments = remote.payments.associateBy { it.id }
-        val deltaPayments = local.payments.filter { pay ->
-            pay.id.isNotBlank() && (
-                remotePayments[pay.id] == null ||
-                    recordTimestampMillis(pay.updatedAt, pay.createdAt, pay.paymentDateMillis) >
-                    recordTimestampMillis(
-                        remotePayments[pay.id]?.updatedAt,
-                        remotePayments[pay.id]?.createdAt,
-                        remotePayments[pay.id]?.paymentDateMillis ?: 0L
-                    ) + toleranceMs
-                )
-        }
-
-        val remoteStaff = remote.staff.associateBy { it.email.trim().lowercase(Locale.ROOT) }
-        val deltaStaff = local.staff.filter { member ->
-            val key = member.email.trim().lowercase(Locale.ROOT)
-            key.length >= 5 && (
-                remoteStaff[key] == null ||
-                    recordTimestampMillis(member.updatedAt, member.createdAt) >
-                    recordTimestampMillis(remoteStaff[key]?.updatedAt, remoteStaff[key]?.createdAt) + toleranceMs
-                )
-        }
-
-        val remoteMovIds = remote.stockMovements.map { it.id }.toSet()
-        val deltaMovements = local.stockMovements.filter { it.id.isNotBlank() && it.id !in remoteMovIds }
-
-        val remoteChatIds = remote.chatMessages.map { it.id }.toSet()
-        val deltaChat = local.chatMessages.filter { it.id.isNotBlank() && it.id !in remoteChatIds }
-
-        return FullDatabaseSnapshot(
-            parties = deltaParties,
-            products = deltaProducts,
-            priceListItems = deltaPriceList,
-            itemGroupPhotos = deltaPhotos,
-            stockMovements = deltaMovements,
-            orders = deltaOrders,
-            payments = deltaPayments,
-            staff = deltaStaff,
-            chatMessages = deltaChat
-        )
-    }
-
-    /**
-     * Reconnects Supabase Realtime WebSocket + background polling after credentials are saved
-     * or updated, then runs a full two-way Firebase <-> Supabase sync.
-     */
-    suspend fun reconnectSupabaseAndSync(context: Context): Result<Unit> = withContext(Dispatchers.IO) {
-        ensureInitialized(context)
-        if (!SupabaseConfig.isConfigured) {
-            SupabaseRealtimeClient.stop()
-            _supabaseLive.value = false
-            _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            _lastSupabaseError.value = null
-            supabaseServerIds.clear()
-            refreshCombinedStatus()
-            return@withContext Result.success(Unit)
-        }
-        _lastSupabaseError.value = null
-        _supabaseStatus.value = CloudSyncStatus.CONNECTING
-        SupabaseRealtimeClient.restart { change ->
-            scope.launch {
-                applySupabaseRealtimeEvent(change)
-            }
-        }
-        startBackgroundPolling()
-        syncBothClouds(forceFullPull = true)
-    }
-
-    /**
-     * True two-way sync between local cache, Firebase Firestore, Supabase PostgreSQL, and MySQL:
+     * Two-way sync between local cache and Firebase Firestore:
      * 1. Pulls fresh `Source.SERVER` snapshot from Firebase Firestore & restarts real-time listeners.
-     * 2. Pulls full snapshot from Supabase & pushes any Firebase/local records missing from Supabase.
-     * 3. Pushes any Supabase/local records missing from Firebase back into Firebase in strict rule order.
+     * 2. Pushes any local/dirty records missing or newer back into Firebase in strict rule order.
      */
-    suspend fun syncBothClouds(forceFullPull: Boolean = true): Result<Unit> = withContext(Dispatchers.IO) {
+    suspend fun syncBothClouds(@Suppress("UNUSED_PARAMETER") forceFullPull: Boolean = true): Result<Unit> = withContext(Dispatchers.IO) {
         FirestoreDualBridge.resetQuotaFlag()
-        _lastSupabaseError.value = null
         flushPendingDeletes()
         persistNow()
 
@@ -1823,20 +1455,7 @@ object PrimaryDataStore {
             }
         }
 
-        // 2. Full bidirectional Supabase pull + push Firebase/local delta -> Supabase
-        val sbRes = if (SupabaseConfig.isConfigured) {
-            if (!SupabaseRealtimeClient.isConnected.value) {
-                SupabaseRealtimeClient.start { change ->
-                    scope.launch { applySupabaseRealtimeEvent(change) }
-                }
-            }
-            startBackgroundPolling()
-            syncWithSupabase(forceFullPull = forceFullPull)
-        } else {
-            Result.success(Unit)
-        }
-
-        // 3. Push any Supabase/local records missing or newer back to Firebase Firestore
+        // 2. Push any local records missing or newer back to Firebase Firestore
         //    (Skipped for Delivery Boy sessions so they never push stale global records)
         val fbBase = fbSnapshot
         if (role != StaffRole.DELIVERY_BOY && signedInUser != null && fbBase != null && !FirestoreDualBridge.firebaseQuotaExceeded.value) {
@@ -1847,16 +1466,22 @@ object PrimaryDataStore {
                 .map { it.key.removePrefix("products:") }
                 .toSet()
             val dirtyOrdersToSync = pendingFirebaseOrderIds.toSet()
+            val assignmentOnlyToSync = pendingFirebaseAssignmentIds.toSet()
+            val successfullyPushedOrders = ConcurrentHashMap.newKeySet<String>()
             val pushToFbRes = FirestoreDualBridge.pushMissingOrNewerToFirebase(
                 mergedSnapshot = mergedSnap,
                 firebaseSnapshot = fbBase,
                 role = role,
                 skipProductIds = permanentDeletedProductIds.toSet(),
                 allowCreateProductIds = recentlyCreatedProductIds,
-                dirtyOrderIds = dirtyOrdersToSync
+                dirtyOrderIds = dirtyOrdersToSync,
+                assignmentOnlyOrderIds = assignmentOnlyToSync,
+                onOrderPushed = { pushedId -> successfullyPushedOrders.add(pushedId) }
             )
             pushToFbRes.onSuccess { pushedCount ->
-                pendingFirebaseOrderIds.removeAll(dirtyOrdersToSync)
+                pendingFirebaseOrderIds.removeAll(successfullyPushedOrders)
+                pendingFirebaseAssignmentIds.removeAll(successfullyPushedOrders)
+                _hasPendingFirebaseWrites.value = pendingFirebaseOrderIds.isNotEmpty()
                 if (pushedCount > 0 && role == StaffRole.ADMIN) {
                     firebaseServerIds["parties"] = mergedSnap.parties.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
                     firebaseServerIds["products"] = mergedSnap.products.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
@@ -1870,311 +1495,70 @@ object PrimaryDataStore {
             }
         }
 
-        // 4. Optional MySQL cloud sync
-        val myRes = if (MysqlConfig.isConfigured) {
-            syncWithMysql(forceFullPull = forceFullPull)
-        } else {
-            Result.success(Unit)
+        // 3. Live two-way Google Drive sync whenever connected & Auto-Sync ON (works even without Firebase!)
+        val ctx = appContext
+        var driveOk = GoogleDriveSyncManager.driveLive.value
+        if (ctx != null && GoogleDriveSyncManager.isAutoSyncReady(ctx)) {
+            val driveRes = runCatching { GoogleDriveSyncManager.trySilentBackupIfConnected(ctx) }.getOrNull()
+            if (driveRes?.isSuccess == true) {
+                driveOk = true
+            }
         }
 
         persistNow()
         refreshCombinedStatus()
 
         val fbOk = fbPullRes?.isSuccess == true || FirestoreDualBridge.firebaseLive.value
-        val sbOk = !SupabaseConfig.isConfigured || sbRes.isSuccess
-        val myOk = !MysqlConfig.isConfigured || myRes.isSuccess
-
         when {
-            fbOk && sbOk && myOk -> Result.success(Unit)
-            SupabaseConfig.isConfigured && sbRes.isFailure && !fbOk -> {
-                val fbErr = fbPullRes?.exceptionOrNull()?.message.orEmpty()
-                val sbErr = sbRes.exceptionOrNull()?.message.orEmpty()
-                Result.failure(
-                    IllegalStateException(
-                        listOfNotNull(
-                            fbErr.takeIf { it.isNotBlank() }?.let { "Firebase: $it" },
-                            sbErr.takeIf { it.isNotBlank() }?.let { "Supabase: $it" }
-                        ).joinToString(" | ").ifBlank { "Cloud sync failed." }
-                    )
-                )
-            }
-            SupabaseConfig.isConfigured && sbRes.isFailure -> sbRes
-            fbPullRes?.isFailure == true && !fbOk -> Result.failure(
-                fbPullRes.exceptionOrNull() ?: IllegalStateException("Firebase sync failed.")
+            fbOk || driveOk -> Result.success(Unit)
+            fbPullRes?.isFailure == true -> Result.failure(
+                fbPullRes.exceptionOrNull() ?: IllegalStateException("Cloud sync failed.")
             )
-            MysqlConfig.isConfigured && myRes.isFailure -> myRes
             else -> Result.success(Unit)
         }
     }
 
-    suspend fun syncWithSupabase(forceFullPull: Boolean = true): Result<Unit> = withContext(Dispatchers.IO) {
-        if (!SupabaseConfig.isConfigured) {
-            _supabaseLive.value = false
-            _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            _lastSupabaseError.value = null
-            refreshCombinedStatus()
-            return@withContext Result.success(Unit)
-        }
-        syncMutex.withLock {
-            try {
-                _supabaseStatus.value = CloudSyncStatus.SYNCING_CHANGES
-                refreshCombinedStatus()
-
-                flushPendingDeletes()
-
-                val isDeliveryBoySession = activeSessionRole == StaffRole.DELIVERY_BOY
-                if (!isDeliveryBoySession && _hasPendingLocalWrites.value) {
-                    val pushResult = SupabaseClient.pushDatabaseSnapshot(currentSnapshot())
-                    if (pushResult.isSuccess) {
-                        _hasPendingLocalWrites.value = pendingCloudDeletes.values.any { it.needsSupabase }
-                    }
+    /**
+     * Smart-merges a complete payload downloaded from Google Drive (records, catalog folders,
+     * and safe non-order deletion tombstones) without re-triggering a Drive upload loop.
+     */
+    suspend fun mergeFromDrivePayload(payload: DriveSyncPayload) {
+        // Apply non-order deletion tombstones from Drive first (respecting local upsert grace window)
+        var tombstonedAny = false
+        payload.deletionTombstones.forEach { (key, deletedAtMs) ->
+            if (key.startsWith("orders:")) return@forEach
+            val sep = key.indexOf(':')
+            if (sep <= 0 || sep >= key.lastIndex) return@forEach
+            val collection = key.substring(0, sep)
+            val id = key.substring(sep + 1)
+            if (collection == "item_group_photos" || id.isBlank()) return@forEach
+            if (!isWithinLocalUpsertGrace(collection, id)) {
+                val prevTs = deletionTombstones[key] ?: 0L
+                if (deletedAtMs >= prevTs) {
+                    deletionTombstones[key] = deletedAtMs
+                    if (collection == "products") permanentDeletedProductIds.add(id)
+                    if (removeFromLocalState(collection, id)) tombstonedAny = true
                 }
-
-                if (!forceFullPull) {
-                    return@withLock refreshRecentOrdersAndChat()
-                }
-
-                val pulled = SupabaseClient.fetchFullSnapshot().getOrElse { err ->
-                    _supabaseLive.value = false
-                    _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                    _lastSupabaseError.value = err.message?.take(140) ?: "Could not reach Supabase."
-                    refreshCombinedStatus()
-                    return@withLock Result.failure(err)
-                }
-
-                if (isDeliveryBoySession) {
-                    val dbEmail = currentDeliveryBoyEmailOrNull()
-                    mergeOrders(pulled.orders)
-                    if (dbEmail != null) {
-                        val assignedIdsInSupabase = pulled.orders
-                            .filter { it.deliveryBoyId.trim().lowercase(Locale.ROOT) == dbEmail }
-                            .mapNotNull { it.id.takeIf(String::isNotBlank) }
-                            .toSet()
-                        _orders.value.map { it.id }.forEach { localId ->
-                            if (localId.isNotBlank() &&
-                                localId !in assignedIdsInSupabase &&
-                                !isWithinLocalUpsertGrace("orders", localId)
-                            ) {
-                                removeFromLocalState("orders", localId)
-                            }
-                        }
-                    }
-                    persistNow()
-                    _supabaseLive.value = true
-                    _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-                    _lastSupabaseError.value = null
-                    _lastCloudSyncMillis.value = System.currentTimeMillis()
-                    refreshCombinedStatus()
-                    return@withLock Result.success(Unit)
-                }
-
-                // Merge remote Supabase records into local state first
-                if (pulled.totalRecordCount() > 0) {
-                    mergeCloudSnapshot(pulled)
-                }
-
-                // Compute any Firebase/local records missing from or newer than Supabase and push them
-                val mergedLocalSnap = currentSnapshot()
-                val deltaToPush = buildSupabaseDeltaSnapshot(mergedLocalSnap, pulled)
-                var pushedDeltaOk = false
-                if (deltaToPush.totalRecordCount() > 0) {
-                    val pushRes = SupabaseClient.pushDatabaseSnapshot(deltaToPush)
-                    if (pushRes.isSuccess) {
-                        pushedDeltaOk = true
-                        _hasPendingLocalWrites.value = pendingCloudDeletes.values.any { it.needsSupabase }
-                    } else {
-                        val pushErr = pushRes.exceptionOrNull()
-                        _lastSupabaseError.value = pushErr?.message?.take(140) ?: "Supabase upload failed."
-                        Log.w(TAG, "Supabase delta push failed: ${pushErr?.message}")
-                    }
-                }
-
-                val pushedParties = if (pushedDeltaOk) deltaToPush.parties else emptyList()
-                val pushedProducts = if (pushedDeltaOk) deltaToPush.products else emptyList()
-                val pushedPriceList = if (pushedDeltaOk) deltaToPush.priceListItems else emptyList()
-                val pushedOrders = if (pushedDeltaOk) deltaToPush.orders else emptyList()
-                val pushedPayments = if (pushedDeltaOk) deltaToPush.payments else emptyList()
-                val pushedStaff = if (pushedDeltaOk) deltaToPush.staff else emptyList()
-
-                supabaseServerIds["parties"] = (pulled.parties + pushedParties).mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                supabaseServerIds["products"] = (pulled.products + pushedProducts).mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                supabaseServerIds["price_list_items"] = (pulled.priceListItems + pushedPriceList).mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                supabaseServerIds["orders"] = (pulled.orders + pushedOrders).mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                supabaseServerIds["payments"] = (pulled.payments + pushedPayments).mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                supabaseServerIds["staff"] = (pulled.staff + pushedStaff).mapNotNull {
-                    it.email.trim().lowercase(Locale.ROOT).takeIf(String::isNotBlank)
-                }.toSet()
-
-                if (pulled.totalRecordCount() > 0 || pushedDeltaOk) {
-                    reconcileMissingFromBothClouds("parties")
-                    reconcileMissingFromBothClouds("products")
-                    reconcileMissingFromBothClouds("price_list_items")
-                    reconcileMissingFromBothClouds("orders")
-                    reconcileMissingFromBothClouds("payments")
-                    reconcileMissingFromBothClouds("staff")
-                    persistNow()
-                }
-
-                _supabaseLive.value = true
-                _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastSupabaseError.value = null
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-                refreshCombinedStatus()
-                Result.success(Unit)
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (ex: Exception) {
-                Log.w(TAG, "Supabase sync failed (Firebase/local unaffected): ${ex.message}")
-                _supabaseLive.value = false
-                _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                _lastSupabaseError.value = ex.message?.take(140) ?: "Supabase sync error."
-                refreshCombinedStatus()
-                Result.failure(ex)
             }
         }
-    }
-
-    private suspend fun flushPendingToSupabase() {
-        flushPendingDeletes()
-        if (!SupabaseConfig.isConfigured || activeSessionRole == StaffRole.DELIVERY_BOY) return
-        val result = SupabaseClient.pushDatabaseSnapshot(currentSnapshot())
-        if (result.isSuccess) {
-            _hasPendingLocalWrites.value = pendingCloudDeletes.values.any { it.needsSupabase }
-            _supabaseLive.value = true
-            _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-            _lastSupabaseError.value = null
-            _lastCloudSyncMillis.value = System.currentTimeMillis()
-            refreshCombinedStatus()
-        } else {
-            _lastSupabaseError.value = result.exceptionOrNull()?.message?.take(140)
+        if (payload.catalogFolders.isNotEmpty()) {
+            mergeCatalogFolders(payload.catalogFolders)
         }
-    }
-
-    private suspend fun refreshRecentOrdersAndChat(): Result<Unit> {
-        if (!SupabaseConfig.isConfigured) return Result.success(Unit)
-        val result = SupabaseClient.fetchRecentOrdersAndChat(orderLimit = 80, chatLimit = 160)
-        return result.fold(
-            onSuccess = { (recentOrders, recentChat) ->
-                if (recentOrders.isNotEmpty()) mergeOrders(recentOrders)
-                if (recentChat.isNotEmpty()) mergeChatMessages(recentChat)
-                _supabaseLive.value = true
-                _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-                schedulePersist()
-                refreshCombinedStatus()
-                Result.success(Unit)
-            },
-            onFailure = { err ->
-                _supabaseLive.value = false
-                _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                refreshCombinedStatus()
-                Result.failure(err)
-            }
-        )
-    }
-
-    suspend fun syncWithMysql(forceFullPull: Boolean = true): Result<Unit> = withContext(Dispatchers.IO) {
-        if (!MysqlConfig.isConfigured) {
-            _mysqlLive.value = false
-            _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            refreshCombinedStatus()
-            return@withContext Result.success(Unit)
+        if (payload.snapshot.totalRecordCount() > 0) {
+            mergeCloudSnapshot(payload.snapshot, isAuthoritativeServer = false)
         }
-        mysqlSyncMutex.withLock {
-            try {
-                _mysqlStatus.value = CloudSyncStatus.SYNCING_CHANGES
-                refreshCombinedStatus()
-
-                flushPendingDeletes()
-
-                if (_hasPendingMysqlWrites.value) {
-                    val pushResult = MysqlClient.pushDatabaseSnapshot(currentSnapshot())
-                    if (pushResult.isSuccess) {
-                        _hasPendingMysqlWrites.value = pendingCloudDeletes.values.any { it.needsMysql }
-                    }
-                }
-
-                if (!forceFullPull) {
-                    return@withLock refreshRecentOrdersAndChatFromMysql()
-                }
-
-                val pulled = MysqlClient.fetchFullSnapshot().getOrElse { err ->
-                    _mysqlLive.value = false
-                    _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                    refreshCombinedStatus()
-                    return@withLock Result.failure(err)
-                }
-
-                val localSnap = currentSnapshot()
-                if (pulled.totalRecordCount() == 0 && localSnap.totalRecordCount() > 0) {
-                    val seedRes = MysqlClient.pushDatabaseSnapshot(localSnap)
-                    if (seedRes.isSuccess) {
-                        _hasPendingMysqlWrites.value = false
-                    }
-                } else if (pulled.totalRecordCount() > 0) {
-                    mergeCloudSnapshot(pulled)
-                    mysqlServerIds["parties"] = pulled.parties.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                    mysqlServerIds["products"] = pulled.products.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                    mysqlServerIds["price_list_items"] = pulled.priceListItems.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                    mysqlServerIds["orders"] = pulled.orders.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                    mysqlServerIds["payments"] = pulled.payments.mapNotNull { it.id.takeIf(String::isNotBlank) }.toSet()
-                    mysqlServerIds["staff"] = pulled.staff.mapNotNull {
-                        it.email.trim().lowercase(Locale.ROOT).takeIf(String::isNotBlank)
-                    }.toSet()
-                    persistNow()
-                }
-
-                _mysqlLive.value = true
-                _mysqlStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-                refreshCombinedStatus()
-                Result.success(Unit)
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (ex: Exception) {
-                Log.w(TAG, "MySQL sync failed (Firebase/Supabase/local unaffected): ${ex.message}")
-                _mysqlLive.value = false
-                _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                refreshCombinedStatus()
-                Result.failure(ex)
-            }
-        }
-    }
-
-    private suspend fun flushPendingToMysql() {
-        flushPendingDeletes()
-        if (!MysqlConfig.isConfigured) return
-        val result = MysqlClient.pushDatabaseSnapshot(currentSnapshot())
-        if (result.isSuccess) {
-            _hasPendingMysqlWrites.value = pendingCloudDeletes.values.any { it.needsMysql }
-            _mysqlLive.value = true
-            _mysqlStatus.value = CloudSyncStatus.LIVE_SYNCED
-            _lastCloudSyncMillis.value = System.currentTimeMillis()
+        if (tombstonedAny || payload.catalogFolders.isNotEmpty() || payload.snapshot.totalRecordCount() > 0) {
+            persistNow()
             refreshCombinedStatus()
         }
     }
 
-    private suspend fun refreshRecentOrdersAndChatFromMysql(): Result<Unit> {
-        if (!MysqlConfig.isConfigured) return Result.success(Unit)
-        val result = MysqlClient.fetchRecentOrdersAndChat(orderLimit = 80, chatLimit = 160)
-        return result.fold(
-            onSuccess = { (recentOrders, recentChat) ->
-                if (recentOrders.isNotEmpty()) mergeOrders(recentOrders)
-                if (recentChat.isNotEmpty()) mergeChatMessages(recentChat)
-                _mysqlLive.value = true
-                _mysqlStatus.value = CloudSyncStatus.LIVE_SYNCED
-                _lastCloudSyncMillis.value = System.currentTimeMillis()
-                schedulePersist()
-                refreshCombinedStatus()
-                Result.success(Unit)
-            },
-            onFailure = { err ->
-                _mysqlLive.value = false
-                _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                refreshCombinedStatus()
-                Result.failure(err)
-            }
-        )
+    /**
+     * Smart-merges a snapshot downloaded from Google Drive into local state while respecting
+     * deletion tombstones and newer local edits, then persists atomically.
+     */
+    suspend fun mergeFromDriveSnapshot(snapshot: FullDatabaseSnapshot) {
+        mergeFromDrivePayload(DriveSyncPayload(snapshot = snapshot))
     }
 
     private fun mergeCloudSnapshot(snap: FullDatabaseSnapshot, isAuthoritativeServer: Boolean = false) {
@@ -2189,86 +1573,55 @@ object PrimaryDataStore {
         if (snap.chatMessages.isNotEmpty()) mergeChatMessages(snap.chatMessages)
     }
 
-    // --- MULTI-CLOUD WRITE COORDINATOR (MIRRORS TO FIREBASE, SUPABASE, AND MYSQL CONCURRENTLY) ---
+    // --- CLOUD WRITE COORDINATOR (MIRRORS TO FIREBASE FIRESTORE) ---
 
     private suspend fun dualPush(
         firebaseWrite: suspend () -> Result<Unit>,
-        supabaseWrite: suspend () -> Result<Unit>,
-        mysqlWrite: suspend () -> Result<Unit> = { Result.success(Unit) }
+        supabaseWrite: (suspend () -> Result<Unit>)? = null,
+        appwriteWrite: (suspend () -> Result<Unit>)? = null
     ) {
         val pushJob = scope.launch(Dispatchers.IO) {
-            coroutineScope {
-                val fbJob = async(Dispatchers.IO) {
+            if (supabaseWrite != null && SupabaseSyncBridge.isConfigured()) {
+                launch {
                     try {
-                        firebaseWrite()
+                        supabaseWrite()
                     } catch (ce: CancellationException) {
                         throw ce
                     } catch (ex: Exception) {
-                        Result.failure(ex)
+                        Log.w(TAG, "Supabase mirror write failed: ${ex.message}")
+                    } catch (err: LinkageError) {
+                        Log.w(TAG, "Supabase mirror linkage error: ${err.message}")
                     }
                 }
-                val sbJob = async(Dispatchers.IO) {
-                    if (!SupabaseConfig.isConfigured) {
-                        Result.failure<Unit>(IllegalStateException("Supabase not configured"))
-                    } else {
-                        try {
-                            supabaseWrite()
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (ex: Exception) {
-                            Result.failure(ex)
-                        }
-                    }
-                }
-                val myJob = async(Dispatchers.IO) {
-                    if (!MysqlConfig.isConfigured) {
-                        Result.failure<Unit>(IllegalStateException("MySQL not configured"))
-                    } else {
-                        try {
-                            mysqlWrite()
-                        } catch (ce: CancellationException) {
-                            throw ce
-                        } catch (ex: Exception) {
-                            Result.failure(ex)
-                        }
-                    }
-                }
-
-                val fbRes = fbJob.await()
-                val sbRes = sbJob.await()
-                val myRes = myJob.await()
-
-                if (SupabaseConfig.isConfigured) {
-                    if (sbRes.isSuccess) {
-                        _supabaseLive.value = true
-                        _supabaseStatus.value = CloudSyncStatus.LIVE_SYNCED
-                        _lastCloudSyncMillis.value = System.currentTimeMillis()
-                    } else {
-                        Log.w(TAG, "Supabase write queued for retry: ${sbRes.exceptionOrNull()?.message}")
-                        _hasPendingLocalWrites.value = true
-                        _supabaseLive.value = false
-                        _supabaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                    }
-                }
-                if (MysqlConfig.isConfigured) {
-                    if (myRes.isSuccess) {
-                        _mysqlLive.value = true
-                        _mysqlStatus.value = CloudSyncStatus.LIVE_SYNCED
-                        _lastCloudSyncMillis.value = System.currentTimeMillis()
-                    } else {
-                        Log.w(TAG, "MySQL write queued for retry: ${myRes.exceptionOrNull()?.message}")
-                        _hasPendingMysqlWrites.value = true
-                        _mysqlLive.value = false
-                        _mysqlStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                    }
-                }
-                if (fbRes.isSuccess) {
-                    _lastCloudSyncMillis.value = System.currentTimeMillis()
-                } else {
-                    Log.d(TAG, "Firebase mirror write skipped/deferred: ${fbRes.exceptionOrNull()?.message}")
-                }
-                refreshCombinedStatus()
             }
+            if (appwriteWrite != null) {
+                launch {
+                    try {
+                        appwriteWrite()
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (ex: Exception) {
+                        Log.w(TAG, "Appwrite mirror write failed: ${ex.message}")
+                    } catch (err: LinkageError) {
+                        Log.w(TAG, "Appwrite mirror linkage error: ${err.message}")
+                    }
+                }
+            }
+            val fbRes = try {
+                firebaseWrite()
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (ex: Exception) {
+                Result.failure(ex)
+            }
+            if (fbRes.isSuccess) {
+                _hasPendingFirebaseWrites.value = pendingFirebaseOrderIds.isNotEmpty()
+                _lastCloudSyncMillis.value = System.currentTimeMillis()
+            } else {
+                _hasPendingFirebaseWrites.value = true
+                Log.w(TAG, "Firebase mirror write deferred for retry: ${fbRes.exceptionOrNull()?.message}")
+            }
+            refreshCombinedStatus()
         }
         // Wait briefly so fast cloud writes settle immediately, while slow/offline networks
         // NEVER freeze the UI or keep _busy stuck true — pushJob completes safely in background.
@@ -2290,8 +1643,8 @@ object PrimaryDataStore {
         schedulePersist()
         dualPush(
             firebaseWrite = { FirestoreDualBridge.upsertStaff(normalized, isUpdate = isUpdate) },
-            supabaseWrite = { SupabaseClient.upsertStaffMembers(listOf(normalized)) },
-            mysqlWrite = { MysqlClient.upsertStaffMembers(listOf(normalized)) }
+            supabaseWrite = { SupabaseSyncBridge.upsertStaff(normalized) },
+            appwriteWrite = { AppwriteSyncBridge.upsertStaff(normalized) }
         )
     }
 
@@ -2347,33 +1700,13 @@ object PrimaryDataStore {
     }
 
     /**
-     * Checks BOTH Supabase and Firebase Firestore for staff authorization (with local fallback).
+     * Checks Firebase Firestore for staff authorization with local fallback.
      */
     suspend fun lookupStaff(email: String, forceCloud: Boolean = false): StaffMember? {
         val cleanEmail = email.trim().lowercase(Locale.ROOT)
         val ctx = appContext
 
-        // 1. Check Supabase first when configured
-        if (SupabaseConfig.isConfigured && forceCloud) {
-            val sbStaff = SupabaseClient.fetchStaffByEmail(cleanEmail).getOrNull()
-            if (sbStaff != null) {
-                mergeStaff(listOf(sbStaff))
-                schedulePersist()
-                return sbStaff
-            }
-        }
-
-        // 1b. Check MySQL when configured
-        if (MysqlConfig.isConfigured && forceCloud) {
-            val myStaff = MysqlClient.fetchStaffByEmail(cleanEmail).getOrNull()
-            if (myStaff != null) {
-                mergeStaff(listOf(myStaff))
-                schedulePersist()
-                return myStaff
-            }
-        }
-
-        // 2. Check Firebase Firestore staff/{email} (direct single-doc read, quota-safe)
+        // 1. Check Firebase Firestore staff/{email} (direct single-doc read, quota-safe)
         if (ctx != null && forceCloud) {
             val fbStaff = FirestoreDualBridge.fetchStaffByEmail(ctx, cleanEmail)
             if (fbStaff != null) {
@@ -2386,23 +1719,7 @@ object PrimaryDataStore {
         val local = _staff.value.firstOrNull { it.email.equals(cleanEmail, ignoreCase = true) }
         if (local != null) return local
 
-        // 3. Fallback cloud lookup when not found locally
-        if (SupabaseConfig.isConfigured) {
-            val sbStaff = SupabaseClient.fetchStaffByEmail(cleanEmail).getOrNull()
-            if (sbStaff != null) {
-                mergeStaff(listOf(sbStaff))
-                schedulePersist()
-                return sbStaff
-            }
-        }
-        if (MysqlConfig.isConfigured) {
-            val myStaff = MysqlClient.fetchStaffByEmail(cleanEmail).getOrNull()
-            if (myStaff != null) {
-                mergeStaff(listOf(myStaff))
-                schedulePersist()
-                return myStaff
-            }
-        }
+        // 2. Fallback cloud lookup when not found locally
         if (ctx != null) {
             val fbStaff = FirestoreDualBridge.fetchStaffByEmail(ctx, cleanEmail)
             if (fbStaff != null) {
@@ -2441,8 +1758,8 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertParties(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertParties(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertParties(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertParties(byId.values.toList()) }
         )
     }
 
@@ -2492,13 +1809,13 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertProducts(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertProducts(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertProducts(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertProducts(byId.values.toList()) }
         )
     }
 
     /**
-     * Permanently deletes a single product from Local + Firebase + Supabase + MySQL and writes
+     * Permanently deletes a single product from Local + Firebase and writes
      * a permanent cloud tombstone so it NEVER reappears after app updates or device sync.
      * Existing Orders, Estimates, Invoices, and Delivery records remain 100% untouched.
      */
@@ -2520,7 +1837,7 @@ object PrimaryDataStore {
     }
 
     /**
-     * Permanently deletes multiple products in one fast batch across Local + Firebase + Supabase + MySQL
+     * Permanently deletes multiple products in one fast batch across Local + Firebase
      * and records cloud tombstones for every deleted item so none of them ever reappear.
      */
     suspend fun deleteProductsBatch(productIds: List<String>): Result<Int> {
@@ -2544,8 +1861,6 @@ object PrimaryDataStore {
         val idSet = cleanIds.toSet()
         _products.update { list -> list.filterNot { it.id in idSet } }
         firebaseServerIds["products"] = firebaseServerIds["products"].orEmpty() - idSet
-        supabaseServerIds["products"] = supabaseServerIds["products"].orEmpty() - idSet
-        mysqlServerIds["products"] = mysqlServerIds["products"].orEmpty() - idSet
         persistNow()
 
         runCatching {
@@ -2558,41 +1873,17 @@ object PrimaryDataStore {
                 pendingCloudDeletes["products:$id"] = PendingCloudDelete(
                     collection = "products",
                     id = id,
-                    needsFirebase = true,
-                    needsSupabase = SupabaseConfig.isConfigured,
-                    needsMysql = MysqlConfig.isConfigured
+                    needsFirebase = true
                 )
             }
         }
-        if (SupabaseConfig.isConfigured) {
-            val sbRes = SupabaseClient.deleteRowsIn("bd_products", "id", cleanIds)
-            if (sbRes.isFailure) {
-                cleanIds.forEach { id ->
-                    val prev = pendingCloudDeletes["products:$id"]
-                    pendingCloudDeletes["products:$id"] = PendingCloudDelete(
-                        collection = "products",
-                        id = id,
-                        needsFirebase = prev?.needsFirebase ?: false,
-                        needsSupabase = true,
-                        needsMysql = prev?.needsMysql ?: false
-                    )
-                }
+        if (SupabaseSyncBridge.isConfigured()) {
+            scope.launch(Dispatchers.IO) {
+                cleanIds.forEach { SupabaseSyncBridge.deleteRow("products", it) }
             }
         }
-        if (MysqlConfig.isConfigured) {
-            for (id in cleanIds) {
-                val res = runCatching { MysqlClient.deleteRow("bd_products", id) }.getOrElse { Result.failure(it) }
-                if (res.isFailure) {
-                    val prev = pendingCloudDeletes["products:$id"]
-                    pendingCloudDeletes["products:$id"] = PendingCloudDelete(
-                        collection = "products",
-                        id = id,
-                        needsFirebase = prev?.needsFirebase ?: false,
-                        needsSupabase = prev?.needsSupabase ?: false,
-                        needsMysql = true
-                    )
-                }
-            }
+        scope.launch(Dispatchers.IO) {
+            cleanIds.forEach { AppwriteSyncBridge.deleteDocument("products", it) }
         }
         persistNow()
         refreshCombinedStatus()
@@ -2601,8 +1892,8 @@ object PrimaryDataStore {
 
     /**
      * Replaces the entire Item Catalogue (`products` collection ONLY) with [newProducts]:
-     * - Permanently deletes ALL old product docs from Local + Firebase + Supabase + MySQL.
-     * - Writes all [newProducts] using fast Firestore batch commits and bulk Supabase/MySQL upserts.
+     * - Permanently deletes ALL old product docs from Local + Firebase.
+     * - Writes all [newProducts] using fast Firestore batch commits.
      * - Returns Result.failure if Firebase delete or upload fails so callers never prematurely
      *   mark the catalog migration complete.
      * - NEVER modifies or deletes any Orders, Estimates, Parties, Payments, or Deliveries.
@@ -2617,22 +1908,14 @@ object PrimaryDataStore {
         val cloudProductIds = FirestoreDualBridge.fetchAllProductIds().getOrElse { err ->
             return Result.failure(err)
         }
-        val supabaseProductIds = if (SupabaseConfig.isConfigured) {
-            SupabaseClient.fetchAllProductIds().getOrDefault(emptyList())
-        } else {
-            emptyList()
-        }
         val allOldIds = LinkedHashSet<String>().apply {
             _products.value.forEach { if (it.id.isNotBlank()) add(it.id) }
             addAll(cloudProductIds)
-            addAll(supabaseProductIds)
             addAll(firebaseServerIds["products"].orEmpty())
-            addAll(supabaseServerIds["products"].orEmpty())
-            addAll(mysqlServerIds["products"].orEmpty())
             removeAll(newIdSet)
         }.toList()
 
-        // Mark all old product IDs deleted so stale caches or other clouds never re-inject them
+        // Mark all old product IDs deleted so stale caches never re-inject them
         allOldIds.forEach { oldId ->
             markDeleted("products", oldId)
             permanentDeletedProductIds.add(oldId)
@@ -2646,13 +1929,10 @@ object PrimaryDataStore {
         // Switch UI catalog immediately to the clean list without touching orders/parties/payments
         _products.value = cleanNew
         firebaseServerIds["products"] = newIdSet
-        if (SupabaseConfig.isConfigured) {
-            supabaseServerIds["products"] = newIdSet
-        }
         persistNow()
 
         var fbDeleteErr: Throwable? = null
-        // Permanently wipe old products from all configured clouds in fast bulk batches
+        // Permanently wipe old products from Firebase in fast bulk batches
         if (allOldIds.isNotEmpty()) {
             val fbDelRes = FirestoreDualBridge.batchDeleteProducts(allOldIds)
             if (fbDelRes.isFailure) {
@@ -2661,46 +1941,14 @@ object PrimaryDataStore {
                     pendingCloudDeletes["products:$oldId"] = PendingCloudDelete(
                         collection = "products",
                         id = oldId,
-                        needsFirebase = true,
-                        needsSupabase = SupabaseConfig.isConfigured,
-                        needsMysql = MysqlConfig.isConfigured
+                        needsFirebase = true
                     )
-                }
-            }
-            if (SupabaseConfig.isConfigured) {
-                val sbDelRes = SupabaseClient.deleteRowsIn("bd_products", "id", allOldIds)
-                if (sbDelRes.isFailure) {
-                    allOldIds.forEach { oldId ->
-                        val prev = pendingCloudDeletes["products:$oldId"]
-                        pendingCloudDeletes["products:$oldId"] = PendingCloudDelete(
-                            collection = "products",
-                            id = oldId,
-                            needsFirebase = prev?.needsFirebase ?: false,
-                            needsSupabase = true,
-                            needsMysql = prev?.needsMysql ?: false
-                        )
-                    }
-                }
-            }
-            if (MysqlConfig.isConfigured) {
-                for (oldId in allOldIds) {
-                    runCatching { MysqlClient.deleteRow("bd_products", oldId) }
                 }
             }
         }
 
-        // Upload clean catalog to clouds in fast batches
+        // Upload clean catalog to Firebase in fast batches
         val fbUpsertRes = FirestoreDualBridge.batchUpsertProducts(cleanNew, onProgress = onProgress)
-        if (SupabaseConfig.isConfigured) {
-            for (chunk in cleanNew.chunked(250)) {
-                runCatching { SupabaseClient.upsertProducts(chunk) }
-            }
-        }
-        if (MysqlConfig.isConfigured) {
-            for (chunk in cleanNew.chunked(250)) {
-                runCatching { MysqlClient.upsertProducts(chunk) }
-            }
-        }
         persistNow()
         refreshCombinedStatus()
         return when {
@@ -2718,8 +1966,8 @@ object PrimaryDataStore {
         schedulePersist()
         dualPush(
             firebaseWrite = { FirestoreDualBridge.createStockMovement(withId) },
-            supabaseWrite = { SupabaseClient.upsertStockMovements(listOf(withId)) },
-            mysqlWrite = { MysqlClient.upsertStockMovements(listOf(withId)) }
+            supabaseWrite = { SupabaseSyncBridge.upsertStockMovement(withId) },
+            appwriteWrite = { AppwriteSyncBridge.upsertStockMovement(withId) }
         )
     }
 
@@ -2759,8 +2007,8 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertPriceListItems(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertPriceListItems(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertPriceListItems(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertPriceListItems(byId.values.toList()) }
         )
     }
 
@@ -2780,8 +2028,8 @@ object PrimaryDataStore {
         schedulePersist()
         dualPush(
             firebaseWrite = { FirestoreDualBridge.upsertItemGroupPhoto(normalized) },
-            supabaseWrite = { SupabaseClient.upsertItemGroupPhotos(listOf(normalized)) },
-            mysqlWrite = { MysqlClient.upsertItemGroupPhotos(listOf(normalized)) }
+            supabaseWrite = { SupabaseSyncBridge.upsertItemGroupPhoto(normalized) },
+            appwriteWrite = { AppwriteSyncBridge.upsertItemGroupPhoto(normalized) }
         )
     }
 
@@ -2799,6 +2047,7 @@ object PrimaryDataStore {
         valid.forEach { clearDeleted("catalog_folders", it.id) }
         mergeCatalogFolders(valid)
         persistNow()
+        GoogleDriveSyncManager.notifyLocalMutation(appContext)
         valid.forEach { folder ->
             runCatching { FirestoreDualBridge.upsertCatalogFolder(folder) }
         }
@@ -2811,6 +2060,7 @@ object PrimaryDataStore {
         val idSet = clean.toSet()
         _catalogFolders.update { list -> list.filterNot { it.effectiveId() in idSet } }
         persistNow()
+        GoogleDriveSyncManager.notifyLocalMutation(appContext)
         clean.forEach { id ->
             runCatching { FirestoreDualBridge.deleteCatalogFolder(id) }
         }
@@ -2853,6 +2103,7 @@ object PrimaryDataStore {
                     val r = FirestoreDualBridge.upsertOrder(order, isUpdate = isUpdate)
                     if (r.isSuccess) {
                         pendingFirebaseOrderIds.remove(order.id)
+                        pendingFirebaseAssignmentIds.remove(order.id)
                     } else {
                         lastErr = r.exceptionOrNull()
                     }
@@ -2860,9 +2111,99 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertOrders(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertOrders(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertOrders(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertOrders(byId.values.toList()) }
         )
+    }
+
+    /**
+     * Updates Delivery Boy assignment locally right away, persists atomically, notifies
+     * Google Drive realtime sync, and writes ONLY the delivery assignment fields to Firebase
+     * Firestore so `adminAssigningDeliveryBoy` rules pass for Admins and Employees alike.
+     *
+     * Returns `Result.success(Unit)` if Firestore succeeded OR Google Drive realtime sync is live;
+     * otherwise returns the real Firestore error so the UI never shows a false success toast.
+     */
+    suspend fun assignDeliveryBoyOnOrder(
+        updatedOrder: Order,
+        clearDeliveryNotes: Boolean = false
+    ): Result<Unit> {
+        val id = updatedOrder.id.trim()
+        if (id.isBlank()) return Result.failure(IllegalArgumentException("Order ID cannot be blank."))
+        clearDeleted("orders", id)
+        markLocalUpsert("orders", id)
+        pendingFirebaseOrderIds.add(id)
+        pendingFirebaseAssignmentIds.add(id)
+        _orders.update { existing ->
+            val map = LinkedHashMap<String, Order>(existing.size + 1)
+            existing.forEach { if (it.id.isNotBlank()) map[it.id] = it }
+            val prevPhotos = map[id]?.allPhotosBase64().orEmpty()
+            val mergedPhotos = (prevPhotos + updatedOrder.allPhotosBase64())
+                .filter { it.isNotBlank() }
+                .distinct()
+                .take(OrderPhotoHelper.MAX_ORDER_PHOTOS)
+            map[id] = updatedOrder.copy(
+                photoBase64 = mergedPhotos.firstOrNull().orEmpty(),
+                photoBase64List = mergedPhotos
+            )
+            map.values.toList()
+        }
+        persistNow()
+        GoogleDriveSyncManager.notifyLocalMutation(appContext)
+        if (SupabaseSyncBridge.isConfigured()) {
+            scope.launch(Dispatchers.IO) {
+                SupabaseSyncBridge.upsertOrders(listOf(updatedOrder))
+            }
+        }
+        scope.launch(Dispatchers.IO) {
+            AppwriteSyncBridge.upsertOrders(listOf(updatedOrder))
+        }
+
+        val fbRes = try {
+            withTimeoutOrNull(8_000L) {
+                FirestoreDualBridge.assignDeliveryBoyOnly(
+                    order = updatedOrder,
+                    clearDeliveryNotes = clearDeliveryNotes
+                )
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (ex: Exception) {
+            Result.failure(ex)
+        }
+
+        // Note: Do NOT treat Admin's private Google Drive sync as live delivery to a Delivery Boy —
+        // Delivery Boys sign in with their own Gmail and receive assignments via Firebase Firestore.
+        return when {
+            fbRes == null -> {
+                _hasPendingFirebaseWrites.value = true
+                persistNow()
+                refreshCombinedStatus()
+                Result.failure(
+                    IllegalStateException(
+                        "Firebase slow/offline — saved locally & queued for retry. Delivery Boy phone will receive it once synced."
+                    )
+                )
+            }
+            fbRes.isSuccess -> {
+                pendingFirebaseOrderIds.remove(id)
+                pendingFirebaseAssignmentIds.remove(id)
+                _hasPendingFirebaseWrites.value = pendingFirebaseOrderIds.isNotEmpty()
+                _lastCloudSyncMillis.value = System.currentTimeMillis()
+                persistNow()
+                refreshCombinedStatus()
+                Result.success(Unit)
+            }
+            else -> {
+                _hasPendingFirebaseWrites.value = true
+                persistNow()
+                refreshCombinedStatus()
+                val err = fbRes.exceptionOrNull()
+                Result.failure(
+                    err ?: IllegalStateException("Could not save Delivery Boy assignment to Firebase.")
+                )
+            }
+        }
     }
 
     suspend fun deleteOrder(orderId: String, archiveToDeletedVault: Boolean = false): DualDeleteResult {
@@ -2897,8 +2238,8 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertPayments(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertPayments(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertPayments(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertPayments(byId.values.toList()) }
         )
     }
 
@@ -2979,8 +2320,8 @@ object PrimaryDataStore {
                 }
                 if (lastErr == null) Result.success(Unit) else Result.failure(lastErr!!)
             },
-            supabaseWrite = { SupabaseClient.upsertChatMessages(byId.values.toList()) },
-            mysqlWrite = { MysqlClient.upsertChatMessages(byId.values.toList()) }
+            supabaseWrite = { SupabaseSyncBridge.upsertChatMessages(byId.values.toList()) },
+            appwriteWrite = { AppwriteSyncBridge.upsertChatMessages(byId.values.toList()) }
         )
     }
 
@@ -2991,7 +2332,10 @@ object PrimaryDataStore {
 
     // --- ATOMIC ON-DEVICE PERSISTENCE + ONE-TIME FIRESTORE DISK CACHE SEED ---
 
-    private fun schedulePersist() {
+    private fun schedulePersist(notifyDrive: Boolean = true) {
+        if (notifyDrive) {
+            GoogleDriveSyncManager.notifyLocalMutation(appContext)
+        }
         persistDebounceJob?.cancel()
         persistDebounceJob = scope.launch {
             delay(250L)
@@ -3013,8 +2357,6 @@ object PrimaryDataStore {
                                 put("collection", entry.collection)
                                 put("id", entry.id)
                                 put("needs_firebase", entry.needsFirebase)
-                                put("needs_supabase", entry.needsSupabase)
-                                put("needs_mysql", entry.needsMysql)
                             }
                         )
                     }
@@ -3025,10 +2367,12 @@ object PrimaryDataStore {
                         put("permanent_deleted_product_ids", JSONArray().apply { permanentDeletedProductIds.forEach { put(it) } })
                         put("permanent_deleted_product_name_keys", JSONArray().apply { permanentDeletedProductNameKeys.forEach { put(it) } })
                         put("pending_deletes", pendingDeletesArr)
-                        put("parties", JSONArray().apply { _parties.value.forEach { put(SupabaseClient.partyToJson(it)) } })
-                        put("products", JSONArray().apply { _products.value.forEach { put(SupabaseClient.productToJson(it)) } })
-                        put("price_list_items", JSONArray().apply { _priceListItems.value.forEach { put(SupabaseClient.priceListItemToJson(it)) } })
-                        put("item_group_photos", JSONArray().apply { _itemGroupPhotos.value.forEach { put(SupabaseClient.groupPhotoToJson(it)) } })
+                        put("pending_firebase_order_ids", JSONArray().apply { pendingFirebaseOrderIds.forEach { put(it) } })
+                        put("pending_firebase_assignment_ids", JSONArray().apply { pendingFirebaseAssignmentIds.forEach { put(it) } })
+                        put("parties", JSONArray().apply { _parties.value.forEach { put(CloudJsonCodec.partyToJson(it)) } })
+                        put("products", JSONArray().apply { _products.value.forEach { put(CloudJsonCodec.productToJson(it)) } })
+                        put("price_list_items", JSONArray().apply { _priceListItems.value.forEach { put(CloudJsonCodec.priceListItemToJson(it)) } })
+                        put("item_group_photos", JSONArray().apply { _itemGroupPhotos.value.forEach { put(CloudJsonCodec.groupPhotoToJson(it)) } })
                         put("catalog_folders", JSONArray().apply {
                             _catalogFolders.value.forEach { folder ->
                                 put(
@@ -3040,11 +2384,11 @@ object PrimaryDataStore {
                                 )
                             }
                         })
-                        put("stock_movements", JSONArray().apply { _stockMovements.value.forEach { put(SupabaseClient.stockMovementToJson(it)) } })
-                        put("orders", JSONArray().apply { _orders.value.forEach { put(SupabaseClient.orderToJson(it)) } })
-                        put("payments", JSONArray().apply { _payments.value.forEach { put(SupabaseClient.paymentToJson(it)) } })
-                        put("staff", JSONArray().apply { _staff.value.forEach { put(SupabaseClient.staffToJson(it)) } })
-                        put("chat_messages", JSONArray().apply { _chatMessages.value.forEach { put(SupabaseClient.chatMessageToJson(it)) } })
+                        put("stock_movements", JSONArray().apply { _stockMovements.value.forEach { put(CloudJsonCodec.stockMovementToJson(it)) } })
+                        put("orders", JSONArray().apply { _orders.value.forEach { put(CloudJsonCodec.orderToJson(it)) } })
+                        put("payments", JSONArray().apply { _payments.value.forEach { put(CloudJsonCodec.paymentToJson(it)) } })
+                        put("staff", JSONArray().apply { _staff.value.forEach { put(CloudJsonCodec.staffToJson(it)) } })
+                        put("chat_messages", JSONArray().apply { _chatMessages.value.forEach { put(CloudJsonCodec.chatMessageToJson(it)) } })
                         if (activeSessionIsMainAdmin) {
                             put("deleted_entries", JSONArray().apply { _deletedEntries.value.forEach { put(it.toJson()) } })
                         }
@@ -3096,9 +2440,7 @@ object PrimaryDataStore {
                             pendingCloudDeletes[key] = PendingCloudDelete(
                                 collection = col,
                                 id = id,
-                                needsFirebase = obj.optBoolean("needs_firebase", true),
-                                needsSupabase = obj.optBoolean("needs_supabase", SupabaseConfig.isConfigured),
-                                needsMysql = obj.optBoolean("needs_mysql", MysqlConfig.isConfigured)
+                                needsFirebase = obj.optBoolean("needs_firebase", true)
                             )
                             deletionTombstones.putIfAbsent(key, System.currentTimeMillis())
                         }
@@ -3116,14 +2458,26 @@ object PrimaryDataStore {
                         if (nk.isNotBlank()) permanentDeletedProductNameKeys.add(nk)
                     }
                 }
-                _parties.value = readArray(root, "parties", SupabaseClient::jsonToParty)
+                root.optJSONArray("pending_firebase_order_ids")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val oid = arr.optString(i, "").trim()
+                        if (oid.isNotBlank()) pendingFirebaseOrderIds.add(oid)
+                    }
+                }
+                root.optJSONArray("pending_firebase_assignment_ids")?.let { arr ->
+                    for (i in 0 until arr.length()) {
+                        val oid = arr.optString(i, "").trim()
+                        if (oid.isNotBlank()) pendingFirebaseAssignmentIds.add(oid)
+                    }
+                }
+                _parties.value = readArray(root, "parties", CloudJsonCodec::jsonToParty)
                     .filterNot { isRecentlyDeleted("parties", it.id) }
-                _products.value = readArray(root, "products", SupabaseClient::jsonToProduct)
+                _products.value = readArray(root, "products", CloudJsonCodec::jsonToProduct)
                     .filter { it.id.isNotBlank() && !isPermanentlyDeletedProduct(it.id, normalizePriceListKey(it.name)) }
                     .distinctBy { it.id }
-                _priceListItems.value = readArray(root, "price_list_items", SupabaseClient::jsonToPriceListItem)
+                _priceListItems.value = readArray(root, "price_list_items", CloudJsonCodec::jsonToPriceListItem)
                     .filterNot { isRecentlyDeleted("price_list_items", it.id) }
-                _itemGroupPhotos.value = readArray(root, "item_group_photos", SupabaseClient::jsonToGroupPhoto)
+                _itemGroupPhotos.value = readArray(root, "item_group_photos", CloudJsonCodec::jsonToGroupPhoto)
                     .filterNot { isRecentlyDeleted("item_group_photos", it.effectiveKey()) }
                 _catalogFolders.value = readArray(root, "catalog_folders") { obj ->
                     val path = normalizeCatalogFolderPath(obj.optString("path", ""))
@@ -3134,14 +2488,14 @@ object PrimaryDataStore {
                         createdByUid = obj.optString("created_by_uid", "")
                     )
                 }.filterNot { isRecentlyDeleted("catalog_folders", it.effectiveId()) }
-                _stockMovements.value = readArray(root, "stock_movements", SupabaseClient::jsonToStockMovement)
-                _orders.value = readArray(root, "orders", SupabaseClient::jsonToOrder)
+                _stockMovements.value = readArray(root, "stock_movements", CloudJsonCodec::jsonToStockMovement)
+                _orders.value = readArray(root, "orders", CloudJsonCodec::jsonToOrder)
                     .filterNot { isRecentlyDeleted("orders", it.id) }
-                _payments.value = readArray(root, "payments", SupabaseClient::jsonToPayment)
+                _payments.value = readArray(root, "payments", CloudJsonCodec::jsonToPayment)
                     .filterNot { isRecentlyDeleted("payments", it.id) }
-                _staff.value = readArray(root, "staff", SupabaseClient::jsonToStaff)
+                _staff.value = readArray(root, "staff", CloudJsonCodec::jsonToStaff)
                     .filterNot { isRecentlyDeleted("staff", it.email.trim().lowercase(Locale.ROOT)) }
-                _chatMessages.value = readArray(root, "chat_messages", SupabaseClient::jsonToChatMessage)
+                _chatMessages.value = readArray(root, "chat_messages", CloudJsonCodec::jsonToChatMessage)
                     .filterNot { isRecentlyDeleted("chat_messages", it.id) }
                 if (activeSessionIsMainAdmin) {
                     _deletedEntries.value = readArray(root, "deleted_entries", DeletedEntry::fromJson)

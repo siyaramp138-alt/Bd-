@@ -72,6 +72,7 @@ import com.example.data.CompanyDetails
 import com.example.data.CompanyDetailsStore
 import com.example.data.Order
 import com.example.data.OrderLocationGroup
+import com.example.data.OrderSplitFamilySummary
 import com.example.data.OrderStatus
 import com.example.data.bi
 import com.example.data.buildOrderSplitFamilyMap
@@ -225,6 +226,9 @@ fun DeliveredOrdersArchiveScreen(
 
     val allConfirmedOrders = remember(state.orders) {
         state.orders.filterNot { it.isEstimate() || it.isPurchaseOrder() }
+    }
+    val splitFamilyMap = remember(allConfirmedOrders) {
+        buildOrderSplitFamilyMap(allConfirmedOrders)
     }
 
     // Role-scoped delivered entries:
@@ -763,6 +767,7 @@ fun DeliveredOrdersArchiveScreen(
                         items(searchMatches, key = { "search_${it.order.id}" }) { entry ->
                             ArchivedDeliveredOrderCard(
                                 entry = entry,
+                                splitFamilySummary = splitFamilyMap[entry.order.splitFamilyKey()],
                                 partyAddress = resolvePartyAddress(entry.order),
                                 isDark = isDark,
                                 onClick = { onOpenInvoice(entry.order) }
@@ -995,6 +1000,7 @@ fun DeliveredOrdersArchiveScreen(
                                 items(ordersOnDate, key = { "date_ord_${it.order.id}" }) { entry ->
                                     ArchivedDeliveredOrderCard(
                                         entry = entry,
+                                        splitFamilySummary = splitFamilyMap[entry.order.splitFamilyKey()],
                                         partyAddress = resolvePartyAddress(entry.order),
                                         isDark = isDark,
                                         onClick = { onOpenInvoice(entry.order) }
@@ -1258,6 +1264,7 @@ private fun ArchiveFolderRowCard(
 @Composable
 private fun ArchivedDeliveredOrderCard(
     entry: DeliveredOrderWithDate,
+    splitFamilySummary: OrderSplitFamilySummary? = null,
     partyAddress: String,
     isDark: Boolean,
     onClick: () -> Unit
@@ -1268,6 +1275,13 @@ private fun ArchivedDeliveredOrderCard(
     val firmDetails = remember(firm) { CompanyDetailsStore.loadFirm(context, firm) }
     val deliveredDateText = remember(entry.deliveredAtMillis) {
         SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.ENGLISH).format(Date(entry.deliveredAtMillis))
+    }
+    val partNumber = order.splitPartNumber()
+    val hasSplits = (splitFamilySummary?.hasSplits == true) || order.isSplitChildOrder()
+    val splitBadgeLabel = when {
+        partNumber != null -> bi("SPLIT #$partNumber", "स्प्लिट #$partNumber")
+        hasSplits -> bi("MAIN DELIVERY", "मेन डिलीवरी")
+        else -> ""
     }
 
     Surface(
@@ -1324,6 +1338,22 @@ private fun ArchivedDeliveredOrderCard(
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = Color(0xFF16A34A)
+                            )
+                        }
+                    }
+                    if (splitBadgeLabel.isNotBlank()) {
+                        val badgeFg = if (partNumber != null) Color(0xFF5B21B6) else Color(0xFF1D4ED8)
+                        val badgeBg = if (partNumber != null) Color(0xFFEDE9FE) else Color(0xFFDBEAFE)
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = badgeBg
+                        ) {
+                            Text(
+                                text = splitBadgeLabel,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = badgeFg,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -1479,10 +1509,10 @@ private fun ArchivedDeliveredOrderCard(
                 }
             }
 
-            if (isPartialDelivery && deliveredPreview.isNotEmpty()) {
+            if ((isPartialDelivery || hasSplits) && deliveredPreview.isNotEmpty()) {
                 val previewLine = remember(deliveredPreview) {
-                    val head = deliveredPreview.take(2).joinToString(", ")
-                    if (deliveredPreview.size > 2) "$head +${deliveredPreview.size - 2}" else head
+                    val head = deliveredPreview.take(3).joinToString(", ")
+                    if (deliveredPreview.size > 3) "$head +${deliveredPreview.size - 3}" else head
                 }
                 Text(
                     text = previewLine,

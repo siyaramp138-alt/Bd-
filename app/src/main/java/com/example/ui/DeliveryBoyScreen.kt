@@ -131,6 +131,9 @@ fun DeliveryBoyScreen(
     deliveryBoyEmail: String,
     orders: List<Order>,
     busy: Boolean,
+    firebaseLive: Boolean = true,
+    firebaseError: String? = null,
+    isSyncing: Boolean = false,
     snackbarHostState: SnackbarHostState,
     onRefreshSync: () -> Unit,
     onUpdateLiveLocation: (locationLabel: String, silent: Boolean) -> Unit = { _, _ -> },
@@ -341,15 +344,6 @@ fun DeliveryBoyScreen(
                 },
                 actions = {
                     LanguageSwitcherPill(onDarkBackground = false)
-                    IconButton(
-                        onClick = onRefreshSync,
-                        modifier = Modifier.testTag("delivery_boy_sync_button")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = biText(language, "Sync", "सिंक")
-                        )
-                    }
                     if (selectedOrder == null) {
                         IconButton(
                             onClick = onSignOut,
@@ -380,6 +374,8 @@ fun DeliveryBoyScreen(
                     .padding(horizontal = 14.dp)
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
+
+                // Live sync runs silently in the background without exposing sync status banners.
 
                 if (selectedOrder != null) {
                     // Dedicated full delivery detail screen when Delivery Boy clicks a Party Name

@@ -171,17 +171,9 @@ class BdEntViewModel(
                 val ready = uiState.value as? BdEntUiState.Ready
                 val invCount = ready?.products?.size ?: 0
                 val ordCount = ready?.orders?.size ?: 0
-                val fbLive = com.example.data.PrimaryDataStore.firebaseLive.value
-                val sbLive = com.example.data.PrimaryDataStore.supabaseLive.value
-                val modeLabel = when {
-                    fbLive && sbLive -> "Firebase + Supabase Live"
-                    sbLive -> "Supabase Live"
-                    fbLive -> "Firebase Live"
-                    else -> "Local Cache Saved"
-                }
-                emitMessage("$modeLabel: $invCount items & $ordCount orders synced")
+                emitMessage("Updated: $invCount items & $ordCount orders")
             }.onFailure { err ->
-                emitMessage(err.message ?: "Saved locally — will sync to Firebase & Supabase when online")
+                emitMessage(err.message ?: "Saved on device")
             }
         }
     }
@@ -366,10 +358,16 @@ class BdEntViewModel(
                 totalDeliveryNotes = deliveryNotes.size,
                 totalEstimateValue = totalEstimateValue,
                 pendingOrders = trackableOrders.count {
-                    !it.isCancelled() && (it.resolvedStatus() == OrderStatus.PENDING || it.strictPendingItemCount() > 0)
+                    !it.isCancelled() &&
+                        !it.isDeliveredOrderRecord() &&
+                        (it.effectiveOrderStatus() == OrderStatus.PENDING || it.strictPendingItemCount() > 0)
                 },
-                dispatchedOrders = trackableOrders.count { !it.isCancelled() && it.resolvedStatus() == OrderStatus.DISPATCHED },
-                notStockOrders = trackableOrders.count { !it.isCancelled() && it.resolvedStatus() == OrderStatus.NOT_STOCK },
+                dispatchedOrders = trackableOrders.count {
+                    !it.isCancelled() && !it.isDeliveredOrderRecord() && it.effectiveOrderStatus() == OrderStatus.DISPATCHED
+                },
+                notStockOrders = trackableOrders.count {
+                    !it.isCancelled() && !it.isDeliveredOrderRecord() && it.effectiveOrderStatus() == OrderStatus.NOT_STOCK
+                },
                 pendingItemCount = pendingItemCount,
                 ordersWithPendingItems = ordersWithPendingItems,
                 lowStockCount = lowStockCount,
@@ -926,7 +924,7 @@ class BdEntViewModel(
     fun autoTriggerMasterImportIfNeeded(context: Context) {
         if (currentRole != StaffRole.ADMIN) return
         val ready = uiState.value as? BdEntUiState.Ready ?: return
-        if (ready.syncState.isQuotaExceeded || ready.syncState.isUsingLocalCache) return
+        if (ready.syncState.isQuotaExceeded || !ready.syncState.firebaseLive) return
         val prefs = context.getSharedPreferences(MASTER_IMPORT_PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_MASTER_CATALOG_V2_DONE, false)) return
         if (!masterImportRunning.compareAndSet(false, true)) return
@@ -1267,7 +1265,7 @@ class BdEntViewModel(
     fun autoTriggerPartyImportIfNeeded(context: Context) {
         if (currentRole != StaffRole.ADMIN) return
         val ready = uiState.value as? BdEntUiState.Ready ?: return
-        if (ready.syncState.isQuotaExceeded || ready.syncState.isUsingLocalCache) return
+        if (ready.syncState.isQuotaExceeded || !ready.syncState.firebaseLive) return
         val prefs = context.getSharedPreferences(MASTER_IMPORT_PREFS, Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_MASTER_PARTY_V1_DONE, false)) return
         importBundledMasterParties(context = context, isAutoTrigger = true)
@@ -1735,7 +1733,7 @@ class BdEntViewModel(
             val result = repository.restoreBackup(backup)
             _busy.value = false
             result.onSuccess { count ->
-                emitMessage("Restored $count records to BD Enterprises cloud")
+                emitMessage("Restored $count records to BD Enterprises")
                 onSuccess()
             }.onFailure { err ->
                 emitMessage(err.message ?: "Restore failed")

@@ -68,7 +68,7 @@ sealed interface AccessResolution {
 
 /**
  * Primary repository for BD Enterprises Indore powered by [PrimaryDataStore]
- * (Supabase PostgreSQL + atomic local on-device storage — ZERO Firebase Firestore limits).
+ * (Firebase Firestore + atomic local on-device storage + optional Google Drive sync).
  *
  * Uses Firebase Auth strictly for free Google Sign-In identity verification.
  */
@@ -214,7 +214,7 @@ class BdEntRepository(
             return@flow
         }
 
-        // Look up staff permissions across BOTH Supabase and Firebase Firestore
+        // Look up staff permissions in Firebase Firestore (with local fallback)
         runCatching { PrimaryDataStore.lookupStaff(email, forceCloud = true) }
         emitAll(
             PrimaryDataStore.staff.map { staffList ->
@@ -293,7 +293,7 @@ class BdEntRepository(
                 isFromCache = fromCache,
                 hasPendingWrites = hasPending,
                 syncedAtMillis = syncedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
-                isQuotaExceeded = PrimaryDataStore.firebaseQuotaExceeded.value && !PrimaryDataStore.supabaseLive.value
+                isQuotaExceeded = PrimaryDataStore.firebaseQuotaExceeded.value
             )
         }
 
@@ -1125,7 +1125,7 @@ class BdEntRepository(
 
     /**
      * One-time replacement of the entire Item Catalogue with the new bundled V2 item list.
-     * - Permanently deletes ALL old catalog items from Local + Firebase (+ Supabase/MySQL).
+     * - Permanently deletes ALL old catalog items from Local + Firebase.
      * - Uploads the new V2 catalog items via fast Firestore batch writes.
      * - Marks cloud `catalog_meta/item_catalog_state` to [MasterItemListImporter.CATALOG_VERSION]
      *   so replacement runs ONCE across all devices and never repeats or resurrects deleted items.
@@ -1577,7 +1577,7 @@ class BdEntRepository(
         Result.failure(e)
     }
 
-    // --- JSON / SUPABASE BACKUP RESTORE (ADMIN ONLY) ---
+    // --- JSON BACKUP RESTORE (ADMIN ONLY) ---
 
     suspend fun restoreBackup(backup: BackupPayload): Result<Int> = try {
         val (uid, userName) = requireSignedInUser()

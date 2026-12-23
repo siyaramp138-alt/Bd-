@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,13 +26,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CallSplit
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Public
@@ -61,7 +67,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +110,7 @@ import com.example.ui.theme.MonoCodeSmall
 import com.example.ui.theme.MonoCurrencyLarge
 import com.example.ui.theme.MonoCurrencyMedium
 import com.example.viewmodel.BdEntUiState
+import kotlinx.coroutines.delay
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,6 +141,41 @@ fun SaleEstimatesScreen(
     var searchQuery by remember { mutableStateOf("") }
     var splittingEstimateId by remember { mutableStateOf<String?>(null) }
     var estimateToDelete by remember { mutableStateOf<Order?>(null) }
+    var archiveClockMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var currentArchiveLevel by remember { mutableStateOf<RolloverArchiveLevel>(RolloverArchiveLevel.Root) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            archiveClockMillis = System.currentTimeMillis()
+        }
+    }
+
+    fun navigateUpOneLevel() {
+        currentArchiveLevel = when (val lvl = currentArchiveLevel) {
+            is RolloverArchiveLevel.Root -> RolloverArchiveLevel.Root
+            is RolloverArchiveLevel.YearFolder -> RolloverArchiveLevel.Root
+            is RolloverArchiveLevel.MonthFolder -> {
+                if (lvl.fromYearFolder) RolloverArchiveLevel.YearFolder(lvl.year)
+                else RolloverArchiveLevel.Root
+            }
+            is RolloverArchiveLevel.DateFolder -> {
+                if (lvl.fromMonthFolder) {
+                    RolloverArchiveLevel.MonthFolder(
+                        year = lvl.year,
+                        month = lvl.month,
+                        fromYearFolder = lvl.fromYearFolder
+                    )
+                } else {
+                    RolloverArchiveLevel.Root
+                }
+            }
+        }
+    }
+
+    BackHandler(enabled = currentArchiveLevel != RolloverArchiveLevel.Root && searchQuery.isBlank()) {
+        navigateUpOneLevel()
+    }
 
     val allEstimates = remember(state.orders, activeFirm) {
         state.orders.filter { it.isEstimate() && it.resolvedFirm(context) == activeFirm }
@@ -160,6 +204,9 @@ fun SaleEstimatesScreen(
                     est.items.any { it.productName.lowercase(Locale.ROOT).contains(q) }
             }
         }
+    }
+    val estimateTimeline = remember(allEstimates, archiveClockMillis) {
+        buildAutoRolloverTimeline(allEstimates, archiveClockMillis)
     }
 
     val activeSplittingEstimate = splittingEstimateId?.let { id ->
@@ -424,8 +471,8 @@ fun SaleEstimatesScreen(
                         ctaTag = "estimates_empty_create_btn"
                     )
                 }
-            } else {
-                items(filteredEstimates, key = { "est_card_${it.id}" }) { estimate ->
+            } else if (searchQuery.isNotBlank()) {
+                items(filteredEstimates, key = { "est_search_${it.id}" }) { estimate ->
                     val statusSummary = estimateStatusMap[estimate.id]
                     SaleEstimateCard(
                         estimate = estimate,
@@ -439,7 +486,311 @@ fun SaleEstimatesScreen(
                         onDelete = { estimateToDelete = estimate }
                     )
                 }
+            } else {
+                // Automatic Date -> Month -> Year folder navigation (mirrors Delivered Orders Archive)
+                if (currentArchiveLevel != RolloverArchiveLevel.Root) {
+                    item(key = "estimates_folder_breadcrumb") {
+                        val headerTitle = when (val lvl = currentArchiveLevel) {
+                            is RolloverArchiveLevel.YearFolder -> "${lvl.year}"
+                            is RolloverArchiveLevel.MonthFolder -> formatRolloverMonthLabel(lvl.year, lvl.month)
+                            is RolloverArchiveLevel.DateFolder -> formatRolloverDateLabel(lvl.year, lvl.month, lvl.day).first
+                            RolloverArchiveLevel.Root -> ""
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = semantic.estimateContainer.copy(alpha = 0.72f),
+                            border = BorderStroke(1.dp, semantic.estimate.copy(alpha = 0.35f)),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("estimates_folder_back_header")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                IconButton(
+                                    onClick = { navigateUpOneLevel() },
+                                    modifier = Modifier.testTag("estimates_folder_back_btn")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = bi("Back", "वापस जाएं"),
+                                        tint = semantic.estimate
+                                    )
+                                }
+                                Text(
+                                    text = headerTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = semantic.estimate,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                when (val lvl = currentArchiveLevel) {
+                    RolloverArchiveLevel.Root -> {
+                        if (estimateTimeline.currentMonthDates.isNotEmpty()) {
+                            item(key = "est_section_current_month") {
+                                Text(
+                                    text = bi(
+                                        "${estimateTimeline.currentMonthLabel} (Date Folders)",
+                                        "${estimateTimeline.currentMonthLabel} (तारीख फ़ोल्डर)"
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                )
+                            }
+                            items(estimateTimeline.currentMonthDates, key = { "est_root_${it.key}" }) { bucket ->
+                                EstimateArchiveFolderCard(
+                                    title = bucket.dateLabel,
+                                    subtitle = "${bucket.weekdayLabel} • ${bucket.orders.size} ${if (bucket.orders.size == 1) "estimate" else "estimates"}",
+                                    amount = bucket.totalAmount,
+                                    icon = Icons.Filled.CalendarToday,
+                                    accentColor = semantic.estimate,
+                                    containerColor = semantic.estimateContainer,
+                                    tag = "est_folder_${bucket.key}",
+                                    onClick = {
+                                        currentArchiveLevel = RolloverArchiveLevel.DateFolder(
+                                            year = bucket.year,
+                                            month = bucket.month,
+                                            day = bucket.day,
+                                            fromMonthFolder = false,
+                                            fromYearFolder = false
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        if (estimateTimeline.completedMonthsCurrentYear.isNotEmpty()) {
+                            item(key = "est_section_completed_months") {
+                                Text(
+                                    text = bi(
+                                        "Completed Months (${estimateTimeline.currentYear})",
+                                        "पिछले महीने (${estimateTimeline.currentYear})"
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)
+                                )
+                            }
+                            items(estimateTimeline.completedMonthsCurrentYear, key = { "est_root_${it.key}" }) { mb ->
+                                EstimateArchiveFolderCard(
+                                    title = mb.monthLabel,
+                                    subtitle = "${mb.orderCount} ${if (mb.orderCount == 1) "estimate" else "estimates"} • ${mb.dayCount} ${if (mb.dayCount == 1) "day" else "days"}",
+                                    amount = mb.totalAmount,
+                                    icon = Icons.Filled.CalendarMonth,
+                                    accentColor = MaterialTheme.colorScheme.primary,
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    tag = "est_folder_${mb.key}",
+                                    onClick = {
+                                        currentArchiveLevel = RolloverArchiveLevel.MonthFolder(
+                                            year = mb.year,
+                                            month = mb.month,
+                                            fromYearFolder = false
+                                        )
+                                    }
+                                )
+                            }
+                        }
+                        if (estimateTimeline.completedYears.isNotEmpty()) {
+                            item(key = "est_section_completed_years") {
+                                Text(
+                                    text = bi("Previous Years", "पिछले साल"),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp)
+                                )
+                            }
+                            items(estimateTimeline.completedYears, key = { "est_root_${it.key}" }) { yb ->
+                                EstimateArchiveFolderCard(
+                                    title = "${yb.year}",
+                                    subtitle = "${yb.orderCount} estimates • ${yb.monthCount} ${if (yb.monthCount == 1) "month" else "months"}",
+                                    amount = yb.totalAmount,
+                                    icon = Icons.Filled.Folder,
+                                    accentColor = semantic.warning,
+                                    containerColor = semantic.warningContainer,
+                                    tag = "est_folder_${yb.key}",
+                                    onClick = {
+                                        currentArchiveLevel = RolloverArchiveLevel.YearFolder(yb.year)
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    is RolloverArchiveLevel.YearFolder -> {
+                        val yearBucket = estimateTimeline.completedYears.firstOrNull { it.year == lvl.year }
+                        items(yearBucket?.monthBuckets.orEmpty(), key = { "est_yr_${it.key}" }) { mb ->
+                            EstimateArchiveFolderCard(
+                                title = mb.monthLabel,
+                                subtitle = "${mb.orderCount} estimates • ${mb.dayCount} days",
+                                amount = mb.totalAmount,
+                                icon = Icons.Filled.CalendarMonth,
+                                accentColor = MaterialTheme.colorScheme.primary,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                tag = "est_folder_${mb.key}",
+                                onClick = {
+                                    currentArchiveLevel = RolloverArchiveLevel.MonthFolder(
+                                        year = mb.year,
+                                        month = mb.month,
+                                        fromYearFolder = true
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    is RolloverArchiveLevel.MonthFolder -> {
+                        val monthBucket = if (lvl.fromYearFolder) {
+                            estimateTimeline.completedYears.firstOrNull { it.year == lvl.year }
+                                ?.monthBuckets?.firstOrNull { it.month == lvl.month }
+                        } else {
+                            estimateTimeline.completedMonthsCurrentYear.firstOrNull { it.month == lvl.month }
+                        }
+                        items(monthBucket?.dateBuckets.orEmpty(), key = { "est_mo_${it.key}" }) { db ->
+                            EstimateArchiveFolderCard(
+                                title = db.dateLabel,
+                                subtitle = "${db.weekdayLabel} • ${db.orders.size} ${if (db.orders.size == 1) "estimate" else "estimates"}",
+                                amount = db.totalAmount,
+                                icon = Icons.Filled.CalendarToday,
+                                accentColor = semantic.estimate,
+                                containerColor = semantic.estimateContainer,
+                                tag = "est_folder_${db.key}",
+                                onClick = {
+                                    currentArchiveLevel = RolloverArchiveLevel.DateFolder(
+                                        year = db.year,
+                                        month = db.month,
+                                        day = db.day,
+                                        fromMonthFolder = true,
+                                        fromYearFolder = lvl.fromYearFolder
+                                    )
+                                }
+                            )
+                        }
+                    }
+
+                    is RolloverArchiveLevel.DateFolder -> {
+                        val dayOrders = when {
+                            lvl.fromYearFolder -> estimateTimeline.completedYears
+                                .firstOrNull { it.year == lvl.year }
+                                ?.monthBuckets?.firstOrNull { it.month == lvl.month }
+                                ?.dateBuckets?.firstOrNull { it.day == lvl.day }
+                                ?.orders.orEmpty()
+                            lvl.fromMonthFolder -> estimateTimeline.completedMonthsCurrentYear
+                                .firstOrNull { it.month == lvl.month }
+                                ?.dateBuckets?.firstOrNull { it.day == lvl.day }
+                                ?.orders.orEmpty()
+                            else -> estimateTimeline.currentMonthDates
+                                .firstOrNull { it.day == lvl.day }
+                                ?.orders.orEmpty()
+                        }.map { it.order }
+
+                        items(dayOrders, key = { "est_card_${it.id}" }) { estimate ->
+                            val statusSummary = estimateStatusMap[estimate.id]
+                            SaleEstimateCard(
+                                estimate = estimate,
+                                statusSummary = statusSummary,
+                                canDelete = canDelete,
+                                isBusy = isBusy,
+                                onOpenSlip = { onOpenEstimateSlip(estimate) },
+                                onOpenLinkedOrder = { linked -> onOpenEstimateSlip(linked) },
+                                onSplitToWarehouse = { splittingEstimateId = estimate.id },
+                                onEdit = { onEditEstimate(estimate) },
+                                onDelete = { estimateToDelete = estimate }
+                            )
+                        }
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun EstimateArchiveFolderCard(
+    title: String,
+    subtitle: String,
+    amount: Double,
+    icon: ImageVector,
+    accentColor: Color,
+    containerColor: Color,
+    tag: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.28f)),
+        shadowElevation = 1.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(containerColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = BdEntFormatter.formatInr(amount, showDecimals = false),
+                    style = MonoCurrencyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = accentColor
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }

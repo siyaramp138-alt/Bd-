@@ -123,10 +123,10 @@ class OrderViewModel(
                     totalPurchaseOrderCount = purchaseOrders.size,
                     totalDeliveryNoteCount = deliveryNotes.size,
                     totalEstimateValue = estimates.sumOf { it.grandTotal },
-                    pendingCount = trackableOrders.count { it.resolvedStatus() == OrderStatus.PENDING },
-                    dispatchedCount = trackableOrders.count { it.resolvedStatus() == OrderStatus.DISPATCHED },
-                    deliveredCount = trackableOrders.count { it.resolvedStatus() == OrderStatus.DELIVERED },
-                    notStockCount = trackableOrders.count { it.resolvedStatus() == OrderStatus.NOT_STOCK },
+                    pendingCount = trackableOrders.count { it.effectiveOrderStatus() == OrderStatus.PENDING },
+                    dispatchedCount = trackableOrders.count { it.effectiveOrderStatus() == OrderStatus.DISPATCHED },
+                    deliveredCount = trackableOrders.count { it.effectiveOrderStatus() == OrderStatus.DELIVERED },
+                    notStockCount = trackableOrders.count { it.effectiveOrderStatus() == OrderStatus.NOT_STOCK },
                     syncStatus = syncStatus,
                     isFromCache = synced.isFromCache,
                     hasPendingWrites = synced.hasPendingWrites
@@ -140,7 +140,7 @@ class OrderViewModel(
                 Log.w(TAG, "Error observing Firestore orders collection", error)
                 emit(
                     OrderUiState.Error(
-                        firestoreError?.message ?: error.message ?: "Failed to load orders from Firebase."
+                        firestoreError?.message ?: error.message ?: "Failed to load orders."
                     )
                 )
             }
@@ -286,21 +286,21 @@ class OrderViewModel(
                     _messages.tryEmit(
                         when {
                             documentType == OrderDocumentType.ESTIMATE && hasPhotos ->
-                                "Sale Estimate & $photoWord saved to Firebase"
+                                "Sale Estimate & $photoWord saved"
                             documentType == OrderDocumentType.ESTIMATE ->
-                                "Sale Estimate created & synced"
+                                "Sale Estimate created"
                             documentType == OrderDocumentType.PURCHASE_ORDER && hasPhotos ->
-                                "PI & $photoWord saved to Firebase"
+                                "PI & $photoWord saved"
                             documentType == OrderDocumentType.PURCHASE_ORDER ->
-                                "PI created & synced"
+                                "PI created"
                             documentType == OrderDocumentType.DELIVERY_NOTE && hasPhotos ->
-                                "Delivery Note & $photoWord saved to Firebase"
+                                "Delivery Note & $photoWord saved"
                             documentType == OrderDocumentType.DELIVERY_NOTE ->
-                                "Delivery Note created & synced"
+                                "Delivery Note created"
                             hasPhotos ->
-                                "Order & $photoWord saved to Firebase"
+                                "Order & $photoWord saved"
                             else ->
-                                "Order created & synced"
+                                "Order created"
                         }
                     )
                 }
@@ -381,10 +381,10 @@ class OrderViewModel(
             result.onSuccess { updatedId ->
                 _messages.tryEmit(
                     when (documentType) {
-                        OrderDocumentType.ESTIMATE -> "Sale Estimate updated & synced"
-                        OrderDocumentType.PURCHASE_ORDER -> "PI updated & synced"
-                        OrderDocumentType.DELIVERY_NOTE -> "Delivery Note updated & synced"
-                        OrderDocumentType.ORDER -> "Order updated & synced"
+                        OrderDocumentType.ESTIMATE -> "Sale Estimate updated"
+                        OrderDocumentType.PURCHASE_ORDER -> "PI updated"
+                        OrderDocumentType.DELIVERY_NOTE -> "Delivery Note updated"
+                        OrderDocumentType.ORDER -> "Order updated"
                     }
                 )
                 onSuccess(updatedId)
@@ -481,7 +481,7 @@ class OrderViewModel(
             val result = orderRepository.convertPiToOrder(piOrder, nextNumber)
             _busy.value = false
             result.onSuccess { convertedOrderId ->
-                _messages.tryEmit("PI converted to Sale Order $nextNumber")
+                _messages.tryEmit("Sale Order $nextNumber created from PI (PI kept separate)")
                 onSuccess(convertedOrderId)
             }.onFailure { err ->
                 _messages.tryEmit(err.message ?: "Could not convert PI to Sale Order")
@@ -704,55 +704,66 @@ class OrderViewModel(
         if (itemIndex !in order.items.indices) return
         val updatedItems = order.items.mapIndexed { idx, item ->
             if (idx == itemIndex) {
-                when (targetStatus) {
-                    OrderStatus.DELIVERED -> item.copy(
-                        delivered = true,
-                        deliveredQty = item.quantity,
-                        dispatched = false,
-                        notStock = false
-                    )
-                    OrderStatus.DISPATCHED -> item.copy(
-                        delivered = false,
-                        deliveredQty = 0.0,
-                        dispatched = true,
-                        notStock = false
-                    )
-                    OrderStatus.NOT_STOCK -> item.copy(
-                        delivered = false,
-                        deliveredQty = 0.0,
-                        dispatched = false,
-                        notStock = true
-                    )
-                    else -> item.copy(
-                        delivered = false,
-                        deliveredQty = 0.0,
-                        dispatched = false,
-                        notStock = false
-                    )
+                if (order.isItemCancelled(item)) {
+                    item.copy(cancelled = true, dispatched = false, notStock = false)
+                } else {
+                    when (targetStatus) {
+                        OrderStatus.DELIVERED -> item.copy(
+                            delivered = true,
+                            deliveredQty = item.quantity,
+                            dispatched = false,
+                            notStock = false
+                        )
+                        OrderStatus.DISPATCHED -> item.copy(
+                            delivered = false,
+                            deliveredQty = 0.0,
+                            dispatched = true,
+                            notStock = false
+                        )
+                        OrderStatus.NOT_STOCK -> item.copy(
+                            delivered = false,
+                            deliveredQty = 0.0,
+                            dispatched = false,
+                            notStock = true
+                        )
+                        else -> item.copy(
+                            delivered = false,
+                            deliveredQty = 0.0,
+                            dispatched = false,
+                            notStock = false
+                        )
+                    }
                 }
             } else {
-                val curDelivered = order.isItemDelivered(item)
-                val curDispatched = order.isItemDispatched(item)
-                val curNotStock = order.isItemNotStock(item)
-                val curSent = order.itemDeliveredQty(item)
-                item.copy(
-                    delivered = curDelivered,
-                    deliveredQty = if (curDelivered) item.quantity else curSent.coerceIn(0.0, item.quantity),
-                    dispatched = if (curDelivered || curNotStock) false else curDispatched,
-                    notStock = if (curDelivered) false else curNotStock
-                )
+                if (order.isItemCancelled(item)) {
+                    item.copy(cancelled = true, dispatched = false, notStock = false)
+                } else {
+                    val curDelivered = order.isItemDelivered(item)
+                    val curDispatched = order.isItemDispatched(item)
+                    val curNotStock = order.isItemNotStock(item)
+                    val curSent = order.itemDeliveredQty(item)
+                    item.copy(
+                        delivered = curDelivered,
+                        deliveredQty = if (curDelivered) item.quantity else curSent.coerceIn(0.0, item.quantity),
+                        dispatched = if (curDelivered || curNotStock) false else curDispatched,
+                        notStock = if (curDelivered) false else curNotStock
+                    )
+                }
             }
         }
-        val allDelivered = updatedItems.all { it.delivered }
-        val allNotStock = updatedItems.all { !it.delivered && it.notStock }
-        val allDispatchedOrDelivered = updatedItems.all { it.delivered || it.dispatched }
-        val anyStrictPending = updatedItems.any { !it.delivered && !it.dispatched && !it.notStock }
+        val activeItems = updatedItems.filterNot { it.cancelled }
+        val allCancelled = activeItems.isEmpty()
+        val allDelivered = activeItems.isNotEmpty() && activeItems.all { it.delivered || it.isFullyTrashed() }
+        val allNotStock = activeItems.isNotEmpty() && activeItems.all { !it.delivered && !it.isFullyTrashed() && !it.dispatched && it.notStock }
+        val allDispatchedOrDelivered = activeItems.isNotEmpty() && activeItems.all { it.delivered || it.isFullyTrashed() || it.dispatched }
+        val anyStrictPending = activeItems.any { !it.delivered && !it.isFullyTrashed() && !it.dispatched && !it.notStock }
         val nextStatus = when {
+            allCancelled -> OrderStatus.CANCELLED
             allDelivered -> OrderStatus.DELIVERED
             allNotStock -> OrderStatus.NOT_STOCK
             allDispatchedOrDelivered -> OrderStatus.DISPATCHED
             targetStatus == OrderStatus.PENDING || anyStrictPending -> OrderStatus.PENDING
-            else -> order.resolvedStatus()
+            else -> order.effectiveOrderStatus()
         }
         val targetName = order.items[itemIndex].productName
         viewModelScope.launch {
@@ -870,14 +881,19 @@ class OrderViewModel(
         }
         if (order.items.isEmpty()) return
         val updatedItems = order.items.map {
-            it.copy(delivered = true, deliveredQty = it.quantity, dispatched = false, notStock = false)
+            if (order.isItemCancelled(it)) {
+                it.copy(cancelled = true, dispatched = false, notStock = false)
+            } else {
+                it.copy(delivered = true, deliveredQty = it.quantity, dispatched = false, notStock = false)
+            }
         }
+        val nextStatus = if (updatedItems.any { !it.cancelled }) OrderStatus.DELIVERED else OrderStatus.CANCELLED
         viewModelScope.launch {
             _busy.value = true
             val result = orderRepository.updateOrderItemsDelivery(
                 orderId = order.id,
                 updatedItems = updatedItems,
-                newStatus = OrderStatus.DELIVERED,
+                newStatus = nextStatus,
                 callerIsMainAdmin = isMainAdmin
             )
             _busy.value = false
@@ -1304,7 +1320,12 @@ class OrderViewModel(
                 _busy.value = false
             }
             result.onSuccess {
-                _messages.tryEmit("Permanently deleted")
+                val msg = if (existingOrder?.isPurchaseOrder() == true) {
+                    "PI permanently deleted (placed order not deleted)"
+                } else {
+                    "Permanently deleted"
+                }
+                _messages.tryEmit(msg)
                 onSuccess()
             }.onFailure { err ->
                 _messages.tryEmit(err.message ?: "Could not delete order")

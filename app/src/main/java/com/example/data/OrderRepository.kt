@@ -19,7 +19,7 @@ import kotlin.math.roundToLong
 /**
  * Primary repository for reading, creating, merging, updating, and deleting
  * [Order], Sale Estimate, PI, and Delivery Note documents using [PrimaryDataStore]
- * (Supabase PostgreSQL + atomic local on-device storage — ZERO Firebase Firestore limits).
+ * (Firebase Firestore + atomic local on-device storage + optional Google Drive sync).
  *
  * Role-based scoping is preserved:
  * - [StaffRole.ADMIN] sees all orders.
@@ -185,8 +185,8 @@ class OrderRepository(
                     StaffRole.ADMIN -> allOrders
                     StaffRole.DELIVERY_BOY -> allOrders.filter {
                         !it.isEstimate() &&
-                            email.isNotBlank() &&
-                            it.deliveryBoyId.equals(email, ignoreCase = true)
+                            email.trim().isNotBlank() &&
+                            it.deliveryBoyId.trim().equals(email.trim(), ignoreCase = true)
                     }
                     StaffRole.EMPLOYEE -> {
                         val ownedFamilyKeys = allOrders
@@ -205,7 +205,7 @@ class OrderRepository(
                     isFromCache = fromCache,
                     hasPendingWrites = hasPending,
                     syncedAtMillis = syncedAt.takeIf { it > 0L } ?: System.currentTimeMillis(),
-                    isQuotaExceeded = PrimaryDataStore.firebaseQuotaExceeded.value && !PrimaryDataStore.supabaseLive.value
+                    isQuotaExceeded = PrimaryDataStore.firebaseQuotaExceeded.value
                 )
             }
         )
@@ -250,7 +250,7 @@ class OrderRepository(
             freightExtra = parseFreightExtraFromNotes(order.notes)
         )
         val normalizedItems = pricing.items
-        val clampedAdvance = if (order.isEstimate()) 0.0 else roundCurrency(order.advancePaid)
+        val clampedAdvance = if (order.isEstimate() || order.isPurchaseOrder()) 0.0 else roundCurrency(order.advancePaid)
 
         val orderId = order.id.ifBlank { PrimaryDataStore.generateId("ord") }
         val prefix = when (order.resolvedDocumentType()) {
@@ -436,7 +436,7 @@ class OrderRepository(
         val resolvedFirmId = firmId.trim().ifBlank { BusinessFirm.BD_ENTERPRISES.id }
 
         val collapsedIncoming = collapseIncomingDuplicateItems(items)
-        val isEstimate = documentType == OrderDocumentType.ESTIMATE
+        val isEstimate = documentType == OrderDocumentType.ESTIMATE || documentType == OrderDocumentType.PURCHASE_ORDER
         val clampedAdvance = if (isEstimate) 0.0 else roundCurrency(advancePaid)
 
         val candidatePool = existingOrders.ifEmpty { PrimaryDataStore.orders.value }
@@ -626,7 +626,7 @@ class OrderRepository(
         nowTs: Timestamp,
         firmId: String = ""
     ): Result<OrderSaveOutcome> {
-        val isEstimate = documentType == OrderDocumentType.ESTIMATE
+        val isEstimate = documentType == OrderDocumentType.ESTIMATE || documentType == OrderDocumentType.PURCHASE_ORDER
         val allDelivered = !isEstimate && status == OrderStatus.DELIVERED
         val resolvedFirmId = firmId.trim().ifBlank { BusinessFirm.BD_ENTERPRISES.id }
         val pricing = computeItemWisePricing(
@@ -1017,35 +1017,82 @@ class OrderRepository(
         piOrder: Order,
         newOrderNumber: String
     ): Result<String> = try {
-        requireSignedInUser()
+        val (uid, userName) = requireSignedInUser()
         require(piOrder.id.isNotBlank()) { "PI ID cannot be blank." }
         require(piOrder.isPurchaseOrder()) { "Only PI records can be converted to Sale Order." }
         require(piOrder.resolvedStatus() == OrderStatus.PENDING) {
             "Only Pending PI orders can be converted to Sale Order."
         }
-        val resolvedOrderNumber = newOrderNumber.trim().take(40)
-            .ifBlank { "${piOrder.resolvedFirm().shortCode}-${piOrder.id.takeLast(6).uppercase()}" }
-        val mergedNotes = buildString {
-            append("Converted from PI ${piOrder.orderNumber}")
-            if (piOrder.notes.isNotBlank()) {
-                append(" • ")
-                append(piOrder.notes.trim())
-            }
-        }.take(500)
         val existing = PrimaryDataStore.orders.value.firstOrNull { it.id == piOrder.id } ?: piOrder
-        PrimaryDataStore.upsertOrders(
-            items = listOf(
-                existing.copy(
-                    orderNumber = resolvedOrderNumber,
-                    documentType = OrderDocumentType.ORDER.name,
-                    status = OrderStatus.PENDING.name,
-                    notes = mergedNotes,
-                    updatedAt = Timestamp.now()
-                )
-            ),
-            isUpdate = true
+        val newOrderId = PrimaryDataStore.generateId("ord")
+        val resolvedFirmId = existing.resolvedFirmId().ifBlank { BusinessFirm.BD_ENTERPRISES.id }
+        val resolvedOrderNumber = newOrderNumber.trim().take(40)
+            .ifBlank { "${existing.resolvedFirm().shortCode}-${newOrderId.takeLast(6).uppercase()}" }
+        val cleanPiNotes = stripOrderSystemTags(existing.notes)
+        val mergedNotes = encodeOrderSystemTags(
+            cleanNotes = buildString {
+                append("Converted from PI ${existing.orderNumber}")
+                if (cleanPiNotes.isNotBlank()) {
+                    append(" • ")
+                    append(cleanPiNotes)
+                }
+            }.take(420),
+            isIgst = existing.notes.contains("[IGST]", ignoreCase = true),
+            freightExtra = parseFreightExtraFromNotes(existing.notes)
         )
-        Result.success(piOrder.id)
+        val resetItems = existing.items.map { item ->
+            item.copy(
+                delivered = false,
+                deliveredQty = 0.0,
+                returned = false,
+                returnedQty = 0.0,
+                dispatched = false,
+                notStock = false,
+                dispatchedAtMillis = 0L
+            )
+        }
+        val pricing = computeItemWisePricing(
+            items = resetItems,
+            discountAmount = existing.discountAmount,
+            fallbackTaxPercent = existing.taxPercent,
+            freightExtra = parseFreightExtraFromNotes(mergedNotes),
+            deliveredOverride = { false }
+        )
+        val normalizedPhotos = existing.allPhotosBase64()
+        val nowTs = Timestamp.now()
+        // Keep the original PI document completely separate so deleting the PI later
+        // permanently removes ONLY the PI and never deletes this placed Sale Order.
+        val newOrderPayload = Order(
+            id = newOrderId,
+            createdByUid = uid,
+            createdByName = userName,
+            orderNumber = resolvedOrderNumber,
+            documentType = OrderDocumentType.ORDER.name,
+            partyId = existing.partyId,
+            partyName = existing.partyName.trim().take(120),
+            partyMobile = existing.partyMobile.trim().take(20),
+            partyGstOrAddress = existing.partyGstOrAddress.trim().take(300),
+            orderLocation = existing.orderLocation.trim().take(160),
+            transportName = existing.transportName.trim().take(120),
+            orderDateMillis = System.currentTimeMillis(),
+            status = OrderStatus.PENDING.name,
+            items = stampFirmOnItems(pricing.items, resolvedFirmId),
+            subtotal = pricing.subtotal,
+            taxPercent = pricing.effectiveTaxPercent,
+            taxAmount = pricing.taxAmount,
+            gstInclusive = false,
+            discountAmount = pricing.discountAmount,
+            grandTotal = pricing.grandTotal,
+            advancePaid = 0.0,
+            notes = mergedNotes,
+            photoBase64 = normalizedPhotos.firstOrNull().orEmpty(),
+            photoBase64List = normalizedPhotos,
+            firmId = resolvedFirmId,
+            createdAt = nowTs,
+            updatedAt = nowTs
+        )
+        PrimaryDataStore.upsertOrders(listOf(newOrderPayload))
+        Result.success(newOrderId)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -1129,7 +1176,7 @@ class OrderRepository(
         val normalizedPhotos = normalizeOrderPhotos(photoBase64, photoBase64List)
         require(transportName.trim().length <= 120) { "Transport name must be 120 characters or fewer." }
 
-        val isEstimate = documentType == OrderDocumentType.ESTIMATE
+        val isEstimate = documentType == OrderDocumentType.ESTIMATE || documentType == OrderDocumentType.PURCHASE_ORDER
         val pricing = computeItemWisePricing(
             items = items,
             discountAmount = discountAmount,
@@ -1229,6 +1276,32 @@ class OrderRepository(
         Result.failure(e)
     }
 
+    private fun resolveNextOrderStatus(
+        items: List<OrderLineItem>,
+        fallbackStatus: OrderStatus = OrderStatus.PENDING
+    ): OrderStatus {
+        val activeItems = items.filterNot { it.cancelled }
+        if (activeItems.isEmpty()) return OrderStatus.CANCELLED
+        val isLineFullySettled: (OrderLineItem) -> Boolean = { li ->
+            val total = maxOf(0.0, li.quantity)
+            val trashed = li.resolvedTrashedQty()
+            li.delivered ||
+                li.isFullyTrashed() ||
+                (total > 0.0001 && li.resolvedDeliveredQty(false) + trashed >= total - 0.0001)
+        }
+        val isLinePartial: (OrderLineItem) -> Boolean = { li ->
+            !isLineFullySettled(li) && li.isPartiallyDelivered(false)
+        }
+        return when {
+            activeItems.any { isLineFullySettled(it) } && activeItems.all { isLineFullySettled(it) } -> OrderStatus.DELIVERED
+            activeItems.all { !isLineFullySettled(it) && !isLinePartial(it) && !it.dispatched && it.notStock } -> OrderStatus.NOT_STOCK
+            activeItems.any { it.dispatched } && activeItems.none { !it.dispatched && !isLineFullySettled(it) } -> OrderStatus.DISPATCHED
+            activeItems.any { !isLineFullySettled(it) && !it.dispatched && (!it.notStock || isLinePartial(it)) } -> OrderStatus.PENDING
+            activeItems.any { !isLineFullySettled(it) && !it.dispatched && it.notStock } -> OrderStatus.NOT_STOCK
+            else -> fallbackStatus.takeIf { it != OrderStatus.CANCELLED } ?: OrderStatus.PENDING
+        }
+    }
+
     suspend fun updateOrderStatus(
         orderId: String,
         newStatus: OrderStatus,
@@ -1244,24 +1317,34 @@ class OrderRepository(
         val stampNowMs = System.currentTimeMillis()
         val nextItems = when (newStatus) {
             OrderStatus.DELIVERED -> baseItems.map {
-                it.copy(
-                    delivered = true,
-                    deliveredQty = it.quantity,
-                    dispatched = false,
-                    notStock = false,
-                    dispatchedAtMillis = it.dispatchedAtMillis.takeIf { ms -> ms > 0L } ?: stampNowMs
-                )
+                if (it.cancelled) {
+                    it.copy(cancelled = true, dispatched = false, notStock = false)
+                } else {
+                    it.copy(
+                        delivered = true,
+                        deliveredQty = it.quantity,
+                        dispatched = false,
+                        notStock = false,
+                        dispatchedAtMillis = it.dispatchedAtMillis.takeIf { ms -> ms > 0L } ?: stampNowMs
+                    )
+                }
             }
             OrderStatus.DISPATCHED -> baseItems.map { item ->
-                val dispatchMs = item.dispatchedAtMillis.takeIf { ms -> ms > 0L } ?: stampNowMs
-                if (item.delivered) {
-                    item.copy(delivered = true, deliveredQty = item.quantity, dispatched = false, notStock = false, dispatchedAtMillis = dispatchMs)
+                if (item.cancelled) {
+                    item.copy(cancelled = true, dispatched = false, notStock = false)
                 } else {
-                    item.copy(delivered = false, deliveredQty = 0.0, dispatched = true, notStock = false, dispatchedAtMillis = dispatchMs)
+                    val dispatchMs = item.dispatchedAtMillis.takeIf { ms -> ms > 0L } ?: stampNowMs
+                    if (item.delivered) {
+                        item.copy(delivered = true, deliveredQty = item.quantity, dispatched = false, notStock = false, dispatchedAtMillis = dispatchMs)
+                    } else {
+                        item.copy(delivered = false, deliveredQty = 0.0, dispatched = true, notStock = false, dispatchedAtMillis = dispatchMs)
+                    }
                 }
             }
             OrderStatus.NOT_STOCK -> baseItems.map { item ->
-                if (existing.resolvedStatus() == OrderStatus.DELIVERED || !item.delivered) {
+                if (item.cancelled) {
+                    item.copy(cancelled = true, dispatched = false, notStock = false)
+                } else if (existing.resolvedStatus() == OrderStatus.DELIVERED || !item.delivered) {
                     item.copy(delivered = false, deliveredQty = 0.0, dispatched = false, notStock = true, dispatchedAtMillis = 0L)
                 } else {
                     item
@@ -1283,14 +1366,22 @@ class OrderRepository(
             }
             OrderStatus.PENDING -> when (existing.resolvedStatus()) {
                 OrderStatus.DELIVERED, OrderStatus.NOT_STOCK, OrderStatus.DISPATCHED ->
-                    baseItems.map { it.copy(delivered = false, deliveredQty = 0.0, dispatched = false, notStock = false, dispatchedAtMillis = 0L) }
+                    baseItems.map {
+                        if (it.cancelled) it.copy(cancelled = true, dispatched = false, notStock = false)
+                        else it.copy(delivered = false, deliveredQty = 0.0, dispatched = false, notStock = false, dispatchedAtMillis = 0L)
+                    }
                 else -> baseItems
             }
+        }
+        val effectiveNewStatus = if (newStatus == OrderStatus.CANCELLED) {
+            OrderStatus.CANCELLED
+        } else {
+            resolveNextOrderStatus(nextItems, fallbackStatus = newStatus)
         }
         PrimaryDataStore.upsertOrders(
             items = listOf(
                 existing.copy(
-                    status = newStatus.name,
+                    status = effectiveNewStatus.name,
                     items = nextItems,
                     updatedAt = nextMonotonicTimestamp(existing.updatedAt)
                 )
@@ -1330,20 +1421,21 @@ class OrderRepository(
         )
         val normalizedRemaining = pricing.items.mapIndexed { idx, item ->
             val src = remainingRaw[idx]
-            val delivered = existing.isItemDelivered(src)
-            val sentQty = if (delivered) item.quantity else existing.itemDeliveredQty(src).coerceIn(0.0, item.quantity)
-            item.copy(
-                delivered = delivered,
-                deliveredQty = sentQty,
-                notStock = if (delivered) false else existing.isItemNotStock(src)
-            )
+            if (existing.isItemCancelled(src)) {
+                item.copy(cancelled = true, dispatched = false, notStock = false)
+            } else {
+                val delivered = existing.isItemDelivered(src)
+                val dispatched = existing.isItemDispatched(src)
+                val sentQty = if (delivered) item.quantity else existing.itemDeliveredQty(src).coerceIn(0.0, item.quantity)
+                item.copy(
+                    delivered = delivered,
+                    deliveredQty = sentQty,
+                    dispatched = if (delivered) false else dispatched,
+                    notStock = if (delivered) false else existing.isItemNotStock(src)
+                )
+            }
         }
-        val nextStatus = when {
-            normalizedRemaining.all { it.delivered } -> OrderStatus.DELIVERED
-            normalizedRemaining.all { it.notStock } -> OrderStatus.NOT_STOCK
-            existing.resolvedStatus() == OrderStatus.DELIVERED -> OrderStatus.PENDING
-            else -> existing.resolvedStatus()
-        }
+        val nextStatus = resolveNextOrderStatus(normalizedRemaining, existing.resolvedStatus())
         val prevUpdatedMs = existing.updatedAt?.toDate()?.time ?: 0L
         val nextUpdatedAt = Timestamp(java.util.Date(maxOf(System.currentTimeMillis(), prevUpdatedMs + 1_000L)))
         val updated = existing.copy(
@@ -1402,18 +1494,22 @@ class OrderRepository(
                     dispatchedAtMillis = if (hasSent) (item.dispatchedAtMillis.takeIf { it > 0L } ?: stampNowMs) else 0L
                 )
             } else {
-                val curDelivered = existing.isItemDelivered(item)
-                val curDispatched = existing.isItemDispatched(item)
-                val curSent = existing.itemDeliveredQty(item)
-                val curNotStock = existing.isItemNotStock(item)
-                val hasSent = curDelivered || curDispatched || curSent > 0.0001
-                item.copy(
-                    delivered = curDelivered,
-                    deliveredQty = if (curDelivered) item.quantity else curSent.coerceIn(0.0, item.quantity),
-                    dispatched = if (curDelivered || curNotStock) false else curDispatched,
-                    notStock = if (curDelivered) false else curNotStock,
-                    dispatchedAtMillis = if (hasSent) item.dispatchedAtMillis else 0L
-                )
+                if (existing.isItemCancelled(item)) {
+                    item.copy(cancelled = true, dispatched = false, notStock = false)
+                } else {
+                    val curDelivered = existing.isItemDelivered(item)
+                    val curDispatched = existing.isItemDispatched(item)
+                    val curSent = existing.itemDeliveredQty(item)
+                    val curNotStock = existing.isItemNotStock(item)
+                    val hasSent = curDelivered || curDispatched || curSent > 0.0001
+                    item.copy(
+                        delivered = curDelivered,
+                        deliveredQty = if (curDelivered) item.quantity else curSent.coerceIn(0.0, item.quantity),
+                        dispatched = if (curDelivered || curNotStock) false else curDispatched,
+                        notStock = if (curDelivered) false else curNotStock,
+                        dispatchedAtMillis = if (hasSent) item.dispatchedAtMillis else 0L
+                    )
+                }
             }
         }
         val pricing = computeItemWisePricing(
@@ -1431,20 +1527,11 @@ class OrderRepository(
                 deliveredQty = if (src.delivered) item.quantity else src.deliveredQty.coerceIn(0.0, item.quantity),
                 dispatched = src.dispatched,
                 notStock = src.notStock,
+                cancelled = src.cancelled,
                 dispatchedAtMillis = src.dispatchedAtMillis
             )
         }
-        val allDelivered = normalizedItems.all { it.delivered }
-        val allNotStock = normalizedItems.all { !it.delivered && it.notStock }
-        val allDispatchedOrDelivered = normalizedItems.all { it.delivered || it.dispatched }
-        val anyStrictPending = normalizedItems.any { !it.delivered && !it.dispatched && !it.notStock }
-        val nextStatus = when {
-            allDelivered -> OrderStatus.DELIVERED
-            allNotStock -> OrderStatus.NOT_STOCK
-            allDispatchedOrDelivered -> OrderStatus.DISPATCHED
-            anyStrictPending -> OrderStatus.PENDING
-            else -> existing.resolvedStatus()
-        }
+        val nextStatus = resolveNextOrderStatus(normalizedItems, existing.resolvedStatus())
         val nextUpdatedAt = nextMonotonicTimestamp(existing.updatedAt)
         val updated = existing.copy(
             items = normalizedItems,
@@ -1556,11 +1643,12 @@ class OrderRepository(
         val updatedTs = nextMonotonicTimestamp(existing.updatedAt)
         val dupTs = Timestamp(java.util.Date(nowMs))
 
-        val dispatchedOrderStatus = if (availItems.all { it.delivered }) {
-            OrderStatus.DELIVERED
-        } else {
-            OrderStatus.DISPATCHED
-        }
+        val preservedCancelledItems = existing.items
+            .filter { existing.isItemCancelled(it) }
+            .map { it.copy(cancelled = true, dispatched = false, notStock = false) }
+        val finalAvailItems = availItems + preservedCancelledItems
+
+        val dispatchedOrderStatus = resolveNextOrderStatus(finalAvailItems, OrderStatus.DISPATCHED)
         val duplicateOrderStatus = if (dupItems.all { it.notStock }) {
             OrderStatus.NOT_STOCK
         } else {
@@ -1585,7 +1673,7 @@ class OrderRepository(
 
         val dispatchedOrder = existing.copy(
             status = dispatchedOrderStatus.name,
-            items = availItems,
+            items = finalAvailItems,
             subtotal = availPricing.subtotal,
             taxPercent = availPricing.effectiveTaxPercent,
             taxAmount = availPricing.taxAmount,
@@ -1991,8 +2079,14 @@ class OrderRepository(
                 updatedAt = nextMonotonicTimestamp(existing.updatedAt)
             )
         }
-        PrimaryDataStore.upsertOrders(listOf(updated), isUpdate = true)
-        PrimaryDataStore.persistNow()
+        val clearDeliveryNotes = cleanEmail.isBlank() && existing.deliveryProof() == null
+        val cloudRes = PrimaryDataStore.assignDeliveryBoyOnOrder(
+            updatedOrder = updated,
+            clearDeliveryNotes = clearDeliveryNotes
+        )
+        if (cloudRes.isFailure) {
+            return Result.failure(cloudRes.exceptionOrNull() ?: IllegalStateException("Could not assign Delivery Boy."))
+        }
         Result.success(updated)
     } catch (e: CancellationException) {
         throw e
@@ -2027,7 +2121,7 @@ class OrderRepository(
         require(orderId.isNotBlank()) { "Order ID cannot be blank." }
         val existing = PrimaryDataStore.orders.value.firstOrNull { it.id == orderId }
             ?: throw IllegalStateException("Order not found.")
-        require(callerIsMainAdmin || existing.deliveryBoyId.equals(callerEmail, ignoreCase = true)) {
+        require(callerIsMainAdmin || existing.deliveryBoyId.trim().equals(callerEmail.trim(), ignoreCase = true)) {
             "This order is not assigned to your Gmail account."
         }
         require(!existing.isFinalDeliveryLocked() || callerIsMainAdmin) {
@@ -2537,13 +2631,7 @@ class OrderRepository(
             }
         }
         val activeItems = updatedItems.filterNot { it.cancelled }
-        val nextStatus = when {
-            activeItems.isEmpty() -> OrderStatus.CANCELLED
-            activeItems.all { it.delivered || it.isFullyTrashed() } -> OrderStatus.DELIVERED
-            activeItems.all { it.notStock } -> OrderStatus.NOT_STOCK
-            activeItems.any { it.dispatched } && activeItems.none { !it.dispatched && !it.delivered && !it.isFullyTrashed() } -> OrderStatus.DISPATCHED
-            else -> existing.resolvedStatus().takeIf { it != OrderStatus.CANCELLED } ?: OrderStatus.PENDING
-        }
+        val nextStatus = resolveNextOrderStatus(updatedItems, existing.resolvedStatus())
         val activePricing = if (activeItems.isNotEmpty()) {
             computeItemWisePricing(
                 items = activeItems,
@@ -2614,12 +2702,7 @@ class OrderRepository(
                 item
             }
         }
-        val nextStatus = when {
-            restoredItems.isNotEmpty() && restoredItems.all { it.delivered || it.isFullyTrashed() } -> OrderStatus.DELIVERED
-            restoredItems.isNotEmpty() && restoredItems.all { it.notStock } -> OrderStatus.NOT_STOCK
-            restoredItems.any { it.dispatched } && restoredItems.none { !it.dispatched && !it.delivered && !it.isFullyTrashed() } -> OrderStatus.DISPATCHED
-            else -> OrderStatus.PENDING
-        }
+        val nextStatus = resolveNextOrderStatus(restoredItems, OrderStatus.PENDING)
         val pricing = if (restoredItems.isNotEmpty()) {
             computeItemWisePricing(
                 items = restoredItems,
@@ -2695,13 +2778,7 @@ class OrderRepository(
             }
         }
         val activeItems = updatedItems.filterNot { it.cancelled }
-        val nextStatus = when {
-            activeItems.isEmpty() -> OrderStatus.CANCELLED
-            activeItems.all { it.delivered || it.isFullyTrashed() } -> OrderStatus.DELIVERED
-            activeItems.all { it.notStock } -> OrderStatus.NOT_STOCK
-            activeItems.any { it.dispatched } && activeItems.none { !it.dispatched && !it.delivered && !it.isFullyTrashed() } -> OrderStatus.DISPATCHED
-            else -> OrderStatus.PENDING
-        }
+        val nextStatus = resolveNextOrderStatus(updatedItems, OrderStatus.PENDING)
         val activePricing = if (activeItems.isNotEmpty()) {
             computeItemWisePricing(
                 items = activeItems,

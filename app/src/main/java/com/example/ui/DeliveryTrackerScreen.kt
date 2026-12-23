@@ -64,11 +64,13 @@ import androidx.compose.ui.unit.dp
 import com.example.data.BdEntFormatter
 import com.example.data.LocalAppLanguage
 import com.example.data.Order
+import com.example.data.OrderSplitFamilySummary
 import com.example.data.OrderStatus
 import com.example.data.StaffMember
 import com.example.data.StaffRole
 import com.example.data.bi
 import com.example.data.biText
+import com.example.data.buildOrderSplitFamilyMap
 import com.example.ui.theme.LocalBdEntColors
 
 private enum class DeliveryTrackerFilter {
@@ -111,9 +113,12 @@ fun DeliveryTrackerScreen(
     var selectedBoyEmail by rememberSaveable { mutableStateOf<String?>(null) }
     var assignTargetOrder by remember { mutableStateOf<Order?>(null) }
 
-    // Exclude Sale Estimates from delivery tracking; hide split child orders for Employees (Main Admin & Admin only)
-    val trackableOrders = remember(orders, isAdmin) {
-        orders.filter { !it.isEstimate() && (isAdmin || !it.isSplitChildOrder()) }
+    // Exclude Sale Estimates & Purchase Orders; show all split deliveries separately for Admins and Employees
+    val trackableOrders = remember(orders) {
+        orders.filter { !it.isEstimate() && !it.isPurchaseOrder() }
+    }
+    val splitFamilyMap = remember(trackableOrders) {
+        buildOrderSplitFamilyMap(trackableOrders)
     }
 
     val allDeliveryBoys = remember(staff) {
@@ -128,7 +133,7 @@ fun DeliveryTrackerScreen(
     val deliveryBoySnapshots = remember(allDeliveryBoys, trackableOrders) {
         allDeliveryBoys.map { boy ->
             val boyOrders = trackableOrders.filter {
-                it.deliveryBoyId.equals(boy.email, ignoreCase = true)
+                it.deliveryBoyId.trim().equals(boy.email.trim(), ignoreCase = true)
             }
             val onWay = boyOrders.count { !it.isFinalDeliveryDone() }
             val delivered = boyOrders.count { it.isFinalDeliveryDone() && !it.hasReturnedItems() }
@@ -164,25 +169,35 @@ fun DeliveryTrackerScreen(
     }
 
     val deliveredCount = remember(trackableOrders) {
-        trackableOrders.count { it.isFinalDeliveryDone() || it.resolvedStatus() == OrderStatus.DELIVERED }
+        trackableOrders.count {
+            !it.isCancelled() &&
+                (it.isFinalDeliveryDone() || it.isDeliveredOrderRecord() || it.effectiveOrderStatus() == OrderStatus.DELIVERED)
+        }
     }
     val onWayCount = remember(trackableOrders) {
         trackableOrders.count {
-            !it.isFinalDeliveryDone() &&
-                (it.hasAssignedDeliveryBoy() || it.resolvedStatus() == OrderStatus.DISPATCHED)
+            !it.isCancelled() &&
+                !it.isFinalDeliveryDone() &&
+                !it.isDeliveredOrderRecord() &&
+                (it.hasAssignedDeliveryBoy() || it.effectiveOrderStatus() == OrderStatus.DISPATCHED)
         }
     }
     val unassignedDispatchCount = remember(trackableOrders) {
         trackableOrders.count {
-            !it.isFinalDeliveryDone() &&
+            !it.isCancelled() &&
+                !it.isFinalDeliveryDone() &&
+                !it.isDeliveredOrderRecord() &&
                 !it.hasAssignedDeliveryBoy() &&
-                it.resolvedStatus() == OrderStatus.DISPATCHED
+                it.effectiveOrderStatus() == OrderStatus.DISPATCHED
         }
     }
     val pendingCount = remember(trackableOrders) {
         trackableOrders.count {
-            !it.isFinalDeliveryDone() &&
-                (it.resolvedStatus() == OrderStatus.PENDING || it.resolvedStatus() == OrderStatus.NOT_STOCK)
+            val eff = it.effectiveOrderStatus()
+            !it.isCancelled() &&
+                !it.isFinalDeliveryDone() &&
+                !it.isDeliveredOrderRecord() &&
+                (eff == OrderStatus.PENDING || eff == OrderStatus.NOT_STOCK)
         }
     }
     val returnedCount = remember(trackableOrders) {
@@ -191,21 +206,29 @@ fun DeliveryTrackerScreen(
 
     val filteredOrders = remember(trackableOrders, selectedFilter, selectedBoyEmail, searchQuery, isAdmin) {
         val q = searchQuery.trim().lowercase()
+        val boyEmailFilter = selectedBoyEmail?.trim()
         trackableOrders.filter { order ->
-            if (isAdmin && !selectedBoyEmail.isNullOrBlank()) {
-                if (!order.deliveryBoyId.equals(selectedBoyEmail, ignoreCase = true)) return@filter false
+            if (isAdmin && !boyEmailFilter.isNullOrBlank()) {
+                if (!order.deliveryBoyId.trim().equals(boyEmailFilter, ignoreCase = true)) return@filter false
             }
+            val eff = order.effectiveOrderStatus()
             val matchesFilter = when (selectedFilter) {
                 DeliveryTrackerFilter.ALL -> true
-                DeliveryTrackerFilter.ON_WAY -> !order.isFinalDeliveryDone() &&
-                    (order.hasAssignedDeliveryBoy() || order.resolvedStatus() == OrderStatus.DISPATCHED)
-                DeliveryTrackerFilter.UNASSIGNED_DISPATCH -> !order.isFinalDeliveryDone() &&
+                DeliveryTrackerFilter.ON_WAY -> !order.isCancelled() &&
+                    !order.isFinalDeliveryDone() &&
+                    !order.isDeliveredOrderRecord() &&
+                    (order.hasAssignedDeliveryBoy() || eff == OrderStatus.DISPATCHED)
+                DeliveryTrackerFilter.UNASSIGNED_DISPATCH -> !order.isCancelled() &&
+                    !order.isFinalDeliveryDone() &&
+                    !order.isDeliveredOrderRecord() &&
                     !order.hasAssignedDeliveryBoy() &&
-                    order.resolvedStatus() == OrderStatus.DISPATCHED
-                DeliveryTrackerFilter.DELIVERED -> order.isFinalDeliveryDone() ||
-                    order.resolvedStatus() == OrderStatus.DELIVERED
-                DeliveryTrackerFilter.PENDING -> !order.isFinalDeliveryDone() &&
-                    (order.resolvedStatus() == OrderStatus.PENDING || order.resolvedStatus() == OrderStatus.NOT_STOCK)
+                    eff == OrderStatus.DISPATCHED
+                DeliveryTrackerFilter.DELIVERED -> !order.isCancelled() &&
+                    (order.isFinalDeliveryDone() || order.isDeliveredOrderRecord() || eff == OrderStatus.DELIVERED)
+                DeliveryTrackerFilter.PENDING -> !order.isCancelled() &&
+                    !order.isFinalDeliveryDone() &&
+                    !order.isDeliveredOrderRecord() &&
+                    (eff == OrderStatus.PENDING || eff == OrderStatus.NOT_STOCK)
                 DeliveryTrackerFilter.RETURNED -> order.hasReturnedItems()
             }
             if (!matchesFilter) return@filter false
@@ -320,16 +343,6 @@ fun DeliveryTrackerScreen(
                                     color = colorScheme.onSurfaceVariant
                                 )
                             }
-                        }
-                        IconButton(
-                            onClick = onSyncNow,
-                            modifier = Modifier.testTag("delivery_tracker_sync_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Refresh,
-                                contentDescription = bi("Sync now", "सिंक करें"),
-                                tint = colorScheme.primary
-                            )
                         }
                     }
 
@@ -609,6 +622,7 @@ fun DeliveryTrackerScreen(
             items(filteredOrders, key = { "track_ord_${it.id}" }) { order ->
                 DeliveryStatusOrderCard(
                     order = order,
+                    splitFamilySummary = splitFamilyMap[order.splitFamilyKey()],
                     isAdmin = isAdmin,
                     isMainAdmin = isMainAdmin,
                     onOpenOrder = { onOpenOrder(order) },
@@ -861,6 +875,7 @@ private fun DeliveryBoyLocationCard(
 @Composable
 private fun DeliveryStatusOrderCard(
     order: Order,
+    splitFamilySummary: OrderSplitFamilySummary? = null,
     isAdmin: Boolean,
     isMainAdmin: Boolean,
     onOpenOrder: () -> Unit,
@@ -868,12 +883,20 @@ private fun DeliveryStatusOrderCard(
 ) {
     val semantic = LocalBdEntColors.current
     val colorScheme = MaterialTheme.colorScheme
-    val status = order.resolvedStatus()
+    val status = order.effectiveOrderStatus()
     val isFinalDone = order.isFinalDeliveryDone()
     val hasReturns = order.hasReturnedItems()
     val isFinalLocked = order.isFinalDeliveryLocked() && !isMainAdmin
     val pendingCount = order.strictPendingItemCount()
     val notStockCount = order.notStockItemCount()
+    val cancelledCount = order.cancelledItemCount()
+    val splitPartNo = order.splitPartNumber()
+    val hasSplitFamily = (splitFamilySummary?.hasSplits == true) || order.isSplitChildOrder()
+    val splitBadgeLabel = when {
+        splitPartNo != null -> bi("SPLIT #$splitPartNo", "स्प्लिट #$splitPartNo")
+        hasSplitFamily -> bi("MAIN ORDER", "मेन ऑर्डर")
+        else -> ""
+    }
 
     val (bannerText, bannerColor, bannerBg, bannerIcon) = when {
         hasReturns && isFinalDone -> Quadruple(
@@ -984,11 +1007,30 @@ private fun DeliveryStatusOrderCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    Text(
-                        text = "${order.orderNumber} • ${BdEntFormatter.formatDateTime(order.orderDateMillis)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.onSurfaceVariant
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        if (splitBadgeLabel.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (splitPartNo != null) Color(0xFFEDE9FE) else Color(0xFFDBEAFE)
+                            ) {
+                                Text(
+                                    text = splitBadgeLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (splitPartNo != null) Color(0xFF5B21B6) else Color(0xFF1D4ED8),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = "${order.orderNumber} • ${BdEntFormatter.formatDateTime(order.orderDateMillis)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
                 Text(
                     text = BdEntFormatter.formatInr(order.grandTotal, showDecimals = false),
@@ -1019,16 +1061,42 @@ private fun DeliveryStatusOrderCard(
                 }
             }
 
-            if (!isFinalDone && (pendingCount > 0 || notStockCount > 0)) {
+            val splitItemPreview = remember(order.items, order.status) {
+                if (order.hasDeliveredPortion()) {
+                    order.deliveredPortionItemsPreview()
+                } else {
+                    order.dispatchedItemsWithIndex().map { (_, li) ->
+                        "${li.productName.trim()} ×${BdEntFormatter.formatQty(li.quantity)} ${li.unit.trim().ifBlank { "Pcs" }}"
+                    }
+                }
+            }
+            if (hasSplitFamily && splitItemPreview.isNotEmpty()) {
+                val previewStr = remember(splitItemPreview) {
+                    val head = splitItemPreview.take(3).joinToString(", ")
+                    if (splitItemPreview.size > 3) "$head +${splitItemPreview.size - 3}" else head
+                }
+                Text(
+                    text = previewStr,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isFinalDone || status == OrderStatus.DELIVERED) Color(0xFF15803D) else semantic.warning,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            if (!isFinalDone && (pendingCount > 0 || notStockCount > 0 || cancelledCount > 0)) {
                 Text(
                     text = buildString {
                         if (pendingCount > 0) append(bi("Pending Items: $pendingCount", "पेंडिंग आइटम: $pendingCount"))
                         if (pendingCount > 0 && notStockCount > 0) append(" • ")
                         if (notStockCount > 0) append(bi("Not Stock: $notStockCount", "स्टॉक नहीं: $notStockCount"))
+                        if ((pendingCount > 0 || notStockCount > 0) && cancelledCount > 0) append(" • ")
+                        if (cancelledCount > 0) append(bi("Cancelled: $cancelledCount", "कैंसल: $cancelledCount"))
                     },
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = semantic.danger
+                    color = if (pendingCount > 0) semantic.danger else if (notStockCount > 0) IosPalette.SystemPurple else Color(0xFF475569)
                 )
             }
 

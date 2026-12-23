@@ -1091,7 +1091,27 @@ object ExportImportUtils {
             }
             canvas.drawText(value.take(26), left + 10f, y + 34f, valPaint)
         }
-        y += kpiHeight + 18f
+        y += kpiHeight + 12f
+
+        if (summary.hasCancelled) {
+            y = ensureSpace(y, 34f)
+            val cancelRect = RectF(36f, y, 559f, y + 26f)
+            canvas.drawRoundRect(
+                cancelRect,
+                6f,
+                6f,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#E2E8F0") }
+            )
+            canvas.drawText(
+                "CANCELLED ITEMS (${summary.cancelledItemCount}): ${summary.cancelledQtyLabel}",
+                46f,
+                y + 17f,
+                Paint(boldPaint).apply { color = redInk }
+            )
+            y += 34f
+        } else {
+            y += 6f
+        }
 
         // Section 1: Item-Wise Full Order Summary
         if (summary.productSummaries.isNotEmpty()) {
@@ -1107,7 +1127,7 @@ object ExportImportUtils {
             y += 22f
 
             summary.productSummaries.forEachIndexed { idx, prod ->
-                y = ensureSpace(y, 20f)
+                y = ensureSpace(y, if (prod.cancelledQty > 0.0001) 32f else 20f)
                 val fullLbl = "${BdEntFormatter.formatQty(prod.fullOrderQty)} ${prod.unit}"
                 val sentLbl = "${BdEntFormatter.formatQty(prod.sentQty)} ${prod.unit}"
                 val remLbl = if (prod.remainingQty > 0.0001) {
@@ -1126,6 +1146,15 @@ object ExportImportUtils {
                     Paint(rightBold).apply { color = if (prod.remainingQty > 0.0001) redInk else greenInk }
                 )
                 y += 18f
+                if (prod.cancelledQty > 0.0001) {
+                    canvas.drawText(
+                        "Cancelled: ${BdEntFormatter.formatQty(prod.cancelledQty)} ${prod.unit}",
+                        62f,
+                        y + 10f,
+                        Paint(mutedPaint).apply { color = redInk }
+                    )
+                    y += 14f
+                }
                 canvas.drawLine(36f, y, 559f, y, Paint(linePaint).apply { color = Color.parseColor("#E2E8F0") })
             }
             y += 16f
@@ -1180,6 +1209,7 @@ object ExportImportUtils {
                 // Date & Time + Qty Summary Row
                 val qtyPrefix = when {
                     entry.isTrashed -> "Trashed"
+                    entry.isCancelled -> "Cancelled"
                     entry.isDispatchedOrDelivered -> "Gaya (Sent)"
                     else -> "Baki (Remaining)"
                 }
@@ -1208,35 +1238,66 @@ object ExportImportUtils {
             }
         }
 
-        // Section 3: Delivery Boy Entry, Return Items, Extra Return & Outside Bilty/Bus Details
+        // Section 3: Separate Split Deliveries, Delivery Boy Entry, Return Items & Outside Bilty/Bus Details
         val familyOrdersForDelivery = buildList {
             summary.mainOrder?.let { add(it) }
             addAll(summary.splitOrders)
             if (isEmpty()) add(order)
         }.distinctBy { it.id }
-            .filter { it.deliveryProof() != null || it.hasReturnedItems() || it.isFinalDeliveryDone() }
+            .filter {
+                !it.isCancelled() && (
+                    it.isDeliveredOrderRecord() ||
+                        it.hasDeliveredPortion() ||
+                        it.deliveryProof() != null ||
+                        it.hasReturnedItems() ||
+                        it.isFinalDeliveryDone()
+                    )
+            }
 
         if (familyOrdersForDelivery.isNotEmpty()) {
             y = ensureSpace(y, 54f)
-            canvas.drawText("3. DELIVERY BOY ENTRY & RETURN RECORD", 36f, y, sectionPaint)
+            canvas.drawText(
+                if (summary.hasSplits || familyOrdersForDelivery.size > 1) {
+                    "3. SPLIT DELIVERIES (${familyOrdersForDelivery.size}) & RETURN RECORD"
+                } else {
+                    "3. DELIVERY BOY ENTRY & RETURN RECORD"
+                },
+                36f,
+                y,
+                sectionPaint
+            )
             y += 12f
             familyOrdersForDelivery.forEach { delOrd ->
                 val proof = delOrd.deliveryProof()
                 val retItems = delOrd.returnedItemsWithIndex()
+                val delivPreview = delOrd.deliveredPortionItemsPreview()
+                val splitTag = delOrd.splitPartNumber()?.let { "Split #$it" }
+                    ?: if (summary.hasSplits || familyOrdersForDelivery.size > 1) "Main Order" else ""
                 y = ensureSpace(y, 64f)
 
                 val headRect = RectF(36f, y, 559f, y + 22f)
                 canvas.drawRoundRect(headRect, 6f, 6f, tableHeaderBg)
-                val boyLabel = delOrd.deliveryBoyName.ifBlank { delOrd.deliveryBoyId.ifBlank { "Delivery Boy" } }
+                val boyLabel = delOrd.deliveryBoyName.ifBlank { delOrd.deliveryBoyId.ifBlank { "Direct Delivered" } }
+                val headPrefix = if (splitTag.isNotBlank()) "[$splitTag] ${delOrd.orderNumber}" else delOrd.orderNumber
                 canvas.drawText(
-                    "${delOrd.orderNumber}  •  Delivery Boy: $boyLabel".take(58),
+                    "$headPrefix  •  $boyLabel".take(58),
                     44f,
                     y + 14f,
                     boldPaint
                 )
-                val modeLabel = proof?.proofType?.labelEn ?: "FINAL DELIVERY"
+                val modeLabel = proof?.proofType?.labelEn ?: "DELIVERED"
                 canvas.drawText(modeLabel, 551f, y + 14f, Paint(rightBold).apply { color = greenInk })
                 y += 27f
+                if (delivPreview.isNotEmpty()) {
+                    y = ensureSpace(y, 16f)
+                    canvas.drawText(
+                        "Delivered Items: ${delivPreview.joinToString(", ")}".take(92),
+                        44f,
+                        y + 10f,
+                        Paint(bodyPaint).apply { color = greenInk }
+                    )
+                    y += 15f
+                }
 
                 if (proof != null) {
                     if (proof.location.isNotBlank()) {

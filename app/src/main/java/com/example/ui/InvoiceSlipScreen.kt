@@ -277,8 +277,8 @@ fun InvoiceSlipScreen(
     var showEditDeliveryEntryDialog by remember(order.id) { mutableStateOf(false) }
     var wholeSplitOverride by remember(order.id) { mutableStateOf<Pair<Int?, Double?>?>(null) }
     var showEstimateWarehouseSplit by remember(order.id) { mutableStateOf(false) }
-    val status = order.resolvedStatus()
-    val isCancelledOrder = order.isCancelled()
+    val status = order.effectiveOrderStatus()
+    val isCancelledOrder = status == OrderStatus.CANCELLED || order.isCancelled()
     val isFinalLocked = !isEst && order.isFinalDeliveryLocked() && !isMainAdmin
     val canEditDeliveryEntry = !isEst && (isMainAdmin || (isAdmin && canDeliverOrder)) && (order.isFinalDeliveryDone() || order.deliveryProof() != null || order.hasReturnedItems())
     val canEditDetails = !isFinalLocked && !isCancelledOrder && (isAdmin || isEst || status != OrderStatus.DELIVERED)
@@ -299,6 +299,8 @@ fun InvoiceSlipScreen(
     val dispatchedItemCount = order.dispatchedItemCount()
     val notStockItemCount = order.notStockItemCount()
     val deliveredItemCount = order.deliveredItemCount()
+    val cancelledItemCount = order.cancelledItemCount()
+    val activeItemCount = (order.items.size - cancelledItemCount).coerceAtLeast(0)
     val splitPlan = remember(order.items, order.status) { order.buildAutoSplitPlan() }
     var itemFilterMode by remember(order.id, initialShowPendingOnly) {
         mutableStateOf(
@@ -307,12 +309,14 @@ fun InvoiceSlipScreen(
     }
     val canEditPhoto = !isFinalLocked
 
-    LaunchedEffect(strictPendingItemCount, dispatchedItemCount, notStockItemCount, itemFilterMode) {
+    LaunchedEffect(strictPendingItemCount, dispatchedItemCount, notStockItemCount, cancelledItemCount, itemFilterMode) {
         if (itemFilterMode == "PENDING" && strictPendingItemCount == 0) {
             itemFilterMode = "ALL"
         } else if (itemFilterMode == "DISPATCHED" && dispatchedItemCount == 0) {
             itemFilterMode = "ALL"
         } else if (itemFilterMode == "NOT_STOCK" && notStockItemCount == 0) {
+            itemFilterMode = "ALL"
+        } else if (itemFilterMode == "CANCELLED" && cancelledItemCount == 0) {
             itemFilterMode = "ALL"
         }
     }
@@ -681,8 +685,8 @@ fun InvoiceSlipScreen(
             text = {
                 Text(
                     bi(
-                        "This will convert Pending PI ${order.orderNumber} into a confirmed Sale Order (BD number), keeping all items, pricing, party, location, and attached photo.",
-                        "इससे पेंडिंग PI ${order.orderNumber} सभी आइटम, रेट, पार्टी, लोकेशन और फोटो के साथ पक्के सेल ऑर्डर में बदल जाएगा।"
+                        "This will create a new Sale Order (BD number) from PI ${order.orderNumber}, keeping all items, pricing, party, and photos. The PI stays separate and can be deleted anytime without deleting the order.",
+                        "इससे PI ${order.orderNumber} से एक नया सेल ऑर्डर (BD नंबर) बनेगा (सभी आइटम, रेट, पार्टी और फोटो के साथ)। PI अलग से सुरक्षित रहेगा और बाद में ऑर्डर हटाए बिना केवल PI डिलीट किया जा सकेगा।"
                     )
                 )
             },
@@ -879,10 +883,17 @@ fun InvoiceSlipScreen(
             },
             text = {
                 Text(
-                    bi(
-                        "Delete ${order.orderNumber} (${order.partyName})? This will remove it from all devices.",
-                        "क्या आप ${order.orderNumber} (${order.partyName}) को हटाना चाहते हैं? यह सभी डिवाइस से हट जाएगा।"
-                    )
+                    if (isPurchase) {
+                        bi(
+                            "Permanently delete ${order.orderNumber} (${order.partyName})? Only this PI will be deleted from all devices — any Sale Order created from it will NOT be deleted.",
+                            "क्या आप ${order.orderNumber} (${order.partyName}) को हमेशा के लिए हटाना चाहते हैं? केवल यही PI सभी डिवाइस से हटेगा — इससे बना हुआ ऑर्डर डिलीट नहीं होगा।"
+                        )
+                    } else {
+                        bi(
+                            "Delete ${order.orderNumber} (${order.partyName})? This will remove it from all devices.",
+                            "क्या आप ${order.orderNumber} (${order.partyName}) को हटाना चाहते हैं? यह सभी डिवाइस से हट जाएगा।"
+                        )
+                    }
                 )
             },
             confirmButton = {
@@ -2162,9 +2173,11 @@ fun InvoiceSlipScreen(
                                     "PENDING" -> allEntries.filter { it.third == OrderStatus.PENDING }
                                     "DISPATCHED" -> allEntries.filter { it.third == OrderStatus.DISPATCHED }
                                     "DELIVERED" -> allEntries.filter {
-                                        it.third == OrderStatus.DELIVERED || order.itemDeliveredQty(it.second) > 0.0001
+                                        !order.isItemCancelled(it.second) &&
+                                            (it.third == OrderStatus.DELIVERED || order.itemDeliveredQty(it.second) > 0.0001)
                                     }
                                     "NOT_STOCK" -> allEntries.filter { it.third == OrderStatus.NOT_STOCK }
+                                    "CANCELLED" -> allEntries.filter { it.third == OrderStatus.CANCELLED }
                                     else -> allEntries
                                 }
                                 if (filteredEntries.isEmpty() && allEntries.isNotEmpty()) allEntries else filteredEntries
@@ -3207,19 +3220,49 @@ fun InvoiceSlipScreen(
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Icon(
-                                        imageVector = if (pendingItemCount > 0) Icons.Filled.PendingActions else Icons.Filled.CheckCircle,
+                                        imageVector = when {
+                                            isCancelledOrder -> Icons.Filled.Close
+                                            pendingItemCount > 0 -> Icons.Filled.PendingActions
+                                            else -> Icons.Filled.CheckCircle
+                                        },
                                         contentDescription = null,
-                                        tint = if (pendingItemCount > 0) semantic.danger else semantic.success,
+                                        tint = when {
+                                            isCancelledOrder -> Color(0xFF475569)
+                                            pendingItemCount > 0 -> semantic.danger
+                                            dispatchedItemCount > 0 -> semantic.warning
+                                            else -> semantic.success
+                                        },
                                         modifier = Modifier.size(18.dp)
                                     )
                                     val partialItemCount = order.items.count { order.isItemPartiallyDelivered(it) }
                                     Text(
                                         text = when {
-                                            pendingItemCount == 0 && dispatchedItemCount == 0 -> bi("All ${order.items.size} items delivered", "सभी ${order.items.size} आइटम डिलीवर हो चुके हैं")
-                                            pendingItemCount == 0 && dispatchedItemCount > 0 -> bi(
-                                                "$dispatchedItemCount Dispatched • $deliveredItemCount/${order.items.size} Delivered",
-                                                "$dispatchedItemCount डिस्पैच • $deliveredItemCount/${order.items.size} डिलीवर"
+                                            activeItemCount == 0 && cancelledItemCount > 0 -> bi(
+                                                "All $cancelledItemCount items cancelled",
+                                                "सभी $cancelledItemCount आइटम कैंसल"
                                             )
+                                            pendingItemCount == 0 && dispatchedItemCount == 0 -> buildString {
+                                                append(
+                                                    bi(
+                                                        "All $activeItemCount items delivered",
+                                                        "सभी $activeItemCount आइटम डिलीवर हो चुके हैं"
+                                                    )
+                                                )
+                                                if (cancelledItemCount > 0) {
+                                                    append(bi(" • $cancelledItemCount Cancelled", " • $cancelledItemCount कैंसल"))
+                                                }
+                                            }
+                                            pendingItemCount == 0 && dispatchedItemCount > 0 -> buildString {
+                                                append(
+                                                    bi(
+                                                        "$dispatchedItemCount Dispatched • $deliveredItemCount/$activeItemCount Delivered",
+                                                        "$dispatchedItemCount डिस्पैच • $deliveredItemCount/$activeItemCount डिलीवर"
+                                                    )
+                                                )
+                                                if (cancelledItemCount > 0) {
+                                                    append(bi(" • $cancelledItemCount Cancelled", " • $cancelledItemCount कैंसल"))
+                                                }
+                                            }
                                             else -> buildString {
                                                 if (strictPendingItemCount > 0) {
                                                     append(bi("$strictPendingItemCount Pending", "$strictPendingItemCount पेंडिंग"))
@@ -3235,16 +3278,25 @@ fun InvoiceSlipScreen(
                                                     if (isNotEmpty()) append(" • ")
                                                     append(bi("$notStockItemCount Not Stock", "$notStockItemCount स्टॉक नहीं"))
                                                 }
+                                                if (cancelledItemCount > 0) {
+                                                    if (isNotEmpty()) append(" • ")
+                                                    append(bi("$cancelledItemCount Cancelled", "$cancelledItemCount कैंसल"))
+                                                }
                                                 if (isNotEmpty()) append(" • ")
-                                                append(bi("$deliveredItemCount/${order.items.size} Delivered", "$deliveredItemCount/${order.items.size} डिलीवर"))
+                                                append(bi("$deliveredItemCount/$activeItemCount Delivered", "$deliveredItemCount/$activeItemCount डिलीवर"))
                                             }
                                         },
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (pendingItemCount > 0) semantic.danger else if (dispatchedItemCount > 0) semantic.warning else semantic.success
+                                        color = when {
+                                            isCancelledOrder -> Color(0xFF475569)
+                                            pendingItemCount > 0 -> semantic.danger
+                                            dispatchedItemCount > 0 -> semantic.warning
+                                            else -> semantic.success
+                                        }
                                     )
                                 }
-                                if (status != OrderStatus.DELIVERED && order.items.isNotEmpty() && canToggleItemDelivery) {
+                                if (status != OrderStatus.DELIVERED && !isCancelledOrder && activeItemCount > 0 && canToggleItemDelivery) {
                                     TextButton(
                                         enabled = !isBusy,
                                         onClick = { showDirectDeliverConfirm = true },
@@ -3265,7 +3317,7 @@ fun InvoiceSlipScreen(
                                     order.isItemDelivered(item) || order.itemDeliveredQty(item) > 0.0001
                                 )
                             }
-                            if (pendingItemCount > 0 || dispatchedItemCount > 0 || deliveredFilterCount > 0 || notStockItemCount > 0) {
+                            if (pendingItemCount > 0 || dispatchedItemCount > 0 || deliveredFilterCount > 0 || notStockItemCount > 0 || cancelledItemCount > 0) {
                                 LazyRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -3359,6 +3411,26 @@ fun InvoiceSlipScreen(
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
                                                     color = if (itemFilterMode == "NOT_STOCK") Color.White else IosPalette.SystemPurple,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (cancelledItemCount > 0) {
+                                        item {
+                                            val cancelChipAccent = Color(0xFF475569)
+                                            Surface(
+                                                onClick = { itemFilterMode = "CANCELLED" },
+                                                shape = RoundedCornerShape(8.dp),
+                                                color = if (itemFilterMode == "CANCELLED") cancelChipAccent else Color.White,
+                                                border = BorderStroke(1.dp, cancelChipAccent),
+                                                modifier = Modifier.testTag("invoice_filter_cancelled_items")
+                                            ) {
+                                                Text(
+                                                    text = bi("Cancelled ($cancelledItemCount)", "कैंसल ($cancelledItemCount)"),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (itemFilterMode == "CANCELLED") Color.White else cancelChipAccent,
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                                 )
                                             }
@@ -4287,17 +4359,24 @@ private fun OrderStatusLedgerCard(
         }
     }
 
-    val resolvedStatus = order.resolvedStatus()
-    val isDelivered = resolvedStatus == OrderStatus.DELIVERED || order.isFinalDeliveryDone()
+    val resolvedStatus = order.effectiveOrderStatus()
+    val hasActiveDeliveredFamily = !summary.hasRemaining &&
+        summary.statusEntries.any { !it.isTrashed && !it.isCancelled && it.status == OrderStatus.DELIVERED } &&
+        summary.statusEntries.none { !it.isTrashed && !it.isCancelled && (it.status == OrderStatus.DISPATCHED || it.status == OrderStatus.PENDING || it.status == OrderStatus.NOT_STOCK) }
+    val isDelivered = resolvedStatus == OrderStatus.DELIVERED || order.isFinalDeliveryDone() || hasActiveDeliveredFamily
+    val isCancelled = resolvedStatus == OrderStatus.CANCELLED
+    val isSettledDispatchFamily = !summary.hasRemaining && summary.hasDispatches && !isDelivered && !isCancelled
     val headerAccent = when {
         isDelivered -> semantic.success
-        resolvedStatus == OrderStatus.DISPATCHED -> semantic.warning
+        isCancelled -> Color(0xFF475569)
+        resolvedStatus == OrderStatus.DISPATCHED || isSettledDispatchFamily -> semantic.warning
         resolvedStatus == OrderStatus.NOT_STOCK -> IosPalette.SystemPurple
         else -> semantic.danger
     }
     val cardContainerColor = when {
         isDelivered -> semantic.successContainer.copy(alpha = 0.22f)
-        resolvedStatus == OrderStatus.DISPATCHED -> semantic.warningContainer.copy(alpha = 0.24f)
+        isCancelled -> Color(0xFFF1F5F9)
+        resolvedStatus == OrderStatus.DISPATCHED || isSettledDispatchFamily -> semantic.warningContainer.copy(alpha = 0.24f)
         resolvedStatus == OrderStatus.NOT_STOCK -> IosPalette.SystemPurple.copy(alpha = 0.08f)
         else -> semantic.dangerContainer.copy(alpha = 0.22f)
     }
@@ -4484,12 +4563,77 @@ private fun OrderStatusLedgerCard(
                     label = bi("Baki / Left", "बाकी / पेंडिंग"),
                     value = if (summary.hasRemaining) {
                         summary.remainingQtyLabel
+                    } else if (summary.hasCancelled && !summary.hasDispatches) {
+                        bi("0 (Cancelled)", "0 (कैंसल)")
                     } else {
                         bi("0 (Done)", "0 (पूरा)")
                     },
                     accent = remainingAccent,
                     modifier = Modifier.weight(1f)
                 )
+            }
+
+            // Separate Cancelled Items Strip inside Order Status (never mixed into Pending)
+            if (summary.hasCancelled) {
+                val cancelInk = Color(0xFF475569)
+                val cancelPreviewText = remember(summary.cancelledItemsPreview) {
+                    summary.cancelledItemsPreview.joinToString(", ")
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFE2E8F0).copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, Color(0xFF94A3B8).copy(alpha = 0.6f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("order_status_cancelled_summary_box")
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = bi("Cancelled Items", "कैंसल आइटम"),
+                                    tint = Color(0xFFDC2626),
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = bi(
+                                        "Cancelled Items (${summary.cancelledItemCount})",
+                                        "कैंसल आइटम (${summary.cancelledItemCount})"
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = Color(0xFF1E293B)
+                                )
+                            }
+                            Text(
+                                text = summary.cancelledQtyLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFFDC2626)
+                            )
+                        }
+                        if (cancelPreviewText.isNotBlank()) {
+                            Text(
+                                text = cancelPreviewText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cancelInk
+                            )
+                        }
+                    }
+                }
             }
 
             // Item-Wise Full Order Summary (ALL products, zero truncation)
@@ -4572,14 +4716,22 @@ private fun OrderStatusLedgerCard(
                 }
             }
 
-            // Delivery Boy Entry & Return Record inside Order Status (Visible to Main Admin, Admin, AND Order Creator Employee)
+            // Separate Split Delivery Entries inside Order Status (Admin Direct Deliveries + Delivery Boy Proofs + Return Records)
             val familyDeliveryOrders = remember(order, summary.mainOrder, summary.splitOrders) {
                 buildList {
                     summary.mainOrder?.let { add(it) }
                     addAll(summary.splitOrders)
                     if (isEmpty()) add(order)
                 }.distinctBy { it.id }
-                    .filter { it.deliveryProof() != null || it.hasReturnedItems() || it.isFinalDeliveryDone() }
+                    .filter {
+                        !it.isCancelled() && (
+                            it.isDeliveredOrderRecord() ||
+                                it.hasDeliveredPortion() ||
+                                it.deliveryProof() != null ||
+                                it.hasReturnedItems() ||
+                                it.isFinalDeliveryDone()
+                            )
+                    }
             }
             if (familyDeliveryOrders.isNotEmpty()) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
@@ -4600,15 +4752,22 @@ private fun OrderStatusLedgerCard(
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.LocalShipping,
-                                contentDescription = null,
+                                contentDescription = bi("Split Deliveries", "स्प्लिट डिलीवरी"),
                                 tint = semantic.success,
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = bi(
-                                    "Delivery Boy Entry (${familyDeliveryOrders.size})",
-                                    "डिलीवरी बॉय एंट्री (${familyDeliveryOrders.size})"
-                                ),
+                                text = if (summary.hasSplits || familyDeliveryOrders.size > 1) {
+                                    bi(
+                                        "Split Deliveries (${familyDeliveryOrders.size})",
+                                        "अलग-अलग स्प्लिट डिलीवरी (${familyDeliveryOrders.size})"
+                                    )
+                                } else {
+                                    bi(
+                                        "Delivery Entry (${familyDeliveryOrders.size})",
+                                        "डिलीवरी एंट्री (${familyDeliveryOrders.size})"
+                                    )
+                                },
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -4620,10 +4779,26 @@ private fun OrderStatusLedgerCard(
                         val proof = delOrd.deliveryProof()
                         val retItems = delOrd.returnedItemsWithIndex()
                         val hasExtra = proof?.hasExtraReturnItems() == true
-                        val boyLabel = delOrd.deliveryBoyName.ifBlank {
-                            delOrd.deliveryBoyId.ifBlank { bi("Delivery Boy", "डिलीवरी बॉय") }
+                        val partNo = delOrd.splitPartNumber()
+                        val splitRoleTag = when {
+                            partNo != null -> bi("Split #$partNo", "स्प्लिट #$partNo")
+                            summary.hasSplits || familyDeliveryOrders.size > 1 -> bi("Main Order", "मेन ऑर्डर")
+                            else -> ""
                         }
+                        val boyLabel = delOrd.deliveryBoyName.ifBlank {
+                            delOrd.deliveryBoyId.ifBlank { bi("Direct Delivered", "सीधे डिलीवर") }
+                        }
+                        val delivItemsPreview = remember(delOrd.items, delOrd.status) {
+                            delOrd.deliveredPortionItemsPreview()
+                        }
+                        val delivQtyLabel = remember(delOrd.items, delOrd.status) {
+                            delOrd.deliveredPortionQtyLabel()
+                        }
+                        val canOpenThisSplitDelivery = delOrd.id != order.id &&
+                            (canOpenSplitOrders || !delOrd.isSplitChildOrder())
                         Surface(
+                            onClick = { if (canOpenThisSplitDelivery) onOpenRelatedOrder(delOrd) },
+                            enabled = canOpenThisSplitDelivery,
                             shape = RoundedCornerShape(14.dp),
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(
@@ -4649,15 +4824,35 @@ private fun OrderStatusLedgerCard(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = "${delOrd.orderNumber} • $boyLabel",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         modifier = Modifier.weight(1f)
-                                    )
+                                    ) {
+                                        if (splitRoleTag.isNotBlank()) {
+                                            Surface(
+                                                shape = RoundedCornerShape(6.dp),
+                                                color = if (partNo != null) Color(0xFFEDE9FE) else Color(0xFFDBEAFE)
+                                            ) {
+                                                Text(
+                                                    text = splitRoleTag,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    color = if (partNo != null) Color(0xFF5B21B6) else Color(0xFF1D4ED8),
+                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
+                                        Text(
+                                            text = "${delOrd.orderNumber} • $boyLabel",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                    }
                                     if (proof != null) {
                                         Surface(
                                             shape = RoundedCornerShape(7.dp),
@@ -4671,7 +4866,41 @@ private fun OrderStatusLedgerCard(
                                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
                                             )
                                         }
+                                    } else if (delOrd.isDeliveredOrderRecord()) {
+                                        Surface(
+                                            shape = RoundedCornerShape(7.dp),
+                                            color = semantic.successContainer
+                                        ) {
+                                            Text(
+                                                text = bi("DELIVERED", "डिलीवर"),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = semantic.success,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                            )
+                                        }
                                     }
+                                }
+                                if (delivItemsPreview.isNotEmpty() || delivQtyLabel.isNotBlank()) {
+                                    Text(
+                                        text = buildString {
+                                            if (delivQtyLabel.isNotBlank()) {
+                                                append(delivQtyLabel)
+                                                if (delivItemsPreview.isNotEmpty()) append(" • ")
+                                            }
+                                            append(delivItemsPreview.joinToString(", "))
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = semantic.success
+                                    )
+                                }
+                                if (proof == null && delOrd.isDeliveredOrderRecord()) {
+                                    Text(
+                                        text = BdEntFormatter.formatFullDateTime(delOrd.deliveredPortionTimestampMillis()),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
 
                                 if (proof != null) {
@@ -4969,6 +5198,17 @@ private fun OrderStatusProductSummaryRow(
                 color = Color(0xFFBE123C)
             )
         }
+        if (product.cancelledQty > 0.0001) {
+            Text(
+                text = bi(
+                    "Cancelled: ${BdEntFormatter.formatQty(product.cancelledQty)} $unit",
+                    "कैंसल: ${BdEntFormatter.formatQty(product.cancelledQty)} $unit"
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFFDC2626)
+            )
+        }
         if (product.notStockQty > 0.0001) {
             Text(
                 text = bi(
@@ -5118,6 +5358,7 @@ private fun OrderStatusSplitEntryCard(
                 Spacer(Modifier.width(8.dp))
                 val qtyPrefix = when {
                     entry.isTrashed -> bi("Trashed: ", "ट्रैश: ")
+                    entry.isCancelled -> bi("Cancelled: ", "कैंसल: ")
                     entry.isDispatchedOrDelivered -> bi("Gaya: ", "गया: ")
                     else -> bi("Baki: ", "बाकी: ")
                 }

@@ -12,8 +12,7 @@ import kotlinx.coroutines.tasks.await
 import kotlin.math.abs
 
 /**
- * Play-Policy compliant WorkManager background sync worker supporting BOTH Supabase PostgreSQL
- * and quota-safe Firebase Firestore fallback.
+ * Play-Policy compliant WorkManager background sync worker using quota-safe Firebase Firestore.
  */
 class BdEntBackgroundSyncWorker(
     appContext: Context,
@@ -77,13 +76,6 @@ class BdEntBackgroundSyncWorker(
         uid: String,
         isAdmin: Boolean
     ): Pair<List<Order>, List<ChatMessage>>? {
-        if (SupabaseConfig.isConfigured) {
-            val sbResult = SupabaseClient.fetchRecentOrdersAndChat(orderLimit = 20, chatLimit = 20)
-            if (sbResult.isSuccess) {
-                return sbResult.getOrNull()
-            }
-            Log.d(TAG, "Supabase background check unavailable, trying Firestore fallback")
-        }
         return try {
             val db = FirestoreSyncProvider.getDatabase(ctx)
             val ordersQuery = if (isAdmin) {

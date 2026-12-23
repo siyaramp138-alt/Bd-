@@ -217,8 +217,8 @@ private fun AuthorizedAccessGate(
                 email = user.email.orEmpty(),
                 reason = if (isQuotaError) {
                     bi(
-                        "Firebase free-tier daily read limit has been reached for today. Quota resets automatically tomorrow, or an Admin can upgrade the database in Firebase Console.",
-                        "आज के लिए Firebase फ्री-टियर की दैनिक रीड लिमिट पूरी हो गई है। कोटा कल अपने आप रीसेट हो जाएगा, या एडमिन Firebase Console से डेटाबेस अपग्रेड कर सकते हैं।"
+                        "Daily access limit reached for today. Please try again later.",
+                        "आज के लिए दैनिक लिमिट पूरी हो गई है। कृपया बाद में पुनः प्रयास करें।"
                     )
                 } else {
                     bi(

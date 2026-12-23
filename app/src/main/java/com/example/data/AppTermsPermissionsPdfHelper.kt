@@ -387,7 +387,7 @@ object AppTermsPermissionsPdfHelper {
                 listOf(
                     "Full control across all 3 firms (BD Enterprises, Sharda Sales Corp., Shree Narayan Group).",
                     "Can create, edit & delete any Order, Estimate, PI, Party, Item, Price List entry, or Payment (even after Final Delivery lock).",
-                    "Only Main Admin sees & manages Cloud Sync (Firebase/Supabase/MySQL), All Delete Entry Audit Vault (with Permanent Delete), Firm Logos, and full Team Permissions."
+                    "Only Main Admin sees & manages Cloud Sync (Firebase/Google Drive), All Delete Entry Audit Vault (with Permanent Delete), Firm Logos, and full Team Permissions."
                 )
             ),
             Triple(
@@ -574,15 +574,15 @@ object AppTermsPermissionsPdfHelper {
             "3. Live Delivery Boy Assignment & Instant Transfer" to
                 "When Admin or Main Admin changes the assigned Delivery Boy on an order (e.g., Sanjay -> Deepak), the party disappears automatically from the previous Delivery Boy and appears immediately in the new Delivery Boy's numbered party list.",
             "4. Deletion Sync & Main Admin Delete Vault" to
-                "When any authorized Staff (with Delete permission) or Admin deletes an order, it is removed from Firebase, Supabase, and the Delivery Boy's device immediately, and a full audit copy is archived in Main Admin's 'All Delete Entry' vault.",
+                "When any authorized Staff (with Delete permission) or Admin deletes an order, it is removed from Firebase, Google Drive backup (on next sync), and the Delivery Boy's device immediately.",
             "5. Permanent Photo Protection Policy" to
                 "Order photos, Item catalog photos, Price List photos, and Item Group cover photos cannot be deleted once saved and are preserved across all cloud syncs.",
             "6. Employee New Item Review Folder" to
                 "Any item added by an Employee is automatically placed into the 'New Item' folder so Admin can review rates and categorize it cleanly.",
             "7. Delivery Boy Zero-Price & GPS Proof Policy" to
                 "Delivery Boys never see rates, GST, or totals. Mandatory live GPS / location capture is required before Final Delivery. Outside orders require manual Bilty (Bilty No + Location) or Bus (Bus No + Driver Phone + Location) details.",
-            "8. Dual-Cloud Real-Time Sync & Privacy" to
-                "Data syncs live across Firebase Firestore and Supabase. Cloud sync configuration cards are strictly restricted to the Main Admin ID and hidden from Employees and Delivery Boys."
+            "8. Real-Time Cloud Sync & Privacy" to
+                "Data syncs live with Firebase Firestore plus Google Drive cloud backup. Cloud sync configuration cards are strictly restricted to the Main Admin ID and hidden from Employees and Delivery Boys."
         )
 
         businessTerms.forEach { (termTitle, termBody) ->

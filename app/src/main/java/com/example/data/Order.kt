@@ -424,7 +424,8 @@ data class OrderStatusProductSummary(
     val sentQty: Double,
     val remainingQty: Double,
     val notStockQty: Double,
-    val trashedQty: Double = 0.0
+    val trashedQty: Double = 0.0,
+    val cancelledQty: Double = 0.0
 )
 
 data class OrderStatusSplitEntry(
@@ -439,7 +440,8 @@ data class OrderStatusSplitEntry(
     val items: List<OrderStatusItemEntry>,
     val amount: Double,
     val isDispatchedOrDelivered: Boolean,
-    val isTrashed: Boolean = false
+    val isTrashed: Boolean = false,
+    val isCancelled: Boolean = false
 )
 
 data class OrderSplitFamilySummary(
@@ -461,12 +463,17 @@ data class OrderSplitFamilySummary(
     val productSummaries: List<OrderStatusProductSummary> = emptyList(),
     val trashedQtyLabel: String = "",
     val trashedItemCount: Int = 0,
-    val trashedAmount: Double = 0.0
+    val trashedAmount: Double = 0.0,
+    val cancelledQtyLabel: String = "",
+    val cancelledItemCount: Int = 0,
+    val cancelledItemsPreview: List<String> = emptyList(),
+    val cancelledAmount: Double = 0.0
 ) {
     val hasRemaining: Boolean get() = remainingItemCount > 0 && remainingQtyLabel.isNotBlank()
     val hasDispatches: Boolean get() = dispatchHistory.isNotEmpty()
     val hasSplits: Boolean get() = splitCount > 0
     val hasTrashed: Boolean get() = trashedItemCount > 0 && trashedQtyLabel.isNotBlank()
+    val hasCancelled: Boolean get() = cancelledItemCount > 0 && cancelledQtyLabel.isNotBlank()
 }
 
 private val SPLIT_ORDER_SUFFIX_REGEX = Regex("^(.*)-P(\\d+)$", RegexOption.IGNORE_CASE)
@@ -527,7 +534,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
             var sentQty: Double = 0.0,
             var remQty: Double = 0.0,
             var notStockQty: Double = 0.0,
-            var trashedQty: Double = 0.0
+            var trashedQty: Double = 0.0,
+            var cancelledQty: Double = 0.0
         )
 
         data class RawStatusEntry(
@@ -541,7 +549,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
             val items: List<OrderStatusItemEntry>,
             val amount: Double,
             val isDispatchedOrDelivered: Boolean,
-            val isTrashed: Boolean = false
+            val isTrashed: Boolean = false,
+            val isCancelled: Boolean = false
         )
 
         val dateBuckets = linkedMapOf<String, MutableDateBucket>()
@@ -550,8 +559,10 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
         val totalDispatchedByUnit = linkedMapOf<String, Double>()
         val totalRemainingByUnit = linkedMapOf<String, Double>()
         val totalTrashedByUnit = linkedMapOf<String, Double>()
+        val totalCancelledByUnit = linkedMapOf<String, Double>()
         val totalOrderedByUnit = linkedMapOf<String, Double>()
         val remainingPreview = mutableListOf<String>()
+        val cancelledPreview = mutableListOf<String>()
         var totalDispatchedItemCount = 0
         var totalDispatchedAmount = 0.0
         var remainingItemCount = 0
@@ -559,6 +570,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
         var remainingAmount = 0.0
         var trashedItemCount = 0
         var trashedAmount = 0.0
+        var cancelledItemCount = 0
+        var cancelledAmount = 0.0
 
         for (ord in orderedFamily) {
             val fallbackDispatchMs = ord.updatedAt?.toDate()?.time
@@ -579,16 +592,48 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
             var trashedAmountForOrd = 0.0
             var trashedLatestMsForOrd = 0L
 
+            val cancelledItemsForOrd = mutableListOf<OrderStatusItemEntry>()
+            val cancelledUnitsForOrd = linkedMapOf<String, Double>()
+            var cancelledAmountForOrd = 0.0
+
             val remItemsForOrd = mutableListOf<OrderStatusItemEntry>()
             val remUnitsForOrd = linkedMapOf<String, Double>()
             var remAmountForOrd = 0.0
 
             for (item in ord.items) {
-                if (ord.isItemCancelled(item)) continue
                 val safeQty = maxOf(0.0, item.quantity)
                 if (safeQty <= 0.0001) continue
                 val unit = item.unit.trim().ifBlank { "Pcs" }
                 totalOrderedByUnit[unit] = (totalOrderedByUnit[unit] ?: 0.0) + safeQty
+
+                val prodKey = "${item.productName.trim().lowercase(Locale.ROOT)}|${unit.lowercase(Locale.ROOT)}"
+                val prodBucket = productMap.getOrPut(prodKey) {
+                    MutableProductSummary(productName = item.productName.trim(), unit = unit)
+                }
+                prodBucket.fullQty += safeQty
+
+                if (ord.isItemCancelled(item)) {
+                    val cancelVal = item.totalWithGst()
+                    prodBucket.cancelledQty += safeQty
+                    totalCancelledByUnit[unit] = (totalCancelledByUnit[unit] ?: 0.0) + safeQty
+                    cancelledItemCount += 1
+                    cancelledAmount += cancelVal
+                    cancelledPreview.add("${item.productName} ×${BdEntFormatter.formatQty(safeQty)} $unit")
+
+                    cancelledUnitsForOrd[unit] = (cancelledUnitsForOrd[unit] ?: 0.0) + safeQty
+                    cancelledAmountForOrd += cancelVal
+                    cancelledItemsForOrd.add(
+                        OrderStatusItemEntry(
+                            productName = item.productName,
+                            quantity = safeQty,
+                            unit = unit,
+                            unitPrice = item.unitPrice,
+                            lineTotal = cancelVal,
+                            status = OrderStatus.CANCELLED
+                        )
+                    )
+                    continue
+                }
 
                 val trashedQty = item.resolvedTrashedQty()
                 val activeQty = maxOf(0.0, safeQty - trashedQty)
@@ -605,11 +650,6 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
                 }
                 val remQty = maxOf(0.0, activeQty - sentQty)
 
-                val prodKey = "${item.productName.trim().lowercase(Locale.ROOT)}|${unit.lowercase(Locale.ROOT)}"
-                val prodBucket = productMap.getOrPut(prodKey) {
-                    MutableProductSummary(productName = item.productName.trim(), unit = unit)
-                }
-                prodBucket.fullQty += safeQty
                 prodBucket.sentQty += sentQty
                 prodBucket.remQty += remQty
                 prodBucket.trashedQty += trashedQty
@@ -795,6 +835,25 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
                     )
                 )
             }
+
+            if (cancelledItemsForOrd.isNotEmpty()) {
+                rawStatusEntries.add(
+                    RawStatusEntry(
+                        orderId = ord.id,
+                        orderNumber = ord.orderNumber,
+                        splitTag = if (ord.isCancelled()) "$ordLabel • Cancelled" else "$ordLabel • Item Cancelled",
+                        splitPartSort = (partNum ?: 0) + 500,
+                        status = OrderStatus.CANCELLED,
+                        timestampMillis = fallbackDispatchMs,
+                        qtySummary = formatQtyByUnitSummary(cancelledUnitsForOrd),
+                        items = cancelledItemsForOrd.toList(),
+                        amount = cancelledAmountForOrd,
+                        isDispatchedOrDelivered = false,
+                        isTrashed = false,
+                        isCancelled = true
+                    )
+                )
+            }
         }
 
         val sortedStatusEntries = rawStatusEntries
@@ -804,7 +863,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
                         when {
                             it.isDispatchedOrDelivered -> 0
                             it.isTrashed -> 1
-                            else -> 2
+                            it.isCancelled -> 2
+                            else -> 3
                         }
                     },
                     { it.timestampMillis },
@@ -824,7 +884,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
                     items = raw.items,
                     amount = raw.amount,
                     isDispatchedOrDelivered = raw.isDispatchedOrDelivered,
-                    isTrashed = raw.isTrashed
+                    isTrashed = raw.isTrashed,
+                    isCancelled = raw.isCancelled
                 )
             }
 
@@ -836,7 +897,8 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
                 sentQty = p.sentQty,
                 remainingQty = p.remQty,
                 notStockQty = p.notStockQty,
-                trashedQty = p.trashedQty
+                trashedQty = p.trashedQty,
+                cancelledQty = p.cancelledQty
             )
         }
 
@@ -873,7 +935,11 @@ fun buildOrderSplitFamilyMap(orders: List<Order>): Map<String, OrderSplitFamilyS
             productSummaries = productSummaries,
             trashedQtyLabel = formatQtyByUnitSummary(totalTrashedByUnit),
             trashedItemCount = trashedItemCount,
-            trashedAmount = trashedAmount
+            trashedAmount = trashedAmount,
+            cancelledQtyLabel = formatQtyByUnitSummary(totalCancelledByUnit),
+            cancelledItemCount = cancelledItemCount,
+            cancelledItemsPreview = cancelledPreview,
+            cancelledAmount = cancelledAmount
         )
     }
     return result
@@ -1065,6 +1131,17 @@ private val SOURCE_ESTIMATE_REGEX = Regex(
 fun Order.sourceEstimateNumber(): String {
     if (isEstimate()) return ""
     val match = SOURCE_ESTIMATE_REGEX.find(notes) ?: return ""
+    return match.groupValues.getOrNull(1)?.trim().orEmpty()
+}
+
+private val SOURCE_PI_REGEX = Regex(
+    "(?:converted\\s+from\\s+pi|from\\s+pi)\\s+([A-Za-z0-9\\-_]+)",
+    RegexOption.IGNORE_CASE
+)
+
+fun Order.sourcePiNumber(): String {
+    if (isPurchaseOrder()) return ""
+    val match = SOURCE_PI_REGEX.find(notes) ?: return ""
     return match.groupValues.getOrNull(1)?.trim().orEmpty()
 }
 
@@ -1652,15 +1729,38 @@ data class Order(
     }
 
     /**
+     * Canonical live status across active (non-cancelled) items, so splitting + cancelling all
+     * remaining items never leaves an order appearing as PENDING.
+     */
+    fun effectiveOrderStatus(): OrderStatus {
+        if (isCancelled()) return OrderStatus.CANCELLED
+        if (items.isEmpty()) return resolvedStatus()
+        val activeItems = items.filterNot { isItemCancelled(it) }
+        if (activeItems.isEmpty()) return OrderStatus.CANCELLED
+        if (isDeliveredOrderRecord()) return OrderStatus.DELIVERED
+        if (strictPendingItemCount() > 0) return OrderStatus.PENDING
+        if (notStockItemCount() > 0 && dispatchedItemCount() == 0 && deliveredItemCount() == 0 && !hasPartiallyDeliveredItems()) {
+            return OrderStatus.NOT_STOCK
+        }
+        if (dispatchedItemCount() > 0) return OrderStatus.DISPATCHED
+        if (notStockItemCount() > 0) return OrderStatus.NOT_STOCK
+        return resolvedStatus()
+    }
+
+    /**
      * True when this confirmed order (not Estimate / PI) is Delivered (including all legacy
-     * delivered records across old dates). Pending, Dispatched, and Not Stock orders return false.
+     * delivered records across old dates). Pending, Dispatched, Not Stock, and Cancelled orders return false.
      */
     fun isDeliveredOrderRecord(): Boolean {
         if (isEstimate() || isPurchaseOrder()) return false
+        if (isCancelled()) return false
+        val nonCancelled = items.filterNot { isItemCancelled(it) }
+        if (items.isNotEmpty() && nonCancelled.isEmpty()) return false
         if (resolvedStatus() == OrderStatus.DELIVERED) return true
         if (deliveryProof() != null) return true
         if (deliveryAssignmentStatus.trim().uppercase(Locale.ROOT) == "DELIVERED") return true
-        return items.isNotEmpty() && items.all { !it.isFullyTrashed() && isItemDelivered(it) }
+        return nonCancelled.any { !it.isFullyTrashed() && isItemDelivered(it) } &&
+            nonCancelled.all { it.isFullyTrashed() || isItemDelivered(it) }
     }
 
     /**
@@ -1684,7 +1784,7 @@ data class Order(
         if (isEstimate() || isPurchaseOrder()) return false
         if (isDeliveredOrderRecord()) return true
         return items.any { item ->
-            !item.isFullyTrashed() && (isItemDelivered(item) || itemDeliveredQty(item) > 0.0001)
+            !isItemCancelled(item) && !item.isFullyTrashed() && (isItemDelivered(item) || itemDeliveredQty(item) > 0.0001)
         }
     }
 
@@ -1696,7 +1796,7 @@ data class Order(
     fun deliveredPortionTimestampMillis(): Long {
         if (isDeliveredOrderRecord()) return deliveredTimestampMillis()
         val partialItemTs = items
-            .filter { !it.isFullyTrashed() && (isItemDelivered(it) || itemDeliveredQty(it) > 0.0001) }
+            .filter { !isItemCancelled(it) && !it.isFullyTrashed() && (isItemDelivered(it) || itemDeliveredQty(it) > 0.0001) }
             .mapNotNull { it.dispatchedAtMillis.takeIf { ms -> ms > 0L } }
             .maxOrNull()
         if (partialItemTs != null && partialItemTs > 0L) return partialItemTs
@@ -1712,10 +1812,10 @@ data class Order(
      */
     fun deliveredPortionItemCount(): Int {
         if (isDeliveredOrderRecord()) {
-            val activeCount = items.count { !it.isFullyTrashed() }
-            return if (activeCount > 0) activeCount else items.size
+            val activeCount = items.count { !isItemCancelled(it) && !it.isFullyTrashed() }
+            return if (activeCount > 0) activeCount else items.count { !isItemCancelled(it) }
         }
-        return items.count { !it.isFullyTrashed() && (isItemDelivered(it) || itemDeliveredQty(it) > 0.0001) }
+        return items.count { !isItemCancelled(it) && !it.isFullyTrashed() && (isItemDelivered(it) || itemDeliveredQty(it) > 0.0001) }
     }
 
     /**
@@ -1725,7 +1825,7 @@ data class Order(
     fun deliveredPortionQtyLabel(): String {
         val unitTotals = LinkedHashMap<String, Double>()
         items.forEach { item ->
-            if (item.isFullyTrashed()) return@forEach
+            if (isItemCancelled(item) || item.isFullyTrashed()) return@forEach
             val delivQty = if (isDeliveredOrderRecord()) {
                 val explicit = itemDeliveredQty(item)
                 if (explicit > 0.0001) explicit else maxOf(0.0, item.quantity - item.resolvedTrashedQty())
@@ -1747,7 +1847,7 @@ data class Order(
      */
     fun deliveredPortionItemsPreview(): List<String> {
         return items.mapNotNull { item ->
-            if (item.isFullyTrashed()) return@mapNotNull null
+            if (isItemCancelled(item) || item.isFullyTrashed()) return@mapNotNull null
             val delivQty = if (isDeliveredOrderRecord()) {
                 val explicit = itemDeliveredQty(item)
                 if (explicit > 0.0001) explicit else maxOf(0.0, item.quantity - item.resolvedTrashedQty())
@@ -1964,6 +2064,7 @@ data class Order(
         }
 
         for (item in items) {
+            if (isItemCancelled(item)) continue
             when {
                 isItemPartiallyDelivered(item) -> {
                     val sentQty = itemDeliveredQty(item)
@@ -2046,6 +2147,7 @@ data class Order(
         }
 
         items.forEachIndexed { idx, item ->
+            if (isItemCancelled(item)) return@forEachIndexed
             val safeTotal = maxOf(0.0, item.quantity)
             if (safeTotal <= 0.0001) return@forEachIndexed
             val sel = byIndex[idx]
@@ -2089,10 +2191,10 @@ data class Order(
         normalizedItems: List<OrderLineItem> = items
     ): Map<String, Any> = buildMap {
         put("createdByUid", uid)
-        put("createdByName", creatorName)
-        put("orderNumber", resolvedOrderNumber)
+        put("createdByName", creatorName.trim().take(120))
+        put("orderNumber", resolvedOrderNumber.trim().take(40))
         put("documentType", resolvedDocumentType().name)
-        put("partyId", partyId)
+        put("partyId", partyId.trim())
         put("partyName", partyName.trim().take(120))
         put("partyMobile", partyMobile.trim().take(20))
         put("partyGstOrAddress", partyGstOrAddress.trim().take(300))
@@ -2103,20 +2205,21 @@ data class Order(
         val effectiveFirmId = resolvedFirmId().ifBlank { resolvedFirm().id }
         put(
             "items",
-            normalizedItems.mapIndexed { idx, li ->
+            normalizedItems.take(50).mapIndexed { idx, li ->
                 li.toFirestoreMap(if (idx == 0) effectiveFirmId else "")
             }
         )
-        put("subtotal", subtotal)
-        put("taxPercent", taxPercent)
-        put("taxAmount", taxAmount)
+        put("subtotal", subtotal.coerceIn(0.0, 1_000_000_000.0))
+        put("taxPercent", taxPercent.coerceIn(0.0, 100.0))
+        put("taxAmount", taxAmount.coerceIn(0.0, 1_000_000_000.0))
         put("gstInclusive", false)
-        put("discountAmount", discountAmount)
-        put("grandTotal", grandTotal)
-        put("advancePaid", advancePaid)
+        put("discountAmount", discountAmount.coerceIn(0.0, 1_000_000_000.0))
+        put("grandTotal", grandTotal.coerceIn(0.0, 1_000_000_000.0))
+        put("advancePaid", advancePaid.coerceIn(0.0, 1_000_000_000.0))
         put("notes", notes.trim().take(500))
-        put("photoBase64", primaryPhotoBase64().take(400_000))
-        put("photoBase64List", allPhotosBase64().map { it.take(400_000) })
+        val (safePrimaryPhoto, safePhotoList) = OrderPhotoHelper.fitPhotosForFirestore(allPhotosBase64())
+        put("photoBase64", safePrimaryPhoto)
+        put("photoBase64List", safePhotoList)
         put("deliveryBoyId", deliveryBoyId.trim().lowercase(Locale.ROOT).take(128))
         put("deliveryBoyName", deliveryBoyName.trim().take(120))
         put("deliveryBoyPhone", deliveryBoyPhone.trim().take(20))

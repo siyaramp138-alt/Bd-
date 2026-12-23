@@ -39,7 +39,7 @@ import java.util.Locale
  *   (`FieldValue.serverTimestamp()`, immutable `createdAt`, whitelisted `affectedKeys()`).
  * - If Firestore hits `RESOURCE_EXHAUSTED` (free daily quota limit), marks
  *   [firebaseQuotaExceeded] = `true` and degrades cleanly without crashing the UI so
- *   Supabase + local cache continue running live without interruption.
+ *   local cache (+ optional Google Drive backup) continue running without interruption.
  */
 object FirestoreDualBridge {
     private const val TAG = "FirestoreDualBridge"
@@ -219,7 +219,8 @@ object FirestoreDualBridge {
         if (isDeliveryBoy) {
             if (authEmail.isNotBlank()) {
                 scope.launch {
-                    collectSafely("orders", uid) {
+                    runCatching { auth.currentUser?.getIdToken(false)?.await() }
+                    collectSafely("orders", uid, retryOnceOnPermissionDenied = true) {
                         FirestoreSyncProvider.observeQueryWithCacheFallback(
                             query = db.collection("orders").whereEqualTo("deliveryBoyId", authEmail),
                             collectionPath = "orders",
@@ -232,6 +233,8 @@ object FirestoreDualBridge {
                         }
                     }
                 }
+            } else {
+                _lastFirebaseError.value = "Google account email missing. Please sign in again."
             }
             return
         }
@@ -595,9 +598,15 @@ object FirestoreDualBridge {
         _firebaseLive.value = false
     }
 
-    private suspend fun collectSafely(collectionPath: String, uid: String, block: suspend () -> Unit) {
+    private suspend fun collectSafely(
+        collectionPath: String,
+        uid: String,
+        retryOnceOnPermissionDenied: Boolean = false,
+        block: suspend () -> Unit
+    ) {
         var transientAttempt = 0
         var unexpectedAttempt = 0
+        var permissionRetried = false
         val transientDelaysMs = longArrayOf(4_000L, 8_000L, 15_000L, 30_000L, 45_000L)
         while (coroutineContext.isActive && Firebase.auth.currentUser?.uid == uid) {
             try {
@@ -614,10 +623,18 @@ object FirestoreDualBridge {
                     _firebaseQuotaExceeded.value = true
                     _firebaseLive.value = false
                     _firebaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                    _lastFirebaseError.value = "Firebase daily quota reached. Supabase & local sync stay active."
+                    _lastFirebaseError.value = "Firebase daily quota reached. Local cache stays active."
                     return
                 }
                 if (fsEx?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    if (retryOnceOnPermissionDenied && !permissionRetried && coroutineContext.isActive) {
+                        permissionRetried = true
+                        runCatching { Firebase.auth.currentUser?.getIdToken(true)?.await() }
+                        delay(5_000L)
+                        continue
+                    }
+                    _firebaseLive.value = false
+                    _firebaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
                     _lastFirebaseError.value = "Permission denied on $collectionPath. Verify staff role & Firestore rules."
                     Log.w(TAG, "Firebase listener for $collectionPath denied: ${ex.message}")
                     return
@@ -1020,7 +1037,7 @@ object FirestoreDualBridge {
         // Restricted update payload when signed in as Delivery Boy (matches firestore.rules)
         if (activeRole == StaffRole.DELIVERY_BOY &&
             authEmail.isNotBlank() &&
-            order.deliveryBoyId.equals(authEmail, ignoreCase = true)
+            order.deliveryBoyId.trim().equals(authEmail, ignoreCase = true)
         ) {
             val deliveryUpdateMap = mapOf<String, Any>(
                 "status" to order.resolvedStatus().name,
@@ -1060,8 +1077,9 @@ object FirestoreDualBridge {
             put("grandTotal", maxOf(0.0, order.grandTotal))
             put("advancePaid", maxOf(0.0, order.advancePaid))
             put("notes", order.notes.trim().take(500))
-            put("photoBase64", order.primaryPhotoBase64().take(400_000))
-            put("photoBase64List", order.allPhotosBase64().map { it.take(400_000) })
+            val (safePrimaryPhoto, safePhotoList) = OrderPhotoHelper.fitPhotosForFirestore(order.allPhotosBase64())
+            put("photoBase64", safePrimaryPhoto)
+            put("photoBase64List", safePhotoList)
             put("deliveryBoyId", order.deliveryBoyId.trim().lowercase(Locale.ROOT).take(128))
             put("deliveryBoyName", order.deliveryBoyName.trim().take(120))
             put("deliveryBoyPhone", order.deliveryBoyPhone.trim().take(20))
@@ -1084,8 +1102,114 @@ object FirestoreDualBridge {
             resolvedOrderNumber = order.orderNumber.trim().take(40),
             normalizedItems = order.items.take(50)
         )
-        return executeWrite(OperationType.WRITE, "orders/${order.id}") { db ->
+        return executeWrite(OperationType.WRITE, "orders/${order.id}", timeoutMs = 15_000L) { db ->
             upsertDocSmart(db, "orders", order.id, isUpdate, createMap, updateMap)
+        }
+    }
+
+    /**
+     * Minimal field-only Firestore update for assigning or unassigning a Delivery Boy.
+     * Matches `adminAssigningDeliveryBoy` in `firestore.rules` by modifying ONLY the
+     * delivery assignment fields (never rewriting `items`, `gstInclusive`, photos, or totals).
+     * Falls back to creating the order doc only if it does not yet exist in Firestore (`NOT_FOUND`).
+     */
+    suspend fun assignDeliveryBoyOnly(
+        order: Order,
+        clearDeliveryNotes: Boolean = false
+    ): Result<Unit> {
+        if (Firebase.auth.currentUser == null) {
+            return Result.failure(IllegalStateException("Not signed in"))
+        }
+        val cleanEmail = order.deliveryBoyId.trim().lowercase(Locale.ROOT).take(128)
+        val cleanName = order.deliveryBoyName.trim().take(120)
+        val cleanPhone = order.deliveryBoyPhone.trim().take(20)
+        val cleanStatus = order.deliveryAssignmentStatus.trim().uppercase(Locale.ROOT).take(30)
+        val assignMap = buildMap<String, Any> {
+            put("deliveryBoyId", cleanEmail)
+            put("deliveryBoyName", cleanName)
+            put("deliveryBoyPhone", cleanPhone)
+            put("deliveryAssignmentStatus", cleanStatus)
+            put("deliveryAssignedAtMillis", maxOf(0L, order.deliveryAssignedAtMillis))
+            if (clearDeliveryNotes) {
+                put("deliveryNotes", "")
+            }
+            put("updatedAt", FieldValue.serverTimestamp())
+        }
+        val updateRes = executeWrite(OperationType.UPDATE, "orders/${order.id}") { db ->
+            db.collection("orders").document(order.id).update(assignMap).await()
+        }
+        val ex = updateRes.exceptionOrNull()
+        val fsEx = ex?.let { FirestoreSyncProvider.extractFirestoreException(it) }
+        val finalRes = if (updateRes.isFailure && fsEx?.code == FirebaseFirestoreException.Code.NOT_FOUND) {
+            upsertOrder(order, isUpdate = false)
+        } else {
+            updateRes
+        }
+        if (finalRes.isSuccess) {
+            // Best-effort real-time mirror to `delivery_assignments/{orderId}` for the companion Delivery App.
+            // Never blocks built-in Delivery Boy assignment if caller is an unrelated Employee.
+            runCatching { mirrorDeliveryAssignment(order) }
+        }
+        return finalRes
+    }
+
+    /**
+     * Best-effort 1:1 mirror of order delivery assignment to `delivery_assignments/{orderId}`
+     * strictly following `isValidDeliveryAssignment` in `firestore.rules`.
+     */
+    private suspend fun mirrorDeliveryAssignment(order: Order) {
+        val currentUser = Firebase.auth.currentUser ?: return
+        val db = getDb() ?: return
+        val orderId = order.id.trim()
+        if (orderId.isBlank()) return
+        val cleanEmail = order.deliveryBoyId.trim().lowercase(Locale.ROOT).take(128)
+        val cleanStatus = when (order.deliveryAssignmentStatus.trim().uppercase(Locale.ROOT)) {
+            "ASSIGNED", "OUT_FOR_DELIVERY", "DELIVERED", "FAILED" -> order.deliveryAssignmentStatus.trim().uppercase(Locale.ROOT)
+            else -> if (cleanEmail.isNotBlank()) "ASSIGNED" else "UNASSIGNED"
+        }
+        val itemsSummary = order.items.take(8).joinToString(", ") { li ->
+            "${li.productName.trim()} x${BdEntFormatter.formatQty(li.quantity)}"
+        }.take(600)
+        val balanceDue = maxOf(0.0, order.grandTotal - order.advancePaid).coerceAtMost(1_000_000_000.0)
+        val assignerName = currentUser.displayName?.trim().orEmpty()
+            .ifBlank { currentUser.email?.substringBefore("@").orEmpty() }
+            .ifBlank { "Staff" }
+            .take(120)
+        val updateMap = mapOf<String, Any>(
+            "orderNumber" to order.orderNumber.trim().ifBlank { orderId }.take(40),
+            "partyName" to order.partyName.trim().ifBlank { "Party" }.take(120),
+            "partyMobile" to order.partyMobile.trim().take(20),
+            "partyAddress" to order.partyGstOrAddress.trim().take(300),
+            "orderLocation" to order.orderLocation.trim().take(160),
+            "transportName" to order.transportName.trim().take(120),
+            "itemsSummary" to itemsSummary,
+            "itemCount" to order.items.size.coerceIn(0, 50),
+            "grandTotal" to order.grandTotal.coerceIn(0.0, 1_000_000_000.0),
+            "balanceDue" to balanceDue,
+            "deliveryBoyId" to cleanEmail,
+            "deliveryBoyName" to order.deliveryBoyName.trim().take(120),
+            "deliveryBoyPhone" to order.deliveryBoyPhone.trim().take(20),
+            "deliveryBoyEmail" to cleanEmail,
+            "deliveryStatus" to cleanStatus,
+            "deliveryNotes" to order.deliveryNotes.trim().take(300),
+            "assignedByUid" to currentUser.uid,
+            "assignedByName" to assignerName,
+            "assignedAtMillis" to maxOf(0L, order.deliveryAssignedAtMillis),
+            "updatedAt" to FieldValue.serverTimestamp()
+        )
+        val createMap = updateMap + mapOf(
+            "orderId" to orderId,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+        withTimeout(5_000L) {
+            upsertDocSmart(
+                db = db,
+                collection = "delivery_assignments",
+                docId = orderId,
+                preferUpdate = true,
+                createMap = createMap,
+                updateMap = updateMap
+            )
         }
     }
 
@@ -1513,7 +1637,9 @@ object FirestoreDualBridge {
                 val ordersQuery = when (role) {
                     StaffRole.ADMIN -> {
                         if (sinceUpdatedMillis > 0L) {
-                            val overlapSec = ((sinceUpdatedMillis / 1000L) - 180L).coerceAtLeast(0L)
+                            val safeMs = minOf(sinceUpdatedMillis, System.currentTimeMillis())
+                            // 2-hour overlap prevents missing employee orders placed during offline/clock-skew windows.
+                            val overlapSec = ((safeMs / 1000L) - 7_200L).coerceAtLeast(0L)
                             db.collection("orders").whereGreaterThan(
                                 "updatedAt",
                                 com.google.firebase.Timestamp(overlapSec, 0)
@@ -1721,7 +1847,7 @@ object FirestoreDualBridge {
         } catch (te: TimeoutCancellationException) {
             _firebaseLive.value = false
             _firebaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-            _lastFirebaseError.value = "Firebase pull timed out — using local & Supabase data."
+            _lastFirebaseError.value = "Firebase pull timed out — using local cached data."
             Result.failure(te)
         } catch (ce: CancellationException) {
             throw ce
@@ -1732,7 +1858,7 @@ object FirestoreDualBridge {
                 _firebaseQuotaExceeded.value = true
                 _firebaseLive.value = false
                 _firebaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
-                _lastFirebaseError.value = "Firebase daily quota reached. Supabase & local cache stay active."
+                _lastFirebaseError.value = "Firebase daily quota reached. Local cache stays active."
             } else if (fsEx?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                 _firebaseLive.value = false
                 _firebaseStatus.value = CloudSyncStatus.OFFLINE_CACHE
@@ -1752,7 +1878,7 @@ object FirestoreDualBridge {
             ?: fallback
 
     /**
-     * Pushes records present in [mergedSnapshot] (e.g., created locally or pulled from Supabase)
+     * Pushes records present in [mergedSnapshot] (e.g., created locally or pulled from Google Drive)
      * that are missing from or strictly newer than [firebaseSnapshot] up to Firebase Firestore,
      * following `firestore.rules` dependency order (`staff` -> `parties` -> `products` -> `orders`/`payments`).
      */
@@ -1762,7 +1888,9 @@ object FirestoreDualBridge {
         role: StaffRole = lastRole ?: activeRole ?: StaffRole.EMPLOYEE,
         skipProductIds: Set<String> = emptySet(),
         allowCreateProductIds: Set<String> = emptySet(),
-        dirtyOrderIds: Set<String> = emptySet()
+        dirtyOrderIds: Set<String> = emptySet(),
+        assignmentOnlyOrderIds: Set<String> = emptySet(),
+        onOrderPushed: (String) -> Unit = {}
     ): Result<Int> {
         val currentUid = Firebase.auth.currentUser?.uid
             ?: return Result.failure(IllegalStateException("Not signed in"))
@@ -1809,7 +1937,7 @@ object FirestoreDualBridge {
         }
 
         // 3. Products: NEVER re-create old/deleted products missing from Firebase server unless
-        // explicitly created locally on this device (prevents stale cache / Supabase zombie resurrection).
+        // explicitly created locally on this device (prevents stale cache zombie resurrection).
         val fbProducts = firebaseSnapshot.products.associateBy { it.id }
         val knownProductIds = fbProducts.keys.toMutableSet()
         for (product in mergedSnapshot.products) {
@@ -1862,17 +1990,27 @@ object FirestoreDualBridge {
         }
 
         // 6. Orders: create orders missing from Firebase, or update ONLY orders explicitly dirty
-        // locally on this device (prevents fast-clock phones from overwriting newer cloud edits!)
+        // locally on this device (prevents fast-clock phones from overwriting newer cloud edits!).
+        // Pending Delivery Boy assignments strictly use field-only `assignDeliveryBoyOnly`.
         val fbOrders = firebaseSnapshot.orders.associateBy { it.id }
         for (order in mergedSnapshot.orders) {
             if (_firebaseQuotaExceeded.value) break
             if (order.id.isBlank() || order.orderNumber.isBlank()) continue
             if (order.partyId.isBlank()) continue
-            if (!isAdmin && order.createdByUid.isNotBlank() && order.createdByUid != currentUid) continue
+            val isAssignmentOnly = order.id in assignmentOnlyOrderIds
+            if (!isAdmin && !isAssignmentOnly && order.createdByUid.isNotBlank() && order.createdByUid != currentUid) continue
             val existing = fbOrders[order.id]
-            val needsPush = existing == null || order.id in dirtyOrderIds
-            if (needsPush && upsertOrder(order, isUpdate = existing != null).isSuccess) {
-                pushed++
+            val needsPush = existing == null || order.id in dirtyOrderIds || isAssignmentOnly
+            if (needsPush) {
+                val pushRes = if (existing != null && isAssignmentOnly) {
+                    assignDeliveryBoyOnly(order, clearDeliveryNotes = false)
+                } else {
+                    upsertOrder(order, isUpdate = existing != null)
+                }
+                if (pushRes.isSuccess) {
+                    pushed++
+                    onOrderPushed(order.id)
+                }
             }
         }
 

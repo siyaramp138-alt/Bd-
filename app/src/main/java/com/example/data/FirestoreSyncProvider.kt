@@ -68,16 +68,11 @@ data class CloudSyncState(
     val isUsingLocalCache: Boolean = false,
     val isQuotaExceeded: Boolean = false,
     val lastCloudSyncMillis: Long = 0L,
-    val isSupabasePrimary: Boolean = false,
     val isLocalFreeMode: Boolean = false,
     val firebaseLive: Boolean = false,
-    val supabaseLive: Boolean = false,
-    val supabaseRealtimeSocket: Boolean = false,
-    val firebaseQuotaExceeded: Boolean = false
+    val firebaseQuotaExceeded: Boolean = false,
+    val driveLive: Boolean = false
 ) {
-    val isDualLive: Boolean
-        get() = firebaseLive && supabaseLive
-
     companion object {
         fun fromSnapshots(
             inventory: SyncedCollection<Product>,
@@ -85,13 +80,11 @@ data class CloudSyncState(
             additionalQuotaExceeded: Boolean = false,
             previousCloudSyncMillis: Long = 0L,
             firebaseLive: Boolean = PrimaryDataStore.firebaseLive.value,
-            supabaseLive: Boolean = PrimaryDataStore.supabaseLive.value,
-            supabaseRealtimeSocket: Boolean = PrimaryDataStore.supabaseRealtimeConnected.value,
-            firebaseQuotaExceeded: Boolean = PrimaryDataStore.firebaseQuotaExceeded.value
+            firebaseQuotaExceeded: Boolean = PrimaryDataStore.firebaseQuotaExceeded.value,
+            driveLive: Boolean = PrimaryDataStore.driveLive.value
         ): CloudSyncState {
-            val isSupabaseConfigured = SupabaseConfig.isConfigured
             val pending = inventory.hasPendingWrites || orders.hasPendingWrites || PrimaryDataStore.hasPendingLocalWrites.value
-            val anyCloudLive = firebaseLive || supabaseLive
+            val anyCloudLive = firebaseLive || driveLive
             val quotaExceeded = firebaseQuotaExceeded || inventory.isQuotaExceeded || orders.isQuotaExceeded || additionalQuotaExceeded
             val status = when {
                 pending -> CloudSyncStatus.SYNCING_CHANGES
@@ -102,6 +95,7 @@ data class CloudSyncState(
             val latestServerSync = maxOf(
                 previousCloudSyncMillis,
                 PrimaryDataStore.lastCloudSyncMillis.value,
+                GoogleDriveSyncManager.lastSyncMillis.value,
                 if (!inventory.isFromCache) inventory.syncedAtMillis else 0L,
                 if (!orders.isFromCache) orders.syncedAtMillis else 0L
             )
@@ -111,14 +105,12 @@ data class CloudSyncState(
                 ordersCount = orders.items.size,
                 hasPendingLocalWrites = pending,
                 isUsingLocalCache = !anyCloudLive,
-                isQuotaExceeded = quotaExceeded && !supabaseLive,
+                isQuotaExceeded = quotaExceeded,
                 lastCloudSyncMillis = latestServerSync,
-                isSupabasePrimary = isSupabaseConfigured,
-                isLocalFreeMode = !anyCloudLive && !isSupabaseConfigured,
+                isLocalFreeMode = !anyCloudLive,
                 firebaseLive = firebaseLive,
-                supabaseLive = supabaseLive,
-                supabaseRealtimeSocket = supabaseRealtimeSocket,
-                firebaseQuotaExceeded = quotaExceeded
+                firebaseQuotaExceeded = quotaExceeded,
+                driveLive = driveLive
             )
         }
     }
@@ -248,9 +240,11 @@ object FirestoreSyncProvider {
                 if (obj != null) {
                     itemMap[doc.id] = obj
                 }
-                val ts = runCatching { doc.getTimestamp("updatedAt") }.getOrNull()
-                if (ts != null && (maxUpdatedAt == null || ts > maxUpdatedAt!!)) {
-                    maxUpdatedAt = ts
+                if (!doc.metadata.hasPendingWrites()) {
+                    val ts = runCatching { doc.getTimestamp("updatedAt") }.getOrNull()
+                    if (ts != null && (maxUpdatedAt == null || ts > maxUpdatedAt!!)) {
+                        maxUpdatedAt = ts
+                    }
                 }
             }
         } catch (ce: CancellationException) {
@@ -358,8 +352,10 @@ object FirestoreSyncProvider {
             }
 
             // Listen ONLY for documents created/modified after the cached high-water mark
-            // (300s overlap window handles device clock skew with minimal extra reads)
-            val overlapSeconds = (maxUpdatedAt!!.seconds - 300L).coerceAtLeast(0L)
+            // (clamp to current time + 2-hour overlap window so skewed clocks / offline gaps never miss orders)
+            val nowSec = System.currentTimeMillis() / 1000L
+            val safeMaxSec = minOf(maxUpdatedAt!!.seconds, nowSec)
+            val overlapSeconds = (safeMaxSec - 7_200L).coerceAtLeast(0L)
             val deltaQuery = collection.whereGreaterThan("updatedAt", Timestamp(overlapSeconds, 0))
 
             try {

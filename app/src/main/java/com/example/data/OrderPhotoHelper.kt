@@ -31,6 +31,39 @@ object OrderPhotoHelper {
     const val MULTI_PHOTO_TARGET_BASE64_CHARS = 135_000
     const val TARGET_PHOTO_BASE64_CHARS = 180_000
     const val MAX_PHOTO_BASE64_CHARS = 380_000
+    // Hard budget keeps `photoBase64` + `photoBase64List` + line items safely under Firestore's 1 MB document limit.
+    const val MAX_FIRESTORE_PHOTOS_TOTAL_CHARS = 780_000
+
+    fun fitPhotosForFirestore(photos: List<String>): Pair<String, List<String>> {
+        val clean = photos
+            .asSequence()
+            .filter { it.isNotBlank() }
+            .take(MAX_ORDER_PHOTOS)
+            .map { it.take(MAX_PHOTO_BASE64_CHARS) }
+            .toList()
+        if (clean.isEmpty()) return "" to emptyList()
+        val fittedList = mutableListOf<String>()
+        var usedChars = 0
+        for (photo in clean) {
+            if (fittedList.isEmpty() || usedChars + photo.length <= MAX_FIRESTORE_PHOTOS_TOTAL_CHARS) {
+                fittedList.add(photo)
+                usedChars += photo.length
+            } else {
+                break
+            }
+        }
+        val first = fittedList.firstOrNull().orEmpty()
+        // Only duplicate `photoBase64` when it fits safely inside the budget;
+        // Order.allPhotosBase64() always reads `photoBase64List` first.
+        val primary = if (fittedList.size == 1 && usedChars + first.length <= MAX_FIRESTORE_PHOTOS_TOTAL_CHARS) {
+            first
+        } else if (usedChars + first.length <= MAX_FIRESTORE_PHOTOS_TOTAL_CHARS) {
+            first
+        } else {
+            ""
+        }
+        return primary to fittedList
+    }
 
     fun hasCameraPermission(context: Context): Boolean {
         return ContextCompat.checkSelfPermission(

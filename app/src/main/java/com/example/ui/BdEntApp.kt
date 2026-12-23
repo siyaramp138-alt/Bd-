@@ -267,7 +267,33 @@ fun BdEntWorkspace(
     if (access.role == StaffRole.DELIVERY_BOY) {
         val deliveryOrdersState by orderViewModel.uiState.collectAsStateWithLifecycle()
         val assignedOrders = (deliveryOrdersState as? OrderUiState.Ready)?.orders.orEmpty()
+        val deliveryFirebaseLive by com.example.data.PrimaryDataStore.firebaseLive.collectAsStateWithLifecycle()
+        val deliveryFirebaseError by com.example.data.PrimaryDataStore.lastFirebaseError.collectAsStateWithLifecycle()
+        val deliverySyncStatus by com.example.data.PrimaryDataStore.syncStatus.collectAsStateWithLifecycle()
+        val deliveryLifecycleOwner = LocalLifecycleOwner.current
         var deliveryBoyLanguage by rememberSaveable(user.uid) { mutableStateOf(AppLanguage.HINDI) }
+        var manualSyncRunning by remember { mutableStateOf(false) }
+
+        DisposableEffect(deliveryLifecycleOwner, user.uid) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    com.example.data.PrimaryDataStore.refreshOrdersFromServerAsync(force = true)
+                }
+            }
+            deliveryLifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                deliveryLifecycleOwner.lifecycle.removeObserver(observer)
+            }
+        }
+
+        // Foreground safety-net poll in case a mobile network switches towers or stalls the Firestore socket
+        LaunchedEffect(user.uid) {
+            while (true) {
+                kotlinx.coroutines.delay(25_000L)
+                com.example.data.PrimaryDataStore.refreshOrdersFromServerAsync(force = true)
+            }
+        }
+
         CompositionLocalProvider(
             LocalAppLanguage provides deliveryBoyLanguage,
             LocalOnLanguageSelected provides { deliveryBoyLanguage = it }
@@ -277,10 +303,27 @@ fun BdEntWorkspace(
                 deliveryBoyEmail = access.email,
                 orders = assignedOrders,
                 busy = isOrderBusy,
+                firebaseLive = deliveryFirebaseLive,
+                firebaseError = deliveryFirebaseError,
+                isSyncing = manualSyncRunning || deliverySyncStatus == com.example.data.CloudSyncStatus.SYNCING_CHANGES ||
+                    deliverySyncStatus == com.example.data.CloudSyncStatus.CONNECTING,
                 snackbarHostState = snackbarHostState,
                 onRefreshSync = {
-                    workspaceScope.launch {
-                        com.example.data.PrimaryDataStore.syncBothClouds(forceFullPull = true)
+                    if (!manualSyncRunning) {
+                        manualSyncRunning = true
+                        workspaceScope.launch {
+                            val result = com.example.data.PrimaryDataStore.syncBothClouds(forceFullPull = true)
+                            manualSyncRunning = false
+                            result.onFailure { err ->
+                                snackbarHostState.showSnackbar(
+                                    err.message?.takeIf { it.isNotBlank() } ?: biText(
+                                        deliveryBoyLanguage,
+                                        "Sync failed. Check internet and try again.",
+                                        "सिंक नहीं हो पाया। इंटरनेट जांचकर फिर कोशिश करें।"
+                                    )
+                                )
+                            }
+                        }
                     }
                     orderViewModel.retrySync()
                 },
@@ -484,10 +527,10 @@ fun BdEntWorkspace(
     LaunchedEffect(
         readyState != null,
         isAdmin,
-        readyState?.syncState?.isUsingLocalCache,
+        readyState?.syncState?.firebaseLive,
         readyState?.syncState?.isQuotaExceeded
     ) {
-        if (readyState != null && isAdmin && !readyState.syncState.isQuotaExceeded && !readyState.syncState.isUsingLocalCache) {
+        if (readyState != null && isAdmin && !readyState.syncState.isQuotaExceeded && readyState.syncState.firebaseLive) {
             viewModel.autoTriggerMasterImportIfNeeded(context)
             viewModel.autoTriggerPartyImportIfNeeded(context)
         }
@@ -1953,7 +1996,7 @@ fun BdEntWorkspace(
                                 ) {
                                     CircularProgressIndicator(modifier = Modifier.size(36.dp))
                                     Text(
-                                        text = bi("Syncing BD Enterprises ledger...", "BD Enterprises खाता सिंक हो रहा है..."),
+                                        text = bi("Loading BD Enterprises...", "BD Enterprises लोड हो रहा है..."),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(top = 12.dp)
@@ -1972,11 +2015,11 @@ fun BdEntWorkspace(
                                     Text(
                                         text = if (state.isQuotaExceeded) {
                                             bi(
-                                                "Daily Cloud Read Limit Reached",
-                                                "दैनिक क्लाउड रीड लिमिट पूरी हो गई है"
+                                                "Temporarily Unavailable",
+                                                "अस्थायी रूप से अनुपलब्ध"
                                             )
                                         } else {
-                                            bi("Could not sync BD Enterprises data", "BD Enterprises डेटा सिंक नहीं हो सका")
+                                            bi("Could not load BD Enterprises data", "BD Enterprises डेटा लोड नहीं हो सका")
                                         },
                                         style = MaterialTheme.typography.titleLarge,
                                         color = if (state.isQuotaExceeded) {
@@ -1989,8 +2032,8 @@ fun BdEntWorkspace(
                                     Text(
                                         text = if (state.isQuotaExceeded) {
                                             bi(
-                                                "Firebase free-tier daily read quota is exhausted for today. Quota resets automatically tomorrow, or you can upgrade the Firestore database in Firebase Console for unlimited reads.",
-                                                "आज के लिए Firebase फ्री-टियर की दैनिक रीड लिमिट पूरी हो गई है। कोटा कल अपने आप रीसेट हो जाएगा, या आप Firebase Console से डेटाबेस अपग्रेड कर सकते हैं।"
+                                                "Daily service limit reached for today. Please try again later.",
+                                                "आज के लिए दैनिक लिमिट पूरी हो गई है। कृपया बाद में पुनः प्रयास करें।"
                                             )
                                         } else {
                                             state.message
@@ -2003,8 +2046,8 @@ fun BdEntWorkspace(
                                     if (state.isPermissionDenied) {
                                         Text(
                                             text = bi(
-                                                "Your account (${access.email}) permissions may have been updated. Tap Retry Sync to refresh access or switch account.",
-                                                "आपके खाते (${access.email}) की अनुमतियाँ बदल सकती हैं। एक्सेस रिफ्रेश करने के लिए पुनः सिंक करें या खाता बदलें।"
+                                                "Your account (${access.email}) permissions may have been updated. Tap Retry to refresh access or switch account.",
+                                                "आपके खाते (${access.email}) की अनुमतियाँ बदल सकती हैं। एक्सेस रिफ्रेश करने के लिए पुनः प्रयास करें या खाता बदलें।"
                                             ),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2026,7 +2069,7 @@ fun BdEntWorkspace(
                                             },
                                             modifier = Modifier.testTag("retry_cloud_sync_button")
                                         ) {
-                                            Text(bi("Retry Sync", "पुनः सिंक करें"))
+                                            Text(bi("Retry", "पुनः प्रयास करें"))
                                         }
                                         if (state.isPermissionDenied) {
                                             OutlinedButton(
@@ -2041,48 +2084,7 @@ fun BdEntWorkspace(
                             }
 
                             is BdEntUiState.Ready -> {
-                                var dismissQuotaBanner by remember(state.syncState.isQuotaExceeded) {
-                                    mutableStateOf(false)
-                                }
                                 Column(modifier = Modifier.fillMaxSize()) {
-                                    if (state.syncState.isQuotaExceeded && !dismissQuotaBanner) {
-                                        Surface(
-                                            shape = RoundedCornerShape(16.dp),
-                                            color = LocalBdEntColors.current.warningContainer.copy(alpha = 0.88f),
-                                            border = BorderStroke(
-                                                1.dp,
-                                                LocalBdEntColors.current.warning.copy(alpha = 0.45f)
-                                            ),
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 12.dp, vertical = 6.dp)
-                                                .testTag("quota_offline_banner")
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                            ) {
-                                                Text(
-                                                    text = bi(
-                                                        "Daily cloud read limit reached — showing saved offline data. Cloud sync resumes after daily reset or Firebase upgrade.",
-                                                        "दैनिक क्लाउड रीड लिमिट पूरी — सेव किया हुआ ऑफ़लाइन डेटा दिख रहा है। कोटा रीसेट या अपग्रेड के बाद सिंक चालू होगा।"
-                                                    ),
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.weight(1f)
-                                                )
-                                                OutlinedButton(
-                                                    onClick = { viewModel.retrySync() },
-                                                    modifier = Modifier.testTag("quota_banner_retry_button")
-                                                ) {
-                                                    Text(bi("Retry", "पुनः प्रयास"))
-                                                }
-                                            }
-                                        }
-                                    }
                                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                         when (currentTab) {
                                     BdEntTab.DASHBOARD, BdEntTab.MORE -> DashboardScreen(
@@ -2516,20 +2518,42 @@ fun BdEntWorkspace(
                                         state = state,
                                         companyDetails = companyDetails,
                                         isAdmin = isAdmin,
+                                        canCreateParty = canCreateItem,
+                                        currentUserUid = user.uid,
                                         canDelete = isMainAdmin,
                                         isBusy = isBusy,
                                         partyImportProgress = partyImportProgress,
                                         onImportBundledMasterParties = { viewModel.importBundledMasterParties(context) },
                                         onImportPartiesFromUri = { uri -> viewModel.importPartiesFromUri(context, uri) },
                                         onAddParty = { initialCity ->
-                                            editingParty = null
-                                            prefilledPartyCity = initialCity
-                                            showPartyDialog = true
+                                            if (canCreateItem) {
+                                                editingParty = null
+                                                prefilledPartyCity = initialCity
+                                                showPartyDialog = true
+                                            } else {
+                                                viewModel.emitMessage(
+                                                    biText(
+                                                        lang,
+                                                        "Main Admin permission (Create Item) required to add new parties.",
+                                                        "नई पार्टी जोड़ने के लिए मेन एडमिन की अनुमति (Create Item) आवश्यक है।"
+                                                    )
+                                                )
+                                            }
                                         },
                                         onEditParty = { party ->
-                                            editingParty = party
-                                            prefilledPartyCity = ""
-                                            showPartyDialog = true
+                                            if (isAdmin || party.createdByUid == user.uid) {
+                                                editingParty = party
+                                                prefilledPartyCity = ""
+                                                showPartyDialog = true
+                                            } else {
+                                                viewModel.emitMessage(
+                                                    biText(
+                                                        lang,
+                                                        "Admin permission required to edit this party.",
+                                                        "इस पार्टी को संपादित करने के लिए एडमिन की अनुमति आवश्यक है।"
+                                                    )
+                                                )
+                                            }
                                         },
                                         onDeleteParty = { party -> viewModel.deleteParty(party.id) },
                                         onAutoDefineMissingCities = viewModel::autoDefineMissingPartyCities,

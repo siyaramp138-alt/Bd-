@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -82,6 +83,10 @@ internal fun OrderWholeSplitSheet(
         val hasExplicitDispatched = order.items.any { order.isItemDispatched(it) || order.isItemDelivered(it) }
         mutableStateMapOf<Int, WholeSplitItemDraft>().apply {
             order.items.forEachIndexed { idx, item ->
+                if (order.isItemCancelled(item)) {
+                    put(idx, WholeSplitItemDraft(dispatchQtyText = "0", markRemainingNotStock = false))
+                    return@forEachIndexed
+                }
                 val safeTotal = maxOf(0.0, item.quantity)
                 val initialDispatch = when {
                     initialOverrideIndex == idx && initialOverrideDispatchQty != null ->
@@ -103,7 +108,8 @@ internal fun OrderWholeSplitSheet(
         }
     }
 
-    val selections = order.items.mapIndexed { idx, item ->
+    val selections = order.items.mapIndexedNotNull { idx, item ->
+        if (order.isItemCancelled(item)) return@mapIndexedNotNull null
         val safeTotal = maxOf(0.0, item.quantity)
         val draft = drafts[idx]
         val parsedDispatch = (draft?.dispatchQtyText?.toDoubleOrNull() ?: 0.0).coerceIn(0.0, safeTotal)
@@ -122,6 +128,7 @@ internal fun OrderWholeSplitSheet(
     val pendingQtyByUnit = linkedMapOf<String, Double>()
     selections.forEach { sel ->
         val item = order.items.getOrNull(sel.itemIndex) ?: return@forEach
+        if (order.isItemCancelled(item)) return@forEach
         val unit = item.unit.trim().ifBlank { "Pcs" }
         val rem = maxOf(0.0, item.quantity - sel.dispatchQty)
         if (sel.dispatchQty > 0.0001) {
@@ -189,6 +196,7 @@ internal fun OrderWholeSplitSheet(
                 OutlinedButton(
                     onClick = {
                         order.items.forEachIndexed { idx, item ->
+                            if (order.isItemCancelled(item)) return@forEachIndexed
                             drafts[idx] = WholeSplitItemDraft(
                                 dispatchQtyText = BdEntFormatter.formatQty(maxOf(0.0, item.quantity)),
                                 markRemainingNotStock = false
@@ -236,14 +244,19 @@ internal fun OrderWholeSplitSheet(
 
             HorizontalDivider()
 
-            // Scrollable All-Items List
+            // Scrollable Active-Items List (excluding already-cancelled items)
+            val splittableItems = remember(order.items, order.status) {
+                order.items.mapIndexedNotNull { idx, item ->
+                    if (order.isItemCancelled(item)) null else idx to item
+                }
+            }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 360.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                itemsIndexed(order.items, key = { idx, item -> "whole_split_item_${idx}_${item.productName}" }) { idx, item ->
+                items(splittableItems, key = { (idx, item) -> "whole_split_item_${idx}_${item.productName}" }) { (idx, item) ->
                     val safeTotal = maxOf(0.0, item.quantity)
                     val unitLabel = item.unit.ifBlank { "Pcs" }
                     val draft = drafts[idx] ?: WholeSplitItemDraft(BdEntFormatter.formatQty(safeTotal), false)

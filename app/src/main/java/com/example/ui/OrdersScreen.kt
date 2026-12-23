@@ -103,6 +103,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -379,14 +380,16 @@ fun OrdersScreen(
     val confirmedOrders = remember(roleScopedAllConfirmed) {
         // Move delivered orders immediately into More -> Order Delivered, and keep cancelled
         // orders inside the Cancelled notch so the default active feed stays clean.
-        roleScopedAllConfirmed.filterNot { order -> order.isArchivedDeliveredOrder() || order.isCancelled() }
+        roleScopedAllConfirmed.filterNot { order ->
+            order.isArchivedDeliveredOrder() || order.effectiveOrderStatus() == OrderStatus.CANCELLED
+        }
     }
     val ordersTotalValue = remember(confirmedOrders) { confirmedOrders.sumOf { it.grandTotal } }
     val deliveredCount = remember(confirmedOrders) {
-        confirmedOrders.count { it.resolvedStatus() == OrderStatus.DELIVERED }
+        confirmedOrders.count { it.effectiveOrderStatus() == OrderStatus.DELIVERED }
     }
     val notStockCount = remember(confirmedOrders) {
-        confirmedOrders.count { it.resolvedStatus() == OrderStatus.NOT_STOCK }
+        confirmedOrders.count { it.effectiveOrderStatus() == OrderStatus.NOT_STOCK }
     }
     val returnedOrdersCount = remember(confirmedOrders) {
         confirmedOrders.count { it.hasReturnedItems() }
@@ -793,12 +796,15 @@ fun OrdersScreen(
 
     val statusPendingCount = remember(locationScopedOrders) {
         locationScopedOrders.count { order ->
-            order.resolvedStatus() == OrderStatus.PENDING || order.strictPendingItemCount() > 0
+            !order.isCancelled() &&
+                !order.isDeliveredOrderRecord() &&
+                (order.effectiveOrderStatus() == OrderStatus.PENDING || order.strictPendingItemCount() > 0)
         }
     }
     val statusDispatchedCount = remember(locationScopedOrders) {
         locationScopedOrders.count { order ->
-            order.resolvedStatus() == OrderStatus.DISPATCHED || order.dispatchedItemCount() > 0
+            !order.isCancelled() &&
+                (order.effectiveOrderStatus() == OrderStatus.DISPATCHED || order.dispatchedItemCount() > 0)
         }
     }
     val statusCancelledCount = remember(allLocationScopedOrders) {
@@ -806,7 +812,8 @@ fun OrdersScreen(
     }
     val statusNotStockCount = remember(locationScopedOrders) {
         locationScopedOrders.count { order ->
-            order.resolvedStatus() == OrderStatus.NOT_STOCK || order.notStockItemCount() > 0
+            !order.isCancelled() &&
+                (order.effectiveOrderStatus() == OrderStatus.NOT_STOCK || order.notStockItemCount() > 0)
         }
     }
 
@@ -832,12 +839,13 @@ fun OrdersScreen(
             val matchesType = typeFilter == null || typeFilter == OrderDocumentType.ESTIMATE || order.resolvedDocumentType() == typeFilter
             val matchesStatus = when (statusFilter) {
                 null -> true
-                OrderStatus.PENDING -> !order.isCancelled() && (order.resolvedStatus() == OrderStatus.PENDING ||
-                    order.strictPendingItemCount() > 0)
-                OrderStatus.DISPATCHED -> !order.isCancelled() && (order.resolvedStatus() == OrderStatus.DISPATCHED ||
-                    order.dispatchedItemCount() > 0)
-                OrderStatus.NOT_STOCK -> !order.isCancelled() && (order.resolvedStatus() == OrderStatus.NOT_STOCK ||
-                    order.notStockItemCount() > 0)
+                OrderStatus.PENDING -> !order.isCancelled() &&
+                    !order.isDeliveredOrderRecord() &&
+                    (order.effectiveOrderStatus() == OrderStatus.PENDING || order.strictPendingItemCount() > 0)
+                OrderStatus.DISPATCHED -> !order.isCancelled() &&
+                    (order.effectiveOrderStatus() == OrderStatus.DISPATCHED || order.dispatchedItemCount() > 0)
+                OrderStatus.NOT_STOCK -> !order.isCancelled() &&
+                    (order.effectiveOrderStatus() == OrderStatus.NOT_STOCK || order.notStockItemCount() > 0)
                 OrderStatus.CANCELLED -> order.isCancelled() || order.hasCancelledItems()
                 OrderStatus.DELIVERED -> order.hasDeliveredPortion()
             }
@@ -873,7 +881,7 @@ fun OrdersScreen(
                     group = grp,
                     orders = groupOrders,
                     estimateValue = groupOrders.filter { it.isEstimate() }.sumOf { it.grandTotal },
-                    pendingCount = groupOrders.count { !it.isEstimate() && it.resolvedStatus() == OrderStatus.PENDING },
+                    pendingCount = groupOrders.count { !it.isEstimate() && it.effectiveOrderStatus() == OrderStatus.PENDING },
                     estimateCount = groupOrders.count { it.isEstimate() }
                 )
             }
@@ -1477,49 +1485,7 @@ fun OrdersScreen(
                                 .testTag("orders_search_input")
                         )
 
-                        if (state.syncState.isUsingLocalCache || state.syncState.isQuotaExceeded) {
-                            Surface(
-                                onClick = onSyncNow,
-                                shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFFF59E0B).copy(alpha = if (isDark) 0.18f else 0.10f),
-                                border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.45f)),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("orders_sync_retry_banner")
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = if (state.syncState.isQuotaExceeded) {
-                                            bi(
-                                                "Offline cache mode (Firebase limit) — Tap to retry sync",
-                                                "ऑफ़लाइन कैश मोड — सिंक दोबारा कोशिश करने के लिए टैप करें"
-                                            )
-                                        } else {
-                                            bi(
-                                                "Syncing cloud orders... Tap here to Sync Now",
-                                                "क्लाउड ऑर्डर सिंक हो रहे हैं... अभी सिंक करने के लिए टैप करें"
-                                            )
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isDark) Color(0xFFFCD34D) else Color(0xFF92400E),
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = bi("Sync", "सिंक"),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF2563EB)
-                                    )
-                                }
-                            }
-                        }
+                        // Sync retries automatically in the background without exposing sync/Firebase banners.
                     }
                 }
 
@@ -1977,8 +1943,8 @@ private fun OrderCard(
     val isEst = order.isEstimate()
     val isPurchase = order.isPurchaseOrder()
     val isDeliveryNote = order.isDeliveryNote()
-    val status = order.resolvedStatus()
-    val isCancelledOrder = order.isCancelled()
+    val status = order.effectiveOrderStatus()
+    val isCancelledOrder = status == OrderStatus.CANCELLED || order.isCancelled()
     val pendingItems = remember(order.items, order.status) { order.pendingItemsWithIndex() }
     val pendingCount = pendingItems.size
     val isFinalLocked = !isEst && order.isFinalDeliveryLocked() && !isMainAdmin
@@ -2506,7 +2472,11 @@ private fun OrderCard(
                     }
                     OrderLiveStatusProgressBlock(
                         segments = statusSegments,
-                        totalItems = if (activeRemainingCount > 0) activeRemainingCount else order.items.size,
+                        totalItems = if (activeRemainingCount > 0) {
+                            (activeRemainingCount + cancelledItemCount).coerceAtLeast(1)
+                        } else {
+                            order.items.size
+                        },
                         onClick = onOpenInvoice,
                         modifier = Modifier.testTag("order_live_status_block_${order.id}")
                     )
@@ -2517,10 +2487,13 @@ private fun OrderCard(
                 //   show ONLY the remaining Pending / Not Stock items on the outside card (never Delivered history);
                 //   full Order Status history remains maintained inside Order Status on tap.
                 // - For Dispatched or fully Delivered orders (when viewed in Delivered filter), show Dispatch/Split detail.
+                // - Cancelled items ALWAYS appear clearly in their own separate strip.
                 if (!isEst) {
-                    val isPendingOrNotStockActive = !order.isDeliveredOrderRecord() &&
+                    val isPendingOrNotStockActive = !isCancelledOrder &&
+                        !order.isDeliveredOrderRecord() &&
                         status != OrderStatus.DISPATCHED &&
                         order.dispatchedItemCount() == 0
+                    var renderedTrackerBox = false
                     if (isPendingOrNotStockActive) {
                         val remPreview = remember(order.items, order.status) { order.activeRemainingItemsPreview() }
                         val remQtyLbl = remember(order.items, order.status) { order.activeRemainingQtyLabel() }
@@ -2575,8 +2548,10 @@ private fun OrderCard(
                         val shouldShowTracker = splitFamilySummary.hasSplits ||
                             splitFamilySummary.hasDispatches ||
                             splitFamilySummary.hasTrashed ||
+                            splitFamilySummary.hasCancelled ||
                             order.isSplitChildOrder()
                         if (shouldShowTracker) {
+                            renderedTrackerBox = true
                             OrderSplitDispatchSummaryBox(
                                 order = order,
                                 summary = splitFamilySummary,
@@ -2585,6 +2560,70 @@ private fun OrderCard(
                             )
                         }
                     }
+                    if (!renderedTrackerBox && order.hasCancelledItems()) {
+                        val cancelledLines = remember(order.items, order.status) {
+                            order.cancelledItemsWithIndex().map { (_, item) ->
+                                val unitLbl = item.unit.trim().ifBlank { "Pcs" }
+                                "${item.productName.trim()} ×${BdEntFormatter.formatQty(item.quantity)} $unitLbl"
+                            }
+                        }
+                        if (cancelledLines.isNotEmpty()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = Color(0xFFE2E8F0).copy(alpha = 0.65f),
+                                border = BorderStroke(0.8.dp, Color(0xFF94A3B8).copy(alpha = 0.65f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("order_cancelled_items_box_${order.id}")
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = bi(
+                                            "Cancelled Items (${cancelledLines.size})",
+                                            "कैंसल आइटम (${cancelledLines.size})"
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFFDC2626)
+                                    )
+                                    Text(
+                                        text = cancelledLines.joinToString(", "),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFF334155),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Placed Date & Time Row (positioned above Delivery Boy section)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Schedule,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = BdEntFormatter.formatFullDateTime(order.placedDateTimeMillis()),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
 
                 // Assigned Delivery Boy, Final Delivery Proof (Cash/Bill Sign + GPS Location) & Separate Return Box
@@ -2619,36 +2658,15 @@ private fun OrderCard(
                     }
                 }
 
-                // Bottom Footer Row: Date & Time (moved to bottom) on Left | Chat Pill on Right
+                // Bottom Footer Row: Action buttons (Deliver, Edit, Cancel, Delete, Chat)
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Schedule,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = BdEntFormatter.formatFullDateTime(order.placedDateTimeMillis()),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
                     val chatBg = if (unseenChatCount > 0) {
                         IosPalette.SystemOrange.copy(alpha = 0.16f)
                     } else {
@@ -3142,7 +3160,7 @@ private fun OrderPendingItemsSheet(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (order.resolvedStatus() != OrderStatus.DELIVERED && order.items.isNotEmpty() && canToggle) {
+            if (order.effectiveOrderStatus() != OrderStatus.DELIVERED && order.items.isNotEmpty() && canToggle) {
                 FilledTonalButton(
                     onClick = onMarkAllDelivered,
                     shape = RoundedCornerShape(10.dp),
@@ -3380,17 +3398,21 @@ internal fun OrderSplitDispatchSummaryBox(
     val lang = LocalAppLanguage.current
     val isChild = order.isSplitChildOrder()
     val partNo = order.splitPartNumber() ?: 1
-    val resolvedStatus = order.resolvedStatus()
+    val resolvedStatus = order.effectiveOrderStatus()
     val isDelivered = resolvedStatus == OrderStatus.DELIVERED || order.isFinalDeliveryDone()
+    val isCancelled = resolvedStatus == OrderStatus.CANCELLED
+    val isSettledDispatch = !summary.hasRemaining && summary.hasDispatches && !isDelivered && !isCancelled
     val accentColor = when {
         isDelivered -> semantic.success
-        resolvedStatus == OrderStatus.DISPATCHED -> semantic.warning
+        isCancelled -> Color(0xFF475569)
+        resolvedStatus == OrderStatus.DISPATCHED || isSettledDispatch -> semantic.warning
         resolvedStatus == OrderStatus.NOT_STOCK -> IosPalette.SystemPurple
         else -> semantic.danger
     }
     val containerColor = when {
         isDelivered -> semantic.successContainer.copy(alpha = 0.45f)
-        resolvedStatus == OrderStatus.DISPATCHED -> semantic.warningContainer.copy(alpha = 0.48f)
+        isCancelled -> Color(0xFFF1F5F9)
+        resolvedStatus == OrderStatus.DISPATCHED || isSettledDispatch -> semantic.warningContainer.copy(alpha = 0.48f)
         resolvedStatus == OrderStatus.NOT_STOCK -> IosPalette.SystemPurple.copy(alpha = 0.14f)
         else -> semantic.dangerContainer.copy(alpha = 0.45f)
     }
@@ -3564,6 +3586,8 @@ internal fun OrderSplitDispatchSummaryBox(
                         Text(
                             text = if (summary.hasRemaining) {
                                 summary.remainingQtyLabel
+                            } else if (summary.hasCancelled && !summary.hasDispatches) {
+                                bi("0 (Cancelled)", "0 (कैंसल)")
                             } else {
                                 bi("0 (Done)", "0 (पूरा)")
                             },
@@ -3722,6 +3746,45 @@ internal fun OrderSplitDispatchSummaryBox(
                 }
             }
 
+            // Cancelled items breakdown (separate from Pending/Dispatched/Trashed)
+            if (summary.hasCancelled) {
+                val cancelPreview = remember(summary.cancelledItemsPreview) {
+                    val head = summary.cancelledItemsPreview.take(3).joinToString(", ")
+                    if (summary.cancelledItemsPreview.size > 3) {
+                        "$head +${summary.cancelledItemsPreview.size - 3}"
+                    } else {
+                        head
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFE2E8F0).copy(alpha = 0.72f),
+                    border = BorderStroke(0.7.dp, Color(0xFF94A3B8).copy(alpha = 0.65f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = buildString {
+                            append(
+                                bi(
+                                    "Cancelled (${summary.cancelledItemCount}): ${summary.cancelledQtyLabel}",
+                                    "कैंसल (${summary.cancelledItemCount}): ${summary.cancelledQtyLabel}"
+                                )
+                            )
+                            if (cancelPreview.isNotBlank()) {
+                                append(" • ")
+                                append(cancelPreview)
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFDC2626),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                    )
+                }
+            }
+
             // Split order quick-open chips (visible to Main Admin & Admin only; Employees track splits inside Main Order)
             if (showSplitOrderLinks && summary.splitOrders.isNotEmpty() && !isChild) {
                 LazyRow(
@@ -3730,7 +3793,7 @@ internal fun OrderSplitDispatchSummaryBox(
                 ) {
                     items(summary.splitOrders, key = { "split_chip_${it.id}" }) { splitOrd ->
                         val sPart = splitOrd.splitPartNumber() ?: 1
-                        val sStatus = splitOrd.resolvedStatus()
+                        val sStatus = splitOrd.effectiveOrderStatus()
                         val chipColor = when (sStatus) {
                             OrderStatus.DELIVERED -> semantic.success
                             OrderStatus.DISPATCHED -> semantic.warning
@@ -4205,7 +4268,7 @@ internal fun AssignDeliveryBoyDialog(
                     }
                 } else {
                     deliveryBoys.forEach { boy ->
-                        val isAssigned = order.deliveryBoyId.equals(boy.email, ignoreCase = true)
+                        val isAssigned = order.deliveryBoyId.trim().equals(boy.email.trim(), ignoreCase = true)
                         Surface(
                             onClick = { onAssign(boy) },
                             shape = RoundedCornerShape(12.dp),

@@ -16,7 +16,7 @@ import java.util.UUID
 
 /**
  * Primary repository for Team Chat & Order Chat messages powered by [PrimaryDataStore]
- * (Supabase PostgreSQL + atomic local persistence — ZERO Firebase Firestore limits).
+ * (Firebase Firestore + atomic local persistence + optional Google Drive backup).
  */
 class ChatRepository(
     @Suppress("UNUSED_PARAMETER") private val db: FirebaseFirestore? = null,
